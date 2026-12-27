@@ -40,7 +40,7 @@ de inimigo. Pedido fora desta lista vai para depois da arena.
 
 | # | etapa | onde | fecha quando, no `diorama` | status |
 |---|---|---|---|---|
-| 1 | Animação | casco 14 | o modelo toca o clipe deformado na GPU | **próxima** |
+| 1 | Animação | casco 14 | o modelo toca o clipe deformado na GPU | **done** (2026-12-27) |
 | 2 | Mundo 3D | `cengine` | um objeto preso a outro acompanha giro e escala | todo |
 | 3 | Colisão 3D | `cengine` | uma cápsula anda e desliza na parede sem atravessar | todo |
 | 4 | Recursos | casco 20 | a cena recarrega muitas vezes sem a memória crescer | todo |
