@@ -2,6 +2,8 @@
 
 #include <cstddef>
 
+#include <cengine/math3d/Math.hpp>
+
 // cengine::camera3d (task 29): a metade MECANISMO da camera 3D — as matrizes de
 // vista e de projecao, e a volta (um pixel vira ponto do mundo).
 //
@@ -56,27 +58,11 @@
 
 namespace cengine::camera3d {
 
-/// Ponto/vetor 3D. Sem operadores: este modulo nao e uma biblioteca de algebra
-/// linear — e o vocabulario minimo para descrever camera. Mesma escolha do
-/// `collision2d::Vec2`.
-struct Vec3
-{
-    float x = 0.0f;
-    float y = 0.0f;
-    float z = 0.0f;
-};
-
-/// Matriz 4x4 em **coluna-maior**: `m[coluna * 4 + linha]`.
-///
-/// Coluna-maior porque e o que os `mat4` do The-Forge e do glTF usam, e porque
-/// permite que o consumidor faca `memcpy` direto para o constant buffer — sem
-/// transpor, que e onde se erra.
-struct Mat4
-{
-    float m[16] = {};
-
-    [[nodiscard]] static Mat4 identity();
-};
+// Os tipos moram na `math3d` desde a 0.18.0, para camera, mundo e colisao falarem
+// o mesmo `Vec3`. Os nomes daqui continuam valendo.
+using math3d::Mat4;
+using math3d::Vec3;
+using math3d::multiply; // `multiply(projection, view)` da a `viewProj`
 
 /// A camera em ORBITA: ela olha para um alvo, de uma distancia, por um angulo.
 ///
@@ -154,9 +140,6 @@ struct Orbit
 /// Degenerada (ver acima) quando `fovY` sai de `(0, pi)`, `aspect <= 0`,
 /// `nearPlane <= 0` ou `farPlane <= nearPlane`.
 [[nodiscard]] Mat4 perspective(float fovY, float aspect, float nearPlane, float farPlane);
-
-/// Produto de matrizes: `multiply(projection, view)` da a `viewProj`.
-[[nodiscard]] Mat4 multiply(const Mat4& a, const Mat4& b);
 
 /// **A MIRA: um pixel vira ponto do mundo**, no plano horizontal `planeY`.
 ///

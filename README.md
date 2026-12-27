@@ -59,6 +59,8 @@ gated by CMake options:
 | `CENGINE_BUILD_AUDIO` | `ON` | Build `cengine::audio` (the `play(id)` **port**; backends live in platforms) |
 | `CENGINE_BUILD_CAMERA2D` | `ON` | Build `cengine::camera2d` (world→view **transform** + culling; following stays in the game) |
 | `CENGINE_BUILD_ANIM` | `ON` | Build `cengine::anim` (the time-driven **clip machine**; clip selection stays in the game) |
+| `CENGINE_BUILD_CAMERA3D` | `ON` | Build `cengine::camera3d` (view/projection matrices + pixel→world) |
+| `CENGINE_BUILD_MATH3D` | `ON` | Build `cengine::math3d` (3D types + object pose; **experimental**; comes along with any 3D module) |
 | `CENGINE_BUILD_TESTS` | `ON` | Build the test suite |
 
 A consumer links only what it needs:
@@ -72,6 +74,8 @@ target_link_libraries(my_game PRIVATE
     cengine::audio        # optional
     cengine::camera2d     # optional
     cengine::anim         # optional
+    cengine::camera3d     # optional
+    cengine::math3d       # optional
 )
 ```
 
@@ -210,6 +214,24 @@ and the atlas region table. The engine never knows what `Walk` means or where th
 pixels are. A game that animates by domain rule instead of by clock (Space
 Invaders steps its aliens on the march tick) simply does not link the module —
 that counter-example is why it is opt-in.
+
+### `cengine::math3d` — the pose, never the scene graph
+
+*Experimental* (ADR 0004). A `Transform` becomes a matrix, and `attach` hangs
+one object from another:
+
+```cpp
+#include <cengine/math3d/Transform.hpp>
+
+using namespace cengine::math3d;
+
+const Mat4 body  = matrix({ .position = { x, 0.0f, z },
+                            .rotation = fromAxisAngle({ 0, 1, 0 }, heading) });
+const Mat4 sword = attach(body, { .position = { 0.4f, 1.0f, 0.0f } });
+```
+
+Nothing remembers who hangs from whom, and nothing updates on its own: the game
+does this multiplication when it wants to.
 
 ## Usage
 

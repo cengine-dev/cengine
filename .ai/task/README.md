@@ -120,7 +120,8 @@ Ler antes de executar as tarefas de arquitetura:
 | 29 | [`camera3d`: a metade de MUNDO em tres eixos](29-camera3d.md) ✅ 0.16.0 | 🟡 Média (2/2 — vigil escreveu à mão, diorama extraiu; 15 testes, 4 deles o pedágio da Emenda 1) | Arquitetura |
 | 30 | [A cengine se publica para UM consumidor só (e tem dois)](30-dependencia-partida.md) | ✅ **fechada em NEGATIVO** (2026-09-13): os 12 jogos não serão tocados, então o defeito não tem evento que o exponha. O padrão que sobrou está em uso no `diorama` | Build |
 | 31 | [`collision2d`: a borda responde de dois jeitos](31-collision2d-a-borda.md) | 🟡 **ABERTA — proposta escrita** | Arquitetura |
-| 32 | [O vocabulário das portas](32-vocabulario-das-portas.md) | 🟡 **ABERTA — proposta escrita** (cobre 2.5, 2.11 e 1.4) | Arquitetura |
+| 32 | [O vocabulário das portas](32-vocabulario-das-portas.md) | 🟡 **ABERTA — proposta escrita** (cobre 2.5 e 2.11; a 1.4 foi para o casco 0.26.0) | Arquitetura |
+| 33 | [`math3d`: a pose de um objeto no mundo](33-math3d-e-a-pose-no-mundo.md) | código pronto na 0.18.0, falta ver a cena | Mecanismo 3D |
 
 ## Candidatas e estado dos gates
 

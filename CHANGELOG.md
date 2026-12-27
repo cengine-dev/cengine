@@ -5,6 +5,24 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.0] - 2026-12-27
+
+O mundo em tres dimensoes (roteiro 3D). **Tudo que e novo aqui e EXPERIMENTAL**
+(ADR 0004): pode mudar ate a arena usar.
+
+### Added
+
+- **Modulo `cengine::math3d`** (task 33): `Vec3`, `Quat`, `Mat4` e `Transform`
+  (posicao, rotacao e escala). `matrix()` da a matriz do objeto e `attach()`
+  prende um objeto a outro. Nao ha grafo de cena: nada se atualiza sozinho.
+
+### Changed
+
+- **`camera3d` depende da `math3d`.** `camera3d::Vec3`, `Mat4` e `multiply`
+  continuam valendo como nomes, e codigo que os usa nao muda. Pelo CMake a
+  dependencia vem sozinha. **Quem lista os `.cpp` a mao** (um `.vcxproj`) precisa
+  acrescentar `modules/math3d/src/Math.cpp` e a pasta de include do modulo.
+
 ## [0.17.0] - 2026-09-07
 
 **Correcoes de uma revisao arquitetural**, todas com o teste que as prova. Nao ha

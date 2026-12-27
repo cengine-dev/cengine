@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.23)
 
-project(cengine VERSION 0.17.0 LANGUAGES CXX)
+project(cengine VERSION 0.18.0 LANGUAGES CXX)
 
 # Define padrão do projeto
 set(CMAKE_CXX_STANDARD 23)
@@ -21,6 +21,7 @@ option(CENGINE_BUILD_CAMERA2D    "Build the optional 2D camera mechanism module 
 option(CENGINE_BUILD_ANIM       "Build the optional animation clip module (cengine::anim)" ON)
 option(CENGINE_BUILD_GRID2D      "Build the optional cell<->pixel grid module (cengine::grid2d)" ON)
 option(CENGINE_BUILD_CAMERA3D    "Build the optional 3D camera mechanism module (cengine::camera3d)" ON)
+option(CENGINE_BUILD_MATH3D      "Build the optional 3D math and transform module (cengine::math3d)" ON)
 option(CENGINE_BUILD_TESTS       "Build the test suite" ON)
 
 # -------------------------------------------------------------
@@ -54,6 +55,11 @@ endif()
 
 if(CENGINE_BUILD_GRID2D)
     add_subdirectory(modules/grid2d)
+endif()
+
+# A base 3D: quem depende dela a traz junto, sem o consumidor precisar ligá-la.
+if(CENGINE_BUILD_MATH3D OR CENGINE_BUILD_CAMERA3D)
+    add_subdirectory(modules/math3d)
 endif()
 
 if(CENGINE_BUILD_CAMERA3D)

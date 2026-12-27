@@ -1,6 +1,7 @@
 # 32 - vocabulario das portas: o acucar que se esconde e a fase com dois nomes
 
 - **Status:** ABERTA — precisa de decisao do dono (as duas mexem em API publica)
+- **A parte C foi resolvida** em 2026-12-27, no casco 0.26.0 (ver a task 33)
 - **Categoria:** Coerencia de API
 - **Registrada em:** 2026-09-07, na revisao arquitetural (achados 2.5, 2.11 e a metade de engine do 1.4)
 

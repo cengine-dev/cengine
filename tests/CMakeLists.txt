@@ -114,6 +114,18 @@ if(CENGINE_BUILD_CAMERA3D)
 endif()
 
 # -------------------------------------------------------------
+# 3e-ter. Testes do módulo math3d — com a câmera, porque um deles prova que os
+#         dois falam os mesmos tipos
+# -------------------------------------------------------------
+if(CENGINE_BUILD_MATH3D AND CENGINE_BUILD_CAMERA3D)
+  target_sources(cengine_tests
+    PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/math3d/TransformTest.cpp"
+  )
+  target_link_libraries(cengine_tests PRIVATE cengine::math3d cengine::camera3d)
+endif()
+
+# -------------------------------------------------------------
 # 3f. Testes do módulo anim — só quando o módulo está habilitado
 # -------------------------------------------------------------
 if(CENGINE_BUILD_ANIM)

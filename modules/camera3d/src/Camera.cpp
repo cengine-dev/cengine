@@ -5,25 +5,6 @@
 namespace cengine::camera3d {
 namespace {
 
-Vec3 sub(const Vec3& a, const Vec3& b) { return { a.x - b.x, a.y - b.y, a.z - b.z }; }
-
-Vec3 cross(const Vec3& a, const Vec3& b)
-{
-    return { a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x };
-}
-
-float dot(const Vec3& a, const Vec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
-
-Vec3 normalize(const Vec3& v)
-{
-    const float len = std::sqrt(dot(v, v));
-    if (len <= 1e-8f)
-    {
-        return {};
-    }
-    return { v.x / len, v.y / len, v.z / len };
-}
-
 // Acesso coluna-maior: `at(m, coluna, linha)`.
 constexpr float kPi = 3.14159265358979323846f;
 
@@ -31,13 +12,6 @@ float& at(Mat4& m, const int col, const int row) { return m.m[col * 4 + row]; }
 float  at(const Mat4& m, const int col, const int row) { return m.m[col * 4 + row]; }
 
 } // namespace
-
-Mat4 Mat4::identity()
-{
-    Mat4 r;
-    r.m[0] = r.m[5] = r.m[10] = r.m[15] = 1.0f;
-    return r;
-}
 
 Vec3 eye(const Orbit& orbit)
 {
@@ -63,7 +37,7 @@ Mat4 view(const Orbit& orbit)
     // mesma falha calada que as projecoes acabaram de deixar de ter.
     //
     // Matriz zerada, pela mesma regra: `degenerada()` responde, e nada desenha.
-    const Vec3 paraOAlvo = sub(orbit.target, origem);
+    const Vec3 paraOAlvo = orbit.target - origem;
     if (dot(paraOAlvo, paraOAlvo) <= 1e-12f)
     {
         return Mat4{};
@@ -71,7 +45,7 @@ Mat4 view(const Orbit& orbit)
 
     // Base DESTRA com a camera olhando para -Z: `f` aponta do olho para o alvo,
     // e a terceira coluna guarda `-f`.
-    const Vec3 f = normalize(paraOAlvo);
+    const Vec3 f = math3d::normalized(paraOAlvo);
 
     // O `up` de referencia e +Y. Camera a prumo (`pitch = +-pi/2`) deixa `f`
     // paralelo a ele e o produto vetorial degenera.
@@ -90,7 +64,7 @@ Mat4 view(const Orbit& orbit)
     {
         r = { std::cos(orbit.yaw), 0.0f, -std::sin(orbit.yaw) };
     }
-    r = normalize(r);
+    r = math3d::normalized(r);
     const Vec3 u = cross(r, f);
 
     Mat4 v = Mat4::identity();
@@ -163,24 +137,6 @@ Mat4 perspective(const float fovY, const float aspect, const float nearPlane, co
     at(p, 2, 3) = -1.0f;
     at(p, 3, 2) = (nearPlane * farPlane) / (nearPlane - farPlane);
     return p;
-}
-
-Mat4 multiply(const Mat4& a, const Mat4& b)
-{
-    Mat4 r;
-    for (int col = 0; col < 4; ++col)
-    {
-        for (int row = 0; row < 4; ++row)
-        {
-            float soma = 0.0f;
-            for (int k = 0; k < 4; ++k)
-            {
-                soma += at(a, k, row) * at(b, col, k);
-            }
-            at(r, col, row) = soma;
-        }
-    }
-    return r;
 }
 
 bool unproject(const Mat4& viewProj, const float screenX, const float screenY, const float viewportW,
