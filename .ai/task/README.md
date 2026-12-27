@@ -79,6 +79,10 @@ Ler antes de executar as tarefas de arquitetura:
   8puzzle e spaceinvaders ficam pinados na cengine 0.5.0 e saem dos
   critérios de aceite; o asteroids é o consumidor de validação do 0.6.0 em
   diante.
+- [ADR 0004 — Evoluir por jogo-alvo](../decisions/0004-evoluir-por-jogo-alvo.md):
+  **substitui o critério 2 do ADR 0002.** Entra na engine o que o jogo-alvo
+  precisa, provado por uma cena no `diorama`; a API nasce experimental. A ordem
+  do trabalho está no [roteiro 3D](../roteiro-3d.md).
 
 ## Índice
 
@@ -119,6 +123,11 @@ Ler antes de executar as tarefas de arquitetura:
 | 32 | [O vocabulário das portas](32-vocabulario-das-portas.md) | 🟡 **ABERTA — proposta escrita** (cobre 2.5, 2.11 e 1.4) | Arquitetura |
 
 ## Candidatas e estado dos gates
+
+> **Desde 2026-12-27 esta seção é histórico.** Os gates de "2 evidências" abaixo
+> seguem o critério antigo; o que decide agora é o
+> [ADR 0004](../decisions/0004-evoluir-por-jogo-alvo.md). Os **vetos** da seção
+> seguinte continuam valendo.
 
 > O retrato do ecossistema INTEIRO (engine + casco + os 8 jogos, quem pariu
 > cada módulo, o que está aberto e o que foi vetado) vive em

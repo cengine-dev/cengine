@@ -1,6 +1,8 @@
 # ADR 0002 — Critério de promoção de código para a engine (filtro anti-depósito)
 
-- **Status:** Aceito
+- **Status:** Aceito — **critério 2 substituído pelo
+  [ADR 0004](0004-evoluir-por-jogo-alvo.md)** (2026-12-27); os critérios 1 e 3
+  continuam valendo
 - **Data:** 2026-07-13
 - **Contexto de decisão:** com dois jogos completos consumindo a cengine
   (8puzzle e spaceinvaders), o fechamento da PoC de sprites gerou uma leva

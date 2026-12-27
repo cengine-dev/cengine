@@ -1,0 +1,78 @@
+# ADR 0004 — A engine evolui por jogo-alvo, e não por duplicação entre jogos
+
+- **Status:** Aceito
+- **Data:** 2026-12-27
+- **Substitui:** o critério 2 do [ADR 0002](0002-criterio-de-promocao-anti-deposito.md)
+  ("≥ 2 evidências reais"). Os critérios 1 e 3 continuam valendo.
+- **Contexto de decisão:** o dono quer que o desenvolvimento se concentre na
+  engine, com um salto substancial para 3D e um jogo simples ao final.
+
+## Contexto
+
+O ADR 0002 exigia o mesmo código escrito à mão em dois jogos antes de promovê-lo.
+Isso evitou que a engine virasse depósito, e cobrou dois preços:
+
+- a melhoria demora, porque espera um segundo jogo que pode nem vir;
+- resolver um problema de engine passa a exigir a criação de um jogo.
+
+O histórico mostra o que a regra tinha de valioso e o que não tinha:
+
+- **Mouse (27) e arrastar (28):** o segundo consumidor usou a API sem pedir
+  mudança. A espera não melhorou o desenho.
+- **`SceneStack` (18):** duas das três políticas imaginadas antes do uso não
+  tinham evidência, e faltava uma operação que ninguém previu. O **uso real**
+  corrigiu o desenho.
+
+O que protege a API é o uso real, e não a contagem até dois. E o `diorama` provou
+que esse uso não precisa ser um jogo: um lab puxou a `camera3d` e o pipeline 3D
+do casco.
+
+## Decisão
+
+1. **Um jogo-alvo, definido antes, limita o escopo.** Entra na engine o que ele
+   precisa. "Suportar 3D" não tem fim; "suportar este jogo" tem. O jogo-alvo atual
+   é a **arena**, descrita no [roteiro 3D](../roteiro-3d.md).
+2. **Constrói-se antes do jogo, com prova em cena.** Cada recurso fecha com uma
+   cena no `diorama` que o usa de verdade. Teste unitário sozinho não fecha
+   recurso, e código sem cena não está entregue.
+3. **API nova nasce experimental.** Isso fica escrito no cabeçalho e no CHANGELOG,
+   e ela pode quebrar entre versões 0.x. Deixa de ser experimental quando o
+   jogo-alvo a usar.
+4. **`cengine` e `platform-theforge-common` são um produto só**, com um roteiro
+   único e em repositórios separados. A fronteira do ADR 0001 não muda: a
+   `cengine` não conhece biblioteca gráfica; o que depende de GPU ou do The-Forge
+   é do casco.
+5. **O `diorama` é a bancada oficial.** Recurso novo ganha uma cena lá, e não um
+   jogo novo.
+
+## O que não muda
+
+- **Critério 1 do ADR 0002:** mecanismo puro, sem vocabulário de jogo. Vida, dano,
+  inimigo e vitória são do jogo.
+- **Critério 3 do ADR 0002:** o que entra na `cengine` é testável na suíte dela,
+  sem janela nem GPU.
+- **ADR 0003:** os jogos prontos continuam congelados.
+- **Os vetos registrados.** "Agora basta um uso" não é argumento novo.
+- **No casco, porta nova nasce desligada**, para não mudar os jogos que o compilam.
+
+## Consequências
+
+### Positivas
+
+- A engine avança sem depender de um jogo por recurso.
+- O jogo-alvo responde "isto entra?" sem discussão de gosto.
+
+### Custos aceitos
+
+- **Risco de API torta.** Uma cena exige menos do que um jogo. Por isso a API é
+  experimental até a arena, e a etapa 6 tem de prever tempo para corrigi-la.
+- **Mais quebras de API.** Consumidores fixam a `cengine` por tag e conferem a
+  versão do casco.
+- **Risco de depósito.** O remédio é remover: o que a arena não usar sai, ou fica
+  com a razão escrita, na revisão que fecha o ciclo.
+
+## Quando revisitar
+
+Quando a arena estiver pronta. A revisão responde quantas APIs experimentais
+mudaram ao chegar no jogo. Se foram muitas, a cena não bastou como prova, e o
+jogo tem de entrar mais cedo no próximo ciclo.
