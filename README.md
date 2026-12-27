@@ -61,6 +61,7 @@ gated by CMake options:
 | `CENGINE_BUILD_ANIM` | `ON` | Build `cengine::anim` (the time-driven **clip machine**; clip selection stays in the game) |
 | `CENGINE_BUILD_CAMERA3D` | `ON` | Build `cengine::camera3d` (view/projection matrices + pixel→world) |
 | `CENGINE_BUILD_MATH3D` | `ON` | Build `cengine::math3d` (3D types + object pose; **experimental**; comes along with any 3D module) |
+| `CENGINE_BUILD_COLLISION3D` | `ON` | Build `cengine::collision3d` (contacts, raycasts and wall sliding in 3D; **experimental**) |
 | `CENGINE_BUILD_TESTS` | `ON` | Build the test suite |
 
 A consumer links only what it needs:
@@ -76,6 +77,7 @@ target_link_libraries(my_game PRIVATE
     cengine::anim         # optional
     cengine::camera3d     # optional
     cengine::math3d       # optional
+    cengine::collision3d  # optional
 )
 ```
 
@@ -232,6 +234,27 @@ const Mat4 sword = attach(body, { .position = { 0.4f, 1.0f, 0.0f } });
 
 Nothing remembers who hangs from whom, and nothing updates on its own: the game
 does this multiplication when it wants to.
+
+### `cengine::collision3d` — the answer, never the reaction
+
+*Experimental* (ADR 0004). Sphere, axis-aligned box, capsule and ray:
+
+```cpp
+#include <cengine/collision3d/Contact.hpp>
+#include <cengine/collision3d/Slide.hpp>
+
+using namespace cengine::collision3d;
+
+const Capsule body = standing(position, 1.8f, 0.4f);
+position = position + slide(body, velocity * dt, walls); // never tunnels
+
+if (const auto hit = contact(body, enemyBody))           // touching counts
+{
+    position = position + hit->normal * hit->depth;      // who yields is the game's call
+}
+```
+
+No mass, no impulses, no rotated boxes.
 
 ## Usage
 

@@ -16,6 +16,12 @@ O mundo em tres dimensoes (roteiro 3D). **Tudo que e novo aqui e EXPERIMENTAL**
   (posicao, rotacao e escala). `matrix()` da a matriz do objeto e `attach()`
   prende um objeto a outro. Nao ha grafo de cena: nada se atualiza sozinho.
 
+- **Modulo `cengine::collision3d`** (task 34): esfera, caixa alinhada, capsula e
+  raio. `contact()` da a normal e a profundidade, `raycast()` o primeiro acerto, e
+  `slide()` leva uma capsula pelo mundo deslizando nas paredes, sem atravessar.
+  **Encostar conta como toque em todas as formas**, ao contrario do
+  `collision2d`, onde retangulo e circulo discordam (task 31).
+
 ### Changed
 
 - **`camera3d` depende da `math3d`.** `camera3d::Vec3`, `Mat4` e `multiply`

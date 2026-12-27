@@ -1,0 +1,22 @@
+# -------------------------------------------------------------
+# cengine::collision3d — esfera, caixa, cápsula e raio
+#
+# Diz se duas formas se tocam, por onde separá-las, e leva uma cápsula pelo
+# mundo sem atravessar caixas. Não tem massa, impulso nem caixa rotacionada.
+# -------------------------------------------------------------
+add_library(cengine_collision3d STATIC
+    src/Contact.cpp
+    src/Raycast.cpp
+    src/Slide.cpp
+)
+add_library(cengine::collision3d ALIAS cengine_collision3d)
+
+target_include_directories(cengine_collision3d PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(cengine_collision3d PUBLIC cengine::math3d)
+
+target_compile_features(cengine_collision3d PUBLIC cxx_std_23)
+
+set_target_properties(cengine_collision3d PROPERTIES OUTPUT_NAME "cengine_collision3d")

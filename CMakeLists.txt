@@ -22,6 +22,7 @@ option(CENGINE_BUILD_ANIM       "Build the optional animation clip module (cengi
 option(CENGINE_BUILD_GRID2D      "Build the optional cell<->pixel grid module (cengine::grid2d)" ON)
 option(CENGINE_BUILD_CAMERA3D    "Build the optional 3D camera mechanism module (cengine::camera3d)" ON)
 option(CENGINE_BUILD_MATH3D      "Build the optional 3D math and transform module (cengine::math3d)" ON)
+option(CENGINE_BUILD_COLLISION3D "Build the optional 3D collision module (cengine::collision3d)" ON)
 option(CENGINE_BUILD_TESTS       "Build the test suite" ON)
 
 # -------------------------------------------------------------
@@ -58,12 +59,16 @@ if(CENGINE_BUILD_GRID2D)
 endif()
 
 # A base 3D: quem depende dela a traz junto, sem o consumidor precisar ligá-la.
-if(CENGINE_BUILD_MATH3D OR CENGINE_BUILD_CAMERA3D)
+if(CENGINE_BUILD_MATH3D OR CENGINE_BUILD_CAMERA3D OR CENGINE_BUILD_COLLISION3D)
     add_subdirectory(modules/math3d)
 endif()
 
 if(CENGINE_BUILD_CAMERA3D)
     add_subdirectory(modules/camera3d)
+endif()
+
+if(CENGINE_BUILD_COLLISION3D)
+    add_subdirectory(modules/collision3d)
 endif()
 
 if(CENGINE_BUILD_TESTS)

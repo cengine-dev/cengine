@@ -42,7 +42,7 @@ de inimigo. Pedido fora desta lista vai para depois da arena.
 |---|---|---|---|---|
 | 1 | Animação | casco 14 | o modelo toca o clipe deformado na GPU | **done** (2026-12-27) |
 | 2 | Mundo 3D | `cengine` | um objeto preso a outro acompanha giro e escala | código pronto, falta ver a cena |
-| 3 | Colisão 3D | `cengine` | uma cápsula anda e desliza na parede sem atravessar | todo |
+| 3 | Colisão 3D | `cengine` | uma cápsula anda e desliza na parede sem atravessar | código pronto, falta ver a cena |
 | 4 | Recursos | casco 20 | a cena recarrega muitas vezes sem a memória crescer | todo |
 | 5 | Visual | casco | sombra, transparência e um efeito de partículas | todo |
 | 6 | A arena | repositório novo | a lista do jogo-alvo está cumprida | todo |
@@ -76,8 +76,8 @@ Esfera, caixa alinhada aos eixos, cápsula e raio. Além de detectar, devolve a
 normal e a profundidade do contato, que é o necessário para deslizar na parede.
 
 Precisa de uma decisão antes: a **task 31**. No `collision2d`, retângulos que
-encostam não colidem e círculos que encostam colidem. O módulo 3D nasce com uma
-regra só.
+encostam não colidem e círculos que encostam colidem. O módulo 3D nasceu com
+uma regra só: encostar conta.
 
 **Fora:** massa, impulso, empilhamento e caixa rotacionada.
 

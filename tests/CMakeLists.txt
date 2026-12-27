@@ -126,6 +126,17 @@ if(CENGINE_BUILD_MATH3D AND CENGINE_BUILD_CAMERA3D)
 endif()
 
 # -------------------------------------------------------------
+# 3e-quater. Testes do módulo collision3d — só quando o módulo está habilitado
+# -------------------------------------------------------------
+if(CENGINE_BUILD_COLLISION3D)
+  target_sources(cengine_tests
+    PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/Collision3dTest.cpp"
+  )
+  target_link_libraries(cengine_tests PRIVATE cengine::collision3d)
+endif()
+
+# -------------------------------------------------------------
 # 3f. Testes do módulo anim — só quando o módulo está habilitado
 # -------------------------------------------------------------
 if(CENGINE_BUILD_ANIM)
