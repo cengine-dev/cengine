@@ -36,6 +36,15 @@ de inimigo. Pedido fora desta lista vai para depois da arena.
 | esqueleto carregado e desenhado, sem deformar a malha | casco |
 | texto e sprites por cima da cena 3D | casco |
 
+## Onde está (2026-12-27)
+
+As etapas 2, 3 e 4 têm código, testes e cena, e esperam o **teste visual**: cenas 2,
+3 e 4 do `diorama` (degraus 10, 11 e 12, com a lista do que olhar). Passando, saem
+as tags `cengine` 0.18.0 e casco 0.26.0, que o `diorama` hoje fixa por commit.
+
+A etapa 5 não começou de propósito: sombra se ajusta olhando a tela, e apoiá-la em
+cenas que ninguém viu misturaria os defeitos.
+
 ## As etapas
 
 | # | etapa | onde | fecha quando, no `diorama` | status |
@@ -43,7 +52,7 @@ de inimigo. Pedido fora desta lista vai para depois da arena.
 | 1 | Animação | casco 14 | o modelo toca o clipe deformado na GPU | **done** (2026-12-27) |
 | 2 | Mundo 3D | `cengine` | um objeto preso a outro acompanha giro e escala | código pronto, falta ver a cena |
 | 3 | Colisão 3D | `cengine` | uma cápsula anda e desliza na parede sem atravessar | código pronto, falta ver a cena |
-| 4 | Recursos | casco 20 | a cena recarrega muitas vezes sem a memória crescer | todo |
+| 4 | Recursos | casco 20 | a cena recarrega muitas vezes sem a memória crescer | código pronto, falta ver a cena |
 | 5 | Visual | casco | sombra, transparência e um efeito de partículas | todo |
 | 6 | A arena | repositório novo | a lista do jogo-alvo está cumprida | todo |
 
