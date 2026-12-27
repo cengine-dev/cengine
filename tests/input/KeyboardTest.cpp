@@ -318,7 +318,7 @@ TEST(KeyboardDroppedTest, FilaQueNuncaEncheNaoDESCARTANADA)
     Keyboard teclado;
     for (size_t i = 0; i < Keyboard::kQueueMax; ++i)
     {
-        teclado.pushKey({ Key::Enter, ' ' });
+        teclado.pushKey({ Key::Enter, '\0' });
     }
     EXPECT_EQ(teclado.dropped(), 0u);
 }
@@ -328,7 +328,7 @@ TEST(KeyboardDroppedTest, ATeclaQueSUMIUAPARECENoContador)
     Keyboard teclado;
     for (size_t i = 0; i < Keyboard::kQueueMax + 5; ++i)
     {
-        teclado.pushKey({ Key::Enter, ' ' });
+        teclado.pushKey({ Key::Enter, '\0' });
     }
     EXPECT_EQ(teclado.dropped(), 5u);
 }
@@ -340,14 +340,14 @@ TEST(KeyboardDroppedTest, OContadorEACUMULADOENaoPorQuadro)
     Keyboard teclado;
     for (size_t i = 0; i < Keyboard::kQueueMax + 2; ++i)
     {
-        teclado.pushKey({ Key::Up, ' ' });
+        teclado.pushKey({ Key::Up, '\0' });
     }
     while (teclado.readKey().key != Key::None) {} // esvazia a fila
     EXPECT_EQ(teclado.dropped(), 2u) << "ler a fila nao pode apagar a historia do descarte";
 
     for (size_t i = 0; i < Keyboard::kQueueMax + 3; ++i)
     {
-        teclado.pushKey({ Key::Down, ' ' });
+        teclado.pushKey({ Key::Down, '\0' });
     }
     EXPECT_EQ(teclado.dropped(), 5u);
 }

@@ -4,6 +4,7 @@
 
 #include <cengine/core/IScene.hpp>
 #include <cengine/routing/IRouter.hpp>
+#include <cengine/routing/IState.hpp> // o MSVC exige o tipo completo no unique_ptr
 
 class MockRouter : public cengine::routing::IRouter {
 public:
