@@ -121,8 +121,8 @@ Ler antes de executar as tarefas de arquitetura:
 | 30 | [A cengine se publica para UM consumidor só (e tem dois)](30-dependencia-partida.md) | ✅ **fechada em NEGATIVO** (2026-09-13): os 12 jogos não serão tocados, então o defeito não tem evento que o exponha. O padrão que sobrou está em uso no `diorama` | Build |
 | 31 | [`collision2d`: a borda responde de dois jeitos](31-collision2d-a-borda.md) | 🟡 **ABERTA — proposta escrita** | Arquitetura |
 | 32 | [O vocabulário das portas](32-vocabulario-das-portas.md) | 🟡 **ABERTA — proposta escrita** (cobre 2.5 e 2.11; a 1.4 foi para o casco 0.26.0) | Arquitetura |
-| 33 | [`math3d`: a pose de um objeto no mundo](33-math3d-e-a-pose-no-mundo.md) | código pronto na 0.18.0, falta ver a cena | Mecanismo 3D |
-| 34 | [`collision3d`: formas, raio e deslize](34-collision3d.md) | código pronto na 0.18.0, falta ver a cena | Mecanismo 3D |
+| 33 | [`math3d`: a pose de um objeto no mundo](33-math3d-e-a-pose-no-mundo.md) | **done** (0.18.0) | Mecanismo 3D |
+| 34 | [`collision3d`: formas, raio e deslize](34-collision3d.md) | **done** (0.18.0) | Mecanismo 3D |
 
 ## Candidatas e estado dos gates
 

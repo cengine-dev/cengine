@@ -38,21 +38,17 @@ de inimigo. Pedido fora desta lista vai para depois da arena.
 
 ## Onde está (2026-12-27)
 
-As etapas 2, 3 e 4 têm código, testes e cena, e esperam o **teste visual**: cenas 2,
-3 e 4 do `diorama` (degraus 10, 11 e 12, com a lista do que olhar). Passando, saem
-as tags `cengine` 0.18.0 e casco 0.26.0, que o `diorama` hoje fixa por commit.
-
-A etapa 5 não começou de propósito: sombra se ajusta olhando a tela, e apoiá-la em
-cenas que ninguém viu misturaria os defeitos.
+As etapas 1 a 4 estão fechadas e vistas na tela pelo dono, em `cengine` 0.18.0 e
+casco 0.26.0. A próxima é a 5, que começa pela sombra.
 
 ## As etapas
 
 | # | etapa | onde | fecha quando, no `diorama` | status |
 |---|---|---|---|---|
 | 1 | Animação | casco 14 | o modelo toca o clipe deformado na GPU | **done** (2026-12-27) |
-| 2 | Mundo 3D | `cengine` | um objeto preso a outro acompanha giro e escala | código pronto, falta ver a cena |
-| 3 | Colisão 3D | `cengine` | uma cápsula anda e desliza na parede sem atravessar | código pronto, falta ver a cena |
-| 4 | Recursos | casco 20 | a cena recarrega muitas vezes sem a memória crescer | código pronto, falta ver a cena |
+| 2 | Mundo 3D | `cengine` | um objeto preso a outro acompanha giro e escala | **done** (2026-12-27) |
+| 3 | Colisão 3D | `cengine` | uma cápsula anda e desliza na parede sem atravessar | **done** (2026-12-27) |
+| 4 | Recursos | casco 20 | a cena recarrega muitas vezes sem a memória crescer | **done** (2026-12-27) |
 | 5 | Visual | casco | sombra, transparência e um efeito de partículas | todo |
 | 6 | A arena | repositório novo | a lista do jogo-alvo está cumprida | todo |
 

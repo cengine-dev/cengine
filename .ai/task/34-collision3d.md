@@ -1,6 +1,6 @@
 # 34 - collision3d: esfera, caixa, cápsula, raio e o deslize na parede
 
-- **Status:** código pronto (0.18.0, experimental) — falta ver a cena no `diorama`
+- **Status:** done (0.18.0, experimental), vista no `diorama` em 2026-12-27
 - **Categoria:** Mecanismo 3D — etapa 3 do [roteiro](../roteiro-3d.md)
 - **Aberta em:** 2026-12-27
 
