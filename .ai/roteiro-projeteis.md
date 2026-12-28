@@ -35,7 +35,7 @@ muitos cabem num quadro.
 | # | etapa | onde | fecha quando, no `diorama` | status |
 |---|---|---|---|---|
 | 1 | Colisão em movimento | `cengine` 35 | um tiro rápido não atravessa uma chapa fina nem um alvo que anda (cena 6) | **done** (2026-12-28) |
-| 2 | Luz pontual | casco | uma luz que anda clareia chão, paredes e corpos | todo |
+| 2 | Luz pontual | casco 27 | uma luz que anda clareia chão, paredes e corpos (cena 7) | **done** (2026-12-28) |
 | 3 | Rastro, e sair da mão | casco e `cengine` | um corpo animado solta da mão algo que deixa rastro | todo |
 | 4 | Muitos objetos | casco 17 | centenas de objetos iguais num quadro, com `dropped` em zero | todo |
 | 5 | A arena | `arena` | a lista acima está cumprida | todo |
