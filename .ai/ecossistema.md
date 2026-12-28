@@ -6,7 +6,7 @@ Onde estamos, somando todos os repositórios.
 > de saúde (ADR 0004, Emenda 1), aqui e no `ecossistema.html`, que mostra o mesmo.
 > A parte "Os 13 jogos 2D" é histórico e não muda mais.
 
-**Última atualização:** 2026-12-28, ao fechar o ciclo das fases.
+**Última atualização:** 2026-12-28, ao fechar o ciclo da altura.
 
 ---
 
@@ -20,10 +20,10 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 
 | repo | papel | estado |
 |---|---|---|
-| `cengine` | a engine, sem nada gráfico | 0.22.0, 10 módulos, 239 testes |
+| `cengine` | a engine, sem nada gráfico | 0.25.0, 10 módulos, 260 testes |
 | `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.38.0, 43 testes |
-| `diorama` | a bancada: uma cena por recurso | 11 cenas, 33 testes |
-| `arena` | o jogo-alvo | três fases, 35 testes |
+| `diorama` | a bancada: uma cena por recurso | 12 cenas, 39 testes |
+| `arena` | o jogo-alvo | quatro fases, 50 testes, e um robô que joga todas |
 | `The-Forge` | a biblioteca gráfica, de terceiro | só leitura |
 
 **Parados:** `vigil`, `fold` (o 14º jogo, sem terminar), `creative-lab` e
@@ -38,6 +38,7 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 | [projéteis](roteiro-projeteis.md) | `sweep` (0.20.0) | luz pontual, rastro, achar a mão, mais objetos (0.29.0 a 0.31.0) | cenas 6 a 9, e os tiros da arena |
 | [saúde do código](plano-de-saude.md) | perguntas sobre listas, `cengine.props` (0.21.0 e 0.22.0) | testes próprios, um lote 2D só, `Vec3`, malha dividida (0.31.2 a 0.34.0) | cena 0, e a tela igual |
 | [fases](roteiro-fases.md) | nada, como previsto | soltar esqueleto e animação, pacote de recursos, cor de fundo por quadro, menos repetição no jogo (0.35.0 a 0.38.0) | cenas 4 e 11, e as três fases da arena |
+| [altura](roteiro-altura.md) | `walk`: chão, queda e escada; `stepLag` (0.23.0 a 0.25.0) | nada, como previsto | cena 12, e a torre |
 
 ## O que está aberto
 

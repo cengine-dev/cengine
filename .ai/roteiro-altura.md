@@ -1,7 +1,7 @@
 # Roteiro da altura
 
 - **Escrito em:** 2026-12-28
-- **Estado:** aprovado em 2026-12-28, com as quatro recomendações do fim
+- **Estado:** fechado em 2026-12-28; aprovado no mesmo dia, com as quatro recomendações
 - **Regra que o governa:** [ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md), com a Emenda 1
 - **Vale para:** `cengine`, `platform-theforge-common` (o casco), `diorama` e `arena`
 - **Vem depois do:** [roteiro das fases](roteiro-fases.md), fechado
@@ -139,3 +139,18 @@ pergunta a mais: com esta função, **ainda há quem precise do `slide` sozinho?
    inimigo**: empurrar alguém da beirada vira uma jogada.
 4. **Fase nova, em vez de mudar uma antiga.** As três de hoje servem de régua para saber se
    algo quebrou.
+
+## O que ficou pronto (2026-12-28)
+
+| critério | resultado |
+|---|---|
+| escada andando, sem a imagem tremer | sim, na cena 12 e na torre |
+| cair da beirada, também empurrado | sim; o inimigo perde um de vida |
+| inimigos sobem e descem sem ficar presos | nenhum preso em 200 partidas de robô na torre |
+| tiros de um nível para o outro | sim, e a beirada protege |
+| a espada não alcança o outro nível | sim, com teste automático |
+| as três fases antigas jogam como antes | idênticas, bit a bit |
+
+O casco não mudou, como se supunha. O que se aprendeu está na
+[revisão da altura](decisions/0004-evoluir-por-jogo-alvo.md) e na
+[terceira revisão de saúde](revisao-de-saude.md).
