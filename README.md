@@ -81,6 +81,20 @@ target_link_libraries(my_game PRIVATE
 )
 ```
 
+#### MSBuild
+
+A `.vcxproj` turns modules on by property and imports `cengine.props` before its own
+`ItemDefinitionGroup`. Sources, include folders and the modules each one depends on come
+from there:
+
+```xml
+<PropertyGroup>
+  <CengineInput>true</CengineInput>
+  <CengineCollision3D>true</CengineCollision3D> <!-- brings math3d along -->
+</PropertyGroup>
+<Import Project="$(CengineRoot)cengine.props" />
+```
+
 ### `cengine::input` — the contract, never the capture
 
 `Key`/`KeyEvent` is the vocabulary the *scenes* speak; `Keyboard` is the

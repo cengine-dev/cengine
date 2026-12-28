@@ -251,3 +251,8 @@ aqui em vez de virar trabalho agora.
 Feito do lado do casco (task 21, item 3: `TheForgeCommonVersion` + conferencia
 opt-in). Do lado da cengine, ele so tem uso junto com o item 1 — e espera com
 ele.
+
+### 2026-12-28: o item 1 foi feito, para os projetos novos
+
+O `cengine.props` existe (task 37), e o `diorama` e a `arena` o usam. Esta task continua
+fechada para os 12 jogos, que não mudam.

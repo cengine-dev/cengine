@@ -5,6 +5,16 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.0] - 2026-12-28
+
+Ultima etapa do plano de saude do codigo (task 37).
+
+### Added
+
+- **`cengine.props`**: quem compila com o MSBuild liga os modulos por propriedade
+  (`CengineInput`, `CengineCollision3D`...) e nao lista mais os `.cpp` da engine.
+  Quem nao importa o arquivo nao muda.
+
 ## [0.21.0] - 2026-12-28
 
 Primeira etapa do plano de saude do codigo (task 36).

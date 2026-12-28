@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  cengine.props: a engine se descreve para quem compila com o MSBuild (task 37).
+
+  O consumidor liga os módulos por propriedade e importa este arquivo ANTES do
+  ItemDefinitionGroup dele, que herda daqui as pastas de inclusão:
+
+      <PropertyGroup>
+        <CengineInput>true</CengineInput>
+        <CengineCollision3D>true</CengineCollision3D>
+      </PropertyGroup>
+      <Import Project="$(CengineRoot)cengine.props" />
+
+  O `core` vem sempre. Um módulo que depende de outro o traz junto, como no CMake.
+
+  Os `.cpp` entram por curinga: um arquivo novo num módulo não exige edição aqui nem
+  no consumidor. No CMake a lista continua explícita, e quem esquecer de pôr o arquivo
+  lá descobre na suíte.
+-->
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <CengineDir>$(MSBuildThisFileDirectory)</CengineDir>
+  </PropertyGroup>
+
+  <!-- Quem traz quem. -->
+  <PropertyGroup>
+    <CengineMath3D Condition="'$(CengineCamera3D)' == 'true' Or '$(CengineCollision3D)' == 'true'">true</CengineMath3D>
+    <CengineCollision2D Condition="'$(CengineCamera2D)' == 'true'">true</CengineCollision2D>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ClCompile Include="$(CengineDir)core\src\*.cpp" />
+    <ClCompile Include="$(CengineDir)modules\routing\src\*.cpp"     Condition="'$(CengineRouting)' == 'true'" />
+    <ClCompile Include="$(CengineDir)modules\input\src\*.cpp"       Condition="'$(CengineInput)' == 'true'" />
+    <ClCompile Include="$(CengineDir)modules\anim\src\*.cpp"        Condition="'$(CengineAnim)' == 'true'" />
+    <ClCompile Include="$(CengineDir)modules\grid2d\src\*.cpp"      Condition="'$(CengineGrid2D)' == 'true'" />
+    <ClCompile Include="$(CengineDir)modules\camera2d\src\*.cpp"    Condition="'$(CengineCamera2D)' == 'true'" />
+    <ClCompile Include="$(CengineDir)modules\collision2d\src\*.cpp" Condition="'$(CengineCollision2D)' == 'true'" />
+    <ClCompile Include="$(CengineDir)modules\math3d\src\*.cpp"      Condition="'$(CengineMath3D)' == 'true'" />
+    <ClCompile Include="$(CengineDir)modules\camera3d\src\*.cpp"    Condition="'$(CengineCamera3D)' == 'true'" />
+    <ClCompile Include="$(CengineDir)modules\collision3d\src\*.cpp" Condition="'$(CengineCollision3D)' == 'true'" />
+  </ItemGroup>
+
+  <!-- `audio` é só cabeçalho: não tem linha acima. -->
+  <PropertyGroup>
+    <CengineIncludes>$(CengineDir)core\include</CengineIncludes>
+    <CengineIncludes Condition="'$(CengineRouting)' == 'true'">$(CengineIncludes);$(CengineDir)modules\routing\include</CengineIncludes>
+    <CengineIncludes Condition="'$(CengineInput)' == 'true'">$(CengineIncludes);$(CengineDir)modules\input\include</CengineIncludes>
+    <CengineIncludes Condition="'$(CengineAudio)' == 'true'">$(CengineIncludes);$(CengineDir)modules\audio\include</CengineIncludes>
+    <CengineIncludes Condition="'$(CengineAnim)' == 'true'">$(CengineIncludes);$(CengineDir)modules\anim\include</CengineIncludes>
+    <CengineIncludes Condition="'$(CengineGrid2D)' == 'true'">$(CengineIncludes);$(CengineDir)modules\grid2d\include</CengineIncludes>
+    <CengineIncludes Condition="'$(CengineCamera2D)' == 'true'">$(CengineIncludes);$(CengineDir)modules\camera2d\include</CengineIncludes>
+    <CengineIncludes Condition="'$(CengineCollision2D)' == 'true'">$(CengineIncludes);$(CengineDir)modules\collision2d\include</CengineIncludes>
+    <CengineIncludes Condition="'$(CengineMath3D)' == 'true'">$(CengineIncludes);$(CengineDir)modules\math3d\include</CengineIncludes>
+    <CengineIncludes Condition="'$(CengineCamera3D)' == 'true'">$(CengineIncludes);$(CengineDir)modules\camera3d\include</CengineIncludes>
+    <CengineIncludes Condition="'$(CengineCollision3D)' == 'true'">$(CengineIncludes);$(CengineDir)modules\collision3d\include</CengineIncludes>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(CengineIncludes);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+</Project>

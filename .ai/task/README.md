@@ -124,6 +124,8 @@ Ler antes de executar as tarefas de arquitetura:
 | 33 | [`math3d`: a pose de um objeto no mundo](33-math3d-e-a-pose-no-mundo.md) | **done** (0.18.0) | Mecanismo 3D |
 | 34 | [`collision3d`: formas, raio e deslize](34-collision3d.md) | **done** (0.18.0) | Mecanismo 3D |
 | 35 | [`sweep`: a colisão de quem anda rápido](35-sweep.md) | **done** (0.20.0) | Mecanismo 3D |
+| 36 | [Várias formas numa pergunta só](36-varias-formas-numa-pergunta.md) | **done** (0.21.0) | Saúde do código |
+| 37 | [A engine se descreve](37-a-engine-se-descreve.md) | **done** (0.22.0) | Saúde do código |
 
 ## Candidatas e estado dos gates
 
