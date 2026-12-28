@@ -12,7 +12,7 @@ e luz se perdem no caminho.
 ## O que entrou
 
 O módulo `cengine::scene3d`: `read` e `readFile` levam um texto a uma `Scene`, com
-objetos, caixas, luzes e pontos.
+materiais, objetos, caixas, luzes e pontos.
 
 ## Decisões
 
@@ -22,9 +22,11 @@ objetos, caixas, luzes e pontos.
 - **Todo engano é erro, com a linha.** Um campo com nome errado que fosse ignorado viraria
   uma fase torta e nenhum aviso.
 - **Com erro, a cena volta vazia.** Metade de um lugar parece um lugar.
-- **O nome pode se repetir,** e a ordem é a do arquivo.
+- **O nome pode se repetir,** menos o de um material, e a ordem é a do arquivo.
 - **A caixa é a `Aabb` da `collision3d`.** Uma terceira caixa seria mais uma conversão em
   todo jogo. O preço: quem só desenha traz a colisão junto.
+- **O material também está no arquivo.** Senão o jogo teria uma tabela em C++ de nome para
+  textura, e trocar a pedra pediria recompilar.
 - **A primeira linha diz a versão.** Se o formato mudar, um arquivo antigo é recusado, e não
   mal lido.
 

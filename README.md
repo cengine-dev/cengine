@@ -281,11 +281,12 @@ No mass, no impulses, no rotated boxes.
 
 ### `cengine::scene3d` — what is there, never what it means
 
-A place written in a text file: objects to draw, boxes, lights and points, each with a
+A place written in a text file: materials, objects to draw, boxes, lights and points, each with a
 name. *Experimental.*
 
 ```
 scene 1
+material stone colorMap=crypt/stone.tex normalMap=crypt/stone_n.tex
 object column mesh=column.bin material=stone at=-3,0,-4
 box    column min=-3.5,0,-4.5 max=-2.5,1.5,-3.5
 light  torch  at=-3,1.85,-4 color=1,0.55,0.15 intensity=14 range=5
@@ -302,7 +303,7 @@ if (!reading)
 }
 ```
 
-Names may repeat, and the file order is kept. The game decides that a `gate` lets
+Names may repeat, except for materials, and the file order is kept. The game decides that a `gate` lets
 enemies in. A mistake in the file is always an error, never half a place.
 
 ## Usage

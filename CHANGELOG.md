@@ -12,7 +12,7 @@ Primeira etapa do roteiro do cenario (task 41).
 ### Added
 
 - **Modulo `cengine::scene3d`** (EXPERIMENTAL): le um lugar de um arquivo de texto, com
-  objetos, caixas, luzes e pontos, cada um com um nome. O erro diz a linha. Liga-se com
+  materiais, objetos, caixas, luzes e pontos, cada um com um nome. O erro diz a linha. Liga-se com
   `CENGINE_BUILD_SCENE3D`, ou `CengineScene3D` no MSBuild, e traz a `collision3d`.
 
 ## [0.25.0] - 2026-12-28

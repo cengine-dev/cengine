@@ -21,17 +21,25 @@ std::string erroDe(const std::string& linha) { return read("scene 1\n" + linha +
 
 // Os numeros sao da arena@42d2e5c, Fase.cpp, `cripta()`: uma coluna, um portao, onde o
 // jogador nasce e a tocha.
-TEST(SceneTest, LeOsQuatroTiposDeLinha)
+TEST(SceneTest, LeTodosOsTiposDeLinha)
 {
     const Reading r = read("scene 1\n"
                            "# a cripta\n"
                            "\n"
+                           "material pedra colorMap=cripta/pedra.tex normalMap=cripta/relevo.tex tint=1,0.9,0.8\n"
                            "object coluna mesh=coluna.bin material=pedra at=-3,0,-4 rotation=0,1,0,0 scale=1,1.5,1\n"
                            "box    coluna min=-3.5,0,-4.5 max=-2.5,1.5,-3.5   # onde se bate\n"
                            "light  tocha  at=-3,1.85,-4 color=1,0.55,0.15 intensity=14 range=5\n"
                            "point  portao at=-6,0,-7\n"
                            "point  nasce  at=0,0,6 yaw=180\n");
     ASSERT_TRUE(r) << r.error;
+
+    ASSERT_EQ(r.scene.materials.size(), 1u);
+    EXPECT_EQ(r.scene.materials[0].name, "pedra");
+    EXPECT_EQ(r.scene.materials[0].colorMap, "cripta/pedra.tex");
+    EXPECT_EQ(r.scene.materials[0].normalMap, "cripta/relevo.tex");
+    EXPECT_EQ(r.scene.materials[0].tint.y, 0.9f);
+    EXPECT_EQ(r.scene.materials[0].opacity, 1.0f);
 
     ASSERT_EQ(r.scene.objects.size(), 1u);
     const Object& o = r.scene.objects[0];
@@ -80,6 +88,14 @@ TEST(SceneTest, ONomePodeSeRepetirEAOrdemEADoArquivo)
     EXPECT_EQ(r.scene.points[2].position.x, 3.0f);
 }
 
+TEST(SceneTest, OMaterialDoObjetoTemDeEstarNoArquivoAntesOuDepois)
+{
+    EXPECT_TRUE(read("scene 1\nobject a mesh=a.bin material=b\nmaterial b tint=1,0,0"));
+    EXPECT_EQ(read("scene 1\nobject z mesh=z.bin\n\nobject a mesh=a.bin material=b\nmaterial c").error,
+              "line 4: unknown material 'b'");
+    EXPECT_EQ(read("scene 1\nmaterial b\nmaterial c\nmaterial b").error, "line 4: repeated material 'b'");
+}
+
 TEST(SceneTest, AceitaOQueOsEditoresFazem)
 {
     const std::string unix = "scene 1\nbox a min=0,0,0 max=1,1,1\n";
@@ -120,6 +136,9 @@ TEST(SceneTest, ErroDizALinhaEOQueHaNela)
         { "light a at=0,0,0 color=1,1,1 intensity=1 range=0", "'range' must be above zero" },
         { "light a at=0,0,0 color=1,-1,1 intensity=1 range=1", "'color' is negative" },
         { "light a at=0,0,0 color=1,1,1 intensity=x range=1", "'intensity' needs 1 number, got 'x'" },
+        { "material a opacity=0", "'opacity' must be above 0, up to 1" },
+        { "material a tint=-1,0,0", "'tint' is negative" },
+        { "material a color=1,1,1", "unknown field 'color'" },
         { "point a", "missing field 'at'" },
     };
     for (const auto& [linha, esperado]: casos)
@@ -165,7 +184,7 @@ TEST(SceneTest, LeDeUmArquivoEOErroDizQual)
 // Um arquivo estragado pode dar erro, mas nunca derruba nem trava.
 TEST(SceneTest, TextoEstragadoNuncaDerruba)
 {
-    const std::string bom = "scene 1\nobject a mesh=a.bin at=1,2,3 rotation=0,0,0,1\nbox b min=0,0,0 max=1,1,1\n"
+    const std::string bom = "scene 1\nmaterial m tint=1,1,1\nobject a mesh=a.bin material=m at=1,2,3 rotation=0,0,0,1\nbox b min=0,0,0 max=1,1,1\n"
                             "light c at=0,0,0 color=1,1,1 intensity=1 range=2\npoint d at=0,0,0 yaw=90\n";
     const std::string letras{ "=,.-# \n\r\t0e\"\0\xff", 14 };
     std::mt19937      sorteio(41);

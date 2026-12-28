@@ -12,14 +12,15 @@
 // pontos que importam.
 //
 //     scene 1
+//     material pedra colorMap=cripta/pedra.tex normalMap=cripta/pedra_relevo.tex
 //     # uma coluna, com a tocha dela
 //     object coluna  mesh=coluna.bin material=pedra at=-3,0,-4
 //     box    coluna  min=-3.5,0,-4.5 max=-2.5,1.5,-3.5
 //     light  tocha   at=-3,1.85,-4 color=1,0.55,0.15 intensity=14 range=5
 //     point  portao  at=-6,0,-7 yaw=180
 //
-// O nome vem logo depois do tipo, e **pode se repetir**: quatro portoes sao quatro
-// `point portao`. A engine nao sabe o que ele quer dizer; quem sabe e o jogo.
+// O nome vem logo depois do tipo, e **pode se repetir**, menos o de um material: quatro
+// portoes sao quatro `point portao`. A engine nao sabe o que ele quer dizer; quem sabe e o jogo.
 //
 // A ordem do arquivo e a ordem das listas. `#` comenta ate o fim da linha.
 
@@ -30,12 +31,22 @@ using math3d::Vec3;
 /// EXPERIMENTAL (task 41), como tudo neste cabecalho: pode mudar ate a revisao do ciclo
 /// do cenario.
 ///
+/// `material NOME [colorMap=...] [normalMap=...] [tint=r,g,b] [opacity=N]`
+struct Material
+{
+    std::string name;
+    std::string colorMap;  ///< vazio: so a cor
+    std::string normalMap; ///< vazio: sem relevo
+    Vec3        tint = { 1.0f, 1.0f, 1.0f }; ///< multiplica o mapa de cor
+    float       opacity = 1.0f; ///< acima de 0, ate 1
+};
+
 /// `object NOME mesh=... [material=...] [at=x,y,z] [rotation=x,y,z,w] [scale=x,y,z]`
 struct Object
 {
     std::string       name;
     std::string       mesh;     ///< como esta no arquivo: quem acha a pasta e o jogo
-    std::string       material; ///< vazio quando a linha nao diz
+    std::string       material; ///< o nome de um `material` do arquivo, ou vazio
     math3d::Transform transform = {};
 };
 
@@ -67,10 +78,11 @@ struct Point
 
 struct Scene
 {
-    std::vector<Object> objects;
-    std::vector<Box>    boxes;
-    std::vector<Light>  lights;
-    std::vector<Point>  points;
+    std::vector<Material> materials;
+    std::vector<Object>   objects;
+    std::vector<Box>      boxes;
+    std::vector<Light>    lights;
+    std::vector<Point>    points;
 };
 
 struct Reading
@@ -84,7 +96,8 @@ struct Reading
 /// Le o texto inteiro, e para no primeiro erro.
 ///
 /// E erro, e nunca um aviso: tipo ou campo desconhecido, campo repetido ou faltando, numero
-/// invalido, caixa sem volume, escala zero, `rotation` que nao tenha tamanho 1.
+/// invalido, caixa sem volume, escala zero, `rotation` que nao tenha tamanho 1, dois materiais
+/// com o mesmo nome, objeto com um material que nao esta no arquivo.
 [[nodiscard]] Reading read(std::string_view text);
 
 /// O mesmo, de um arquivo. O erro comeca com o caminho dele.

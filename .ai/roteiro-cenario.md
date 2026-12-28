@@ -63,6 +63,7 @@ tela, quando houver o que ver.
 Um módulo novo, sem nada gráfico: entra texto, sai uma lista. Um item por linha, assim:
 
     scene 1
+    material pedra colorMap=cripta/pedra.tex normalMap=cripta/pedra_relevo.tex
     object coluna mesh=coluna.bin material=pedra at=-3,0,-4
     box    coluna min=-3.5,0,-4.5 max=-2.5,1.5,-3.5
     light  tocha  at=-3,1.85,-4 color=1,0.55,0.15 intensity=14 range=5

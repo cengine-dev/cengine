@@ -9,6 +9,7 @@
 #include <iterator>
 #include <numbers>
 #include <optional>
+#include <span>
 #include <system_error>
 #include <utility>
 
@@ -32,7 +33,7 @@ std::string_view nextWord(std::string_view& rest)
     return word;
 }
 
-std::string quoted(const std::string_view text) { return "'" + std::string(text) + "'"; }
+std::string inQuotes(const std::string_view text) { return "'" + std::string(text) + "'"; }
 
 /// Exatamente `N` numeros separados por virgula, e mais nada.
 template<std::size_t N>
@@ -72,7 +73,7 @@ public:
             const std::size_t equals = word.find('=');
             if (equals == std::string_view::npos || equals == 0 || equals + 1 == word.size())
             {
-                fail("expected field=value, got " + quoted(word));
+                fail("expected field=value, got " + inQuotes(word));
                 return;
             }
             const std::string_view key = word.substr(0, equals);
@@ -80,7 +81,7 @@ public:
             {
                 if (f.key == key)
                 {
-                    fail("repeated field " + quoted(key));
+                    fail("repeated field " + inQuotes(key));
                     return;
                 }
             }
@@ -135,7 +136,7 @@ public:
         {
             if (!f.used)
             {
-                fail("unknown field " + quoted(f.key));
+                fail("unknown field " + inQuotes(f.key));
             }
         }
         return std::move(m_error);
@@ -169,7 +170,7 @@ private:
         }
         if (required)
         {
-            fail("missing field " + quoted(key));
+            fail("missing field " + inQuotes(key));
         }
         return std::nullopt;
     }
@@ -185,8 +186,8 @@ private:
         const auto parsed = parseNumbers<N>(*value);
         if (!parsed)
         {
-            fail(quoted(key) + " needs " + std::to_string(N) + (N == 1 ? " number" : " numbers") + ", got " +
-                 quoted(*value));
+            fail(inQuotes(key) + " needs " + std::to_string(N) + (N == 1 ? " number" : " numbers") + ", got " +
+                 inQuotes(*value));
         }
         return parsed;
     }
@@ -194,6 +195,16 @@ private:
     std::vector<Field> m_fields;
     std::string        m_error;
 };
+
+void readMaterial(Fields& fields, Material& material)
+{
+    fields.text("colorMap", material.colorMap, false);
+    fields.text("normalMap", material.normalMap, false);
+    fields.vector("tint", material.tint, false);
+    fields.number("opacity", material.opacity, false);
+    fields.require(material.tint.x >= 0.0f && material.tint.y >= 0.0f && material.tint.z >= 0.0f, "'tint' is negative");
+    fields.require(material.opacity > 0.0f && material.opacity <= 1.0f, "'opacity' must be above 0, up to 1");
+}
 
 void readObject(Fields& fields, Object& object)
 {
@@ -257,8 +268,23 @@ std::string readItem(std::string_view rest, std::vector<Item>& into, void (*cons
     return error;
 }
 
+bool hasMaterial(const std::span<const Material> materials, const std::string_view name)
+{
+    return std::any_of(materials.begin(), materials.end(), [&](const Material& m) { return m.name == name; });
+}
+
 std::string readLine(const std::string_view kind, const std::string_view rest, Scene& scene)
 {
+    if (kind == "material")
+    {
+        std::string error = readItem(rest, scene.materials, readMaterial);
+        if (error.empty() && hasMaterial(std::span(scene.materials).first(scene.materials.size() - 1),
+                                         scene.materials.back().name))
+        {
+            error = "repeated material " + inQuotes(scene.materials.back().name);
+        }
+        return error;
+    }
     if (kind == "object")
     {
         return readItem(rest, scene.objects, readObject);
@@ -275,7 +301,7 @@ std::string readLine(const std::string_view kind, const std::string_view rest, S
     {
         return readItem(rest, scene.points, readPoint);
     }
-    return "unknown kind " + quoted(kind);
+    return "unknown kind " + inQuotes(kind);
 }
 
 } // namespace
@@ -287,8 +313,9 @@ Reading read(std::string_view text)
         text.remove_prefix(3);
     }
 
-    Reading result;
-    bool    started = false;
+    Reading          result;
+    std::vector<int> objectLines; // para dizer onde esta um material que nao existe
+    bool             started = false;
     for (int number = 1; !text.empty(); ++number)
     {
         std::string_view line = text.substr(0, text.find('\n'));
@@ -309,6 +336,7 @@ Reading read(std::string_view text)
         else
         {
             error = readLine(kind, line, result.scene);
+            objectLines.resize(result.scene.objects.size(), number);
         }
         if (!error.empty())
         {
@@ -318,6 +346,15 @@ Reading read(std::string_view text)
     if (!started)
     {
         return { {}, "empty: expected 'scene 1' first" };
+    }
+    // So agora: o material pode vir depois do objeto.
+    for (std::size_t i = 0; i < objectLines.size(); ++i)
+    {
+        const std::string& material = result.scene.objects[i].material;
+        if (!material.empty() && !hasMaterial(result.scene.materials, material))
+        {
+            return { {}, "line " + std::to_string(objectLines[i]) + ": unknown material " + inQuotes(material) };
+        }
     }
     return result;
 }
