@@ -8,6 +8,7 @@
 #include <cengine/collision3d/Contact.hpp>
 #include <cengine/collision3d/Raycast.hpp>
 #include <cengine/collision3d/Slide.hpp>
+#include <cengine/collision3d/Sweep.hpp>
 
 using namespace cengine::collision3d;
 using namespace cengine::math3d;
@@ -406,4 +407,130 @@ TEST(Slide3dTest, PasseioLongoNumaArenaCheiaNuncaTerminaDentroDeNadaNemForaDela)
             ASSERT_TRUE(!c || c->depth < 1e-3f) << i << " profundidade " << c->depth;
         }
     }
+}
+
+// =============================================================================
+// sweep
+// =============================================================================
+
+TEST(Sweep3dTest, AEsferaParaEncostadaENaoComOCentroNaFace)
+{
+    const Ray passo = { { 5.0f, 0.5f, 0.0f }, { -10.0f, 0.0f, 0.0f }, 50.0f };
+    for (const auto& hit: { sweep(passo, 0.5f, kCaixa),
+                            sweep(passo, 0.5f, Capsule{ { 0.0f, -1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, 1.0f }) })
+    {
+        ASSERT_TRUE(hit);
+        EXPECT_NEAR(hit->distance, 3.5f, 1e-4f);
+        esperaPerto(hit->point, { 1.0f, 0.5f, 0.0f });
+        esperaPerto(hit->normal, { 1.0f, 0.0f, 0.0f });
+    }
+}
+
+TEST(Sweep3dTest, PassaRenteAQuinaSemParar)
+{
+    // O centro passa a 0,57 da quina: a caixa engordada por igual acertaria.
+    const Ray diagonal = { { 1.4f, 0.0f, 5.0f }, { 0.0f, 0.0f, -1.0f }, 3.6f };
+    const Ray fora = { { 1.8f, 0.0f, 1.0f }, { -1.0f, 0.0f, 1.0f }, 1.0f };
+    EXPECT_FALSE(sweep(fora, 0.5f, kCaixa));
+    EXPECT_TRUE(raycast(fora, Aabb{ { -1.5f, -1.5f, -1.5f }, { 1.5f, 1.5f, 1.5f } }));
+
+    const auto naQuina = sweep(diagonal, 0.5f, kCaixa);
+    ASSERT_FALSE(naQuina); // para em z = 1.4, e so tocaria em 1.3
+    const auto chegando = sweep({ diagonal.origin, diagonal.direction, 3.71f }, 0.5f, kCaixa);
+    ASSERT_TRUE(chegando);
+    EXPECT_NEAR(chegando->distance, 3.7f, 1e-3f);
+    esperaPerto(chegando->normal, { 0.8f, 0.0f, 0.6f }, 1e-3f);
+}
+
+TEST(Sweep3dTest, UmPassoEnormeNaoAtravessaUmaChapaFina)
+{
+    const Aabb chapa = { { 4.0f, 0.0f, -2.0f }, { 4.01f, 2.0f, 2.0f } };
+    const auto hit = sweep({ { -500.0f, 1.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, 1000.0f }, 0.1f, chapa);
+    ASSERT_TRUE(hit);
+    EXPECT_NEAR(hit->distance, 503.9f, 1e-3f);
+}
+
+TEST(Sweep3dTest, SemEspessuraEORaio)
+{
+    const Ray  raio = { { 5.0f, 0.2f, 0.3f }, { -1.0f, 0.0f, 0.0f } };
+    const auto fino = sweep(raio, 0.0f, kCaixa);
+    const auto igual = raycast(raio, kCaixa);
+    ASSERT_TRUE(fino && igual);
+    EXPECT_FLOAT_EQ(fino->distance, igual->distance);
+    esperaPerto(fino->point, igual->point);
+}
+
+TEST(Sweep3dTest, ComecarEncostadoAcertaNaHora)
+{
+    for (const auto& hit: { sweep({ { 1.2f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, 1.0f }, 0.5f, kCaixa),
+                            sweep({ { 0.7f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }, 1.0f }, 0.5f, bola({}, 0.5f)) })
+    {
+        ASSERT_TRUE(hit);
+        EXPECT_FLOAT_EQ(hit->distance, 0.0f);
+        esperaPerto(hit->normal, { -1.0f, 0.0f, 0.0f });
+    }
+}
+
+TEST(Sweep3dTest, BateComAForcaBruta)
+{
+    Sorteio s;
+    int     acertos = 0;
+    int     erros = 0;
+    for (int i = 0; i < 1500; ++i)
+    {
+        const Aabb    caixa = s.caixa();
+        const Capsule capsula = { s.ponto(2.0f), s.ponto(2.0f), s.entre(0.1f, 0.8f) };
+        const float   raio = s.entre(0.05f, 0.8f);
+        const Vec3    origem = s.ponto(6.0f);
+        const Vec3    dir = normalized(s.ponto(3.0f) - origem);
+
+        float naCaixa = -1.0f;
+        float naCapsula = -1.0f;
+        float maisPertoDaCaixa = 100.0f;
+        for (float t = 0.0f; t < 15.0f; t += 0.01f)
+        {
+            const Vec3 p = origem + dir * t;
+            maisPertoDaCaixa = std::min(maisPertoDaCaixa, distancia(p, caixa));
+            if (naCaixa < 0.0f && distancia(p, caixa) <= raio)
+            {
+                naCaixa = t;
+            }
+            const Vec3  eixo = capsula.b - capsula.a;
+            const float k = std::clamp(dot(p - capsula.a, eixo) / dot(eixo, eixo), 0.0f, 1.0f);
+            if (naCapsula < 0.0f && length(p - (capsula.a + eixo * k)) <= capsula.radius + raio)
+            {
+                naCapsula = t;
+            }
+        }
+
+        const auto hit = sweep({ origem, dir, 15.0f }, raio, caixa);
+        if (naCaixa >= 0.0f)
+        {
+            ASSERT_TRUE(hit) << i;
+            // Um raspao entra tao de lado que a amostragem demora a perceber.
+            EXPECT_LE(hit->distance, naCaixa + 1e-3f) << i;
+            const Vec3 parou = origem + dir * hit->distance;
+            if (hit->distance > 0.0f)
+            {
+                EXPECT_NEAR(distancia(parou, caixa), raio, 2e-3f) << i; // encostada, nem dentro nem longe
+                EXPECT_NEAR(length(parou - hit->point), raio, 2e-3f) << i;
+                EXPECT_LE(dot(hit->normal, dir), 1e-2f) << i;
+            }
+            ++acertos;
+        }
+        else if (maisPertoDaCaixa > raio + 0.01f)
+        {
+            EXPECT_FALSE(hit) << i; // e quem nao encosta nao e parado
+            ++erros;
+        }
+        if (naCapsula >= 0.0f)
+        {
+            const auto naOutra = sweep({ origem, dir, 15.0f }, raio, capsula);
+            ASSERT_TRUE(naOutra) << i;
+            EXPECT_LE(naOutra->distance, naCapsula + 1e-3f) << i;
+            ++acertos;
+        }
+    }
+    EXPECT_GT(acertos, 400);
+    EXPECT_GT(erros, 100);
 }

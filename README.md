@@ -254,6 +254,9 @@ if (const auto hit = contact(body, enemyBody))           // touching counts
 }
 ```
 
+A fast projectile asks `sweep` (*experimental*) instead: where does a moving sphere
+touch first, looking at the whole step and not just at its end?
+
 No mass, no impulses, no rotated boxes.
 
 ## Usage

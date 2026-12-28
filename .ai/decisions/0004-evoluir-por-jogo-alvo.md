@@ -32,6 +32,7 @@ do casco.
 1. **Um jogo-alvo, definido antes, limita o escopo.** Entra na engine o que ele
    precisa. "Suportar 3D" não tem fim; "suportar este jogo" tem. O jogo-alvo atual
    é a **arena**, descrita no [roteiro 3D](../roteiro-3d.md).
+   (Desde 2026-12-28, a arena com tiros: [roteiro dos projéteis](../roteiro-projeteis.md).)
 2. **Constrói-se antes do jogo, com prova em cena.** Cada recurso fecha com uma
    cena no `diorama` que o usa de verdade. Teste unitário sozinho não fecha
    recurso, e código sem cena não está entregue.

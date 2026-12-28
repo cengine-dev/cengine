@@ -5,6 +5,15 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.0] - 2026-12-28
+
+### Added
+
+- **`collision3d::sweep`** (task 35, **EXPERIMENTAL**): onde uma esfera que anda em
+  linha reta encosta primeiro, contra caixa e contra capsula. E o raio com
+  espessura, para projeteis. **Quem lista os `.cpp` a mao** e quiser usa-la
+  acrescenta `modules/collision3d/src/Sweep.cpp`.
+
 ## [0.19.0] - 2026-12-28
 
 A revisao que fecha o ciclo 3D: o que a arena usou deixa de ser experimental, e o
