@@ -1,7 +1,8 @@
 # Plano de saúde do código — cengine e casco
 
 - **Escrito em:** 2026-12-28, a partir da [revisão de saúde](revisao-de-saude.md)
-- **Estado:** aprovado em 2026-12-28. Etapa 1 feita (`cengine` 0.21.0); etapa 2 feita (casco 0.31.2)
+- **Estado:** aprovado em 2026-12-28. Etapa 1 feita (`cengine` 0.21.0); etapa 2 feita (casco 0.31.2); etapa 3 feita
+  (casco 0.32.0)
 - **Decidido:** a parte 3D do casco passa a usar o `Vec3` da engine; a ordem das
   etapas é a do relatório
 
