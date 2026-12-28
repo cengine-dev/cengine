@@ -6,8 +6,6 @@
 
 // Duas formas se tocam? E por onde separa-las?
 //
-// **EXPERIMENTAL** (ADR 0004).
-//
 // ## Uma regra so para a borda: **encostar conta**
 //
 // Vale para todas as formas, e o contato sai com profundidade zero. No
@@ -32,10 +30,6 @@ struct Contact
 // Quando as formas estao tao sobrepostas que nao ha direcao (mesmo centro), sai
 // uma normal qualquer que as separa: o contato nunca vem com normal zero.
 
-[[nodiscard]] std::optional<Contact> contact(const Sphere& a, const Sphere& b);
-[[nodiscard]] std::optional<Contact> contact(const Sphere& a, const Capsule& b);
-[[nodiscard]] std::optional<Contact> contact(const Sphere& a, const Aabb& b);
-[[nodiscard]] std::optional<Contact> contact(const Capsule& a, const Sphere& b);
 [[nodiscard]] std::optional<Contact> contact(const Capsule& a, const Capsule& b);
 [[nodiscard]] std::optional<Contact> contact(const Capsule& a, const Aabb& b);
 

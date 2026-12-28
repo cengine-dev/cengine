@@ -1,6 +1,6 @@
 # 33 - math3d: a pose de um objeto no mundo, e como prender um ao outro
 
-- **Status:** done (0.18.0, experimental), vista no `diorama` em 2026-12-27
+- **Status:** done (0.18.0), vista no `diorama` em 2026-12-27; estável desde a 0.19.0, menos o que o cabeçalho diz
 - **Categoria:** Mecanismo 3D — etapa 2 do [roteiro](../roteiro-3d.md)
 - **Aberta em:** 2026-12-27
 

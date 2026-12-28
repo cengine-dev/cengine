@@ -20,6 +20,19 @@ void esperaPerto(const Vec3& obtido, const Vec3& esperado, const float erro = 1e
     EXPECT_NEAR(obtido.z, esperado.z, erro);
 }
 
+/// Leva uma DIRECAO pela matriz (a translacao nao conta).
+Vec3 transformDirection(const Mat4& m, const Vec3& d)
+{
+    return { m.m[0] * d.x + m.m[4] * d.y + m.m[8] * d.z, m.m[1] * d.x + m.m[5] * d.y + m.m[9] * d.z,
+             m.m[2] * d.x + m.m[6] * d.y + m.m[10] * d.z };
+}
+
+/// Leva um PONTO pela matriz (a translacao conta).
+Vec3 transformPoint(const Mat4& m, const Vec3& point)
+{
+    return transformDirection(m, point) + Vec3{ m.m[12], m.m[13], m.m[14] };
+}
+
 } // namespace
 
 TEST(Math3dTest, GirarNoventaGrausEmYLevaZParaX)

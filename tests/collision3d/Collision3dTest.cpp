@@ -47,6 +47,9 @@ float distancia(const Vec3& p, const Aabb& b)
                             std::clamp(p.z, b.min.z, b.max.z) });
 }
 
+/// A esfera: uma capsula de comprimento zero.
+Capsule bola(const Vec3& centro, const float raio) { return { centro, centro, raio }; }
+
 Capsule movida(const Capsule& c, const Vec3& v) { return { c.a + v, c.b + v, c.radius }; }
 
 } // namespace
@@ -57,23 +60,23 @@ Capsule movida(const Capsule& c, const Vec3& v) { return { c.a + v, c.b + v, c.r
 
 TEST(Contact3dTest, EncostarContaEmTodasAsFormas)
 {
-    const Sphere  esfera = { { 1.5f, 0.0f, 0.0f }, 0.5f };
+    const Capsule esfera = bola({ 1.5f, 0.0f, 0.0f }, 0.5f);
     const Capsule capsula = { { 1.5f, -0.5f, 0.0f }, { 1.5f, 0.5f, 0.0f }, 0.5f };
 
-    for (const auto& c: { contact(esfera, kCaixa), contact(capsula, kCaixa), contact(esfera, Sphere{ {}, 1.0f }),
-                          contact(esfera, Capsule{ {}, {}, 1.0f }), contact(capsula, Sphere{ {}, 1.0f }),
+    for (const auto& c: { contact(esfera, kCaixa), contact(capsula, kCaixa), contact(esfera, bola({}, 1.0f)),
+                          contact(esfera, Capsule{ {}, {}, 1.0f }), contact(capsula, bola({}, 1.0f)),
                           contact(capsula, Capsule{ { 0.0f, -1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, 1.0f }) })
     {
         ASSERT_TRUE(c.has_value());
         EXPECT_NEAR(c->depth, 0.0f, 1e-5f);
         esperaPerto(c->normal, { 1.0f, 0.0f, 0.0f });
     }
-    EXPECT_FALSE(contact(Sphere{ { 1.51f, 0.0f, 0.0f }, 0.5f }, kCaixa));
+    EXPECT_FALSE(contact(bola({ 1.51f, 0.0f, 0.0f }, 0.5f), kCaixa));
 }
 
 TEST(Contact3dTest, ANormalAfastaAPrimeiraEInverteComAOrdem)
 {
-    const Sphere  esfera = { { 0.0f, 1.0f, 0.0f }, 1.0f };
+    const Capsule esfera = bola({ 0.0f, 1.0f, 0.0f }, 1.0f);
     const Capsule capsula = { {}, {}, 0.5f };
 
     const auto ida = contact(esfera, capsula);
@@ -86,11 +89,11 @@ TEST(Contact3dTest, ANormalAfastaAPrimeiraEInverteComAOrdem)
 
 TEST(Contact3dTest, NaQuinaANormalEDiagonal)
 {
-    const auto c = contact(Sphere{ { 1.3f, 0.0f, 1.3f }, 0.5f }, kCaixa);
+    const auto c = contact(bola({ 1.3f, 0.0f, 1.3f }, 0.5f), kCaixa);
     ASSERT_TRUE(c);
     esperaPerto(c->normal, { std::sqrt(0.5f), 0.0f, std::sqrt(0.5f) });
     // O canto fica a 0.42: dentro do raio. A 0.36 em cada eixo ele escapa.
-    EXPECT_FALSE(contact(Sphere{ { 1.36f, 0.0f, 1.36f }, 0.5f }, kCaixa));
+    EXPECT_FALSE(contact(bola({ 1.36f, 0.0f, 1.36f }, 0.5f), kCaixa));
 }
 
 TEST(Contact3dTest, MesmoCentroAindaDaUmaSaida)
@@ -102,7 +105,7 @@ TEST(Contact3dTest, MesmoCentroAindaDaUmaSaida)
     EXPECT_NEAR(c->normal.y, 0.0f, 1e-5f); // de lado, e nao um em cima do outro
     EXPECT_NEAR(c->depth, 1.0f, 1e-5f);
 
-    const auto esferas = contact(Sphere{ {}, 1.0f }, Sphere{ {}, 1.0f });
+    const auto esferas = contact(bola({}, 1.0f), bola({}, 1.0f));
     ASSERT_TRUE(esferas);
     EXPECT_NEAR(length(esferas->normal), 1.0f, 1e-5f);
 }
@@ -208,7 +211,7 @@ TEST(Raycast3dTest, AcertaAFaceDaFrente)
 {
     const Ray raio = { { 5.0f, 0.0f, 0.0f }, { -3.0f, 0.0f, 0.0f } }; // direcao nao unitaria
 
-    for (const auto& hit: { raycast(raio, kCaixa), raycast(raio, Sphere{ {}, 1.0f }),
+    for (const auto& hit: { raycast(raio, kCaixa), raycast(raio, bola({}, 1.0f)),
                             raycast(raio, Capsule{ { 0.0f, -1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, 1.0f }) })
     {
         ASSERT_TRUE(hit);
@@ -227,7 +230,7 @@ TEST(Raycast3dTest, OQueEstaAtrasOuLongeDemaisNaoConta)
     for (const Ray& r: { deCostas, curto, semDirecao })
     {
         EXPECT_FALSE(raycast(r, kCaixa));
-        EXPECT_FALSE(raycast(r, Sphere{ {}, 1.0f }));
+        EXPECT_FALSE(raycast(r, bola({}, 1.0f)));
         EXPECT_FALSE(raycast(r, capsula));
     }
 }
@@ -235,7 +238,7 @@ TEST(Raycast3dTest, OQueEstaAtrasOuLongeDemaisNaoConta)
 TEST(Raycast3dTest, NascerDentroAcertaNaHora)
 {
     const Ray raio = { { 0.1f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f } };
-    for (const auto& hit: { raycast(raio, kCaixa), raycast(raio, Sphere{ {}, 1.0f }) })
+    for (const auto& hit: { raycast(raio, kCaixa), raycast(raio, bola({}, 1.0f)) })
     {
         ASSERT_TRUE(hit);
         EXPECT_FLOAT_EQ(hit->distance, 0.0f);

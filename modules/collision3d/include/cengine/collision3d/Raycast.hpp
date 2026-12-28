@@ -4,7 +4,7 @@
 
 #include <optional>
 
-// O que um raio acerta primeiro numa forma. **EXPERIMENTAL** (ADR 0004).
+// O que um raio acerta primeiro numa forma.
 //
 // Contra varias formas, quem chama guarda o de menor `distance`.
 
@@ -22,7 +22,8 @@ struct RayHit
 //
 // **Raio que nasce dentro acerta na hora**: distancia zero, normal contra o raio.
 
-[[nodiscard]] std::optional<RayHit> raycast(const Ray& ray, const Sphere& sphere);
+/// **EXPERIMENTAL** (ADR 0004): a arena so tem golpe de perto e nao a usou. Fica
+/// porque e a conta de mirar num corpo, vista na cena 3 do `diorama`.
 [[nodiscard]] std::optional<RayHit> raycast(const Ray& ray, const Capsule& capsule);
 [[nodiscard]] std::optional<RayHit> raycast(const Ray& ray, const Aabb& box);
 

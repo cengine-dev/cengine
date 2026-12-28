@@ -5,6 +5,25 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.19.0] - 2026-12-28
+
+A revisao que fecha o ciclo 3D: o que a arena usou deixa de ser experimental, e o
+que ninguem usou sai (ADR 0004).
+
+### Changed
+
+- **Deixam de ser EXPERIMENTAIS:** `Vec3`, `Quat`, `Mat4`, `Transform` e `matrix`
+  na `math3d`; as formas, `contact`, `slide` e o raio contra caixa na
+  `collision3d`. A arena os usou sem pedir mudanca.
+- **Continuam experimentais**, com a razao no cabecalho: `attach`, `position` e o
+  raio contra capsula.
+
+### Removed
+
+- **`collision3d::Sphere`**, os contatos e o raio dela. No lugar:
+  `Capsule{ centro, centro, raio }`, que e o que ela ja era por dentro.
+- **`math3d::transformPoint` e `transformDirection`**: so a suite usava.
+
 ## [0.18.0] - 2026-12-27
 
 O mundo em tres dimensoes (roteiro 3D). **Tudo que e novo aqui e EXPERIMENTAL**

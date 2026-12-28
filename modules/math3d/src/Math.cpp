@@ -76,15 +76,4 @@ Mat4 multiply(const Mat4& a, const Mat4& b)
     return r;
 }
 
-Vec3 transformDirection(const Mat4& m, const Vec3& d)
-{
-    return { m.m[0] * d.x + m.m[4] * d.y + m.m[8] * d.z, m.m[1] * d.x + m.m[5] * d.y + m.m[9] * d.z,
-             m.m[2] * d.x + m.m[6] * d.y + m.m[10] * d.z };
-}
-
-Vec3 transformPoint(const Mat4& m, const Vec3& point)
-{
-    return transformDirection(m, point) + Vec3{ m.m[12], m.m[13], m.m[14] };
-}
-
 } // namespace cengine::math3d

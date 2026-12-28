@@ -2,8 +2,6 @@
 
 // cengine::math3d — o vocabulario 3D que os modulos da engine compartilham.
 //
-// **EXPERIMENTAL** (ADR 0004): pode mudar entre versoes 0.x ate a arena usar.
-//
 // Nao e uma biblioteca de algebra linear. Tem o que camera, mundo e colisao
 // usam, e cresce so quando um deles precisar.
 //
@@ -72,12 +70,5 @@ struct Mat4
 
 /// Produto: `multiply(a, b)` aplica **`b` primeiro**.
 [[nodiscard]] Mat4 multiply(const Mat4& a, const Mat4& b);
-
-/// Leva um PONTO pela matriz (a translacao conta). Supoe matriz de objeto, sem
-/// perspectiva: nao ha divisao por `w`.
-[[nodiscard]] Vec3 transformPoint(const Mat4& m, const Vec3& point);
-
-/// Leva uma DIRECAO pela matriz (a translacao nao conta).
-[[nodiscard]] Vec3 transformDirection(const Mat4& m, const Vec3& direction);
 
 } // namespace cengine::math3d

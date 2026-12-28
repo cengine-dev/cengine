@@ -76,3 +76,26 @@ do casco.
 Quando a arena estiver pronta. A revisão responde quantas APIs experimentais
 mudaram ao chegar no jogo. Se foram muitas, a cena não bastou como prova, e o
 jogo tem de entrar mais cedo no próximo ciclo.
+
+## A revisão da arena (2026-12-28)
+
+**Nenhuma API experimental mudou ao chegar no jogo.** A arena foi escrita sobre a
+`cengine` 0.18.0 e o casco 0.27.0 sem pedir alteração em nenhum dos dois. A cena
+bastou como prova, e a decisão continua valendo para o próximo ciclo.
+
+A ressalva: a arena é pequena, e quem desenhou as APIs já conhecia a lista dela.
+
+**Saiu**, porque nem a arena nem o `diorama` usavam: `collision3d::Sphere`,
+`math3d::transformPoint` e `transformDirection`, e `forgeanim::finished`.
+
+**Ficou sem a arena usar**, com a razão no cabeçalho de cada um:
+
+| o quê | razão |
+|---|---|
+| `attach` e `position` | prender um objeto que troca a um corpo |
+| raio contra cápsula | mirar num corpo |
+| `unloadMesh` e `unloadMaterial` | sem eles, um jogo com fases acumula memória de vídeo |
+| `forgeanim::setTime`, `time` e `weight` | conferir a animação contra o Blender |
+
+As três primeiras linhas seguem experimentais. A última
+é ferramenta de conferência, e não API de jogo.

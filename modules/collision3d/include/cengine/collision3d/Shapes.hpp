@@ -4,17 +4,11 @@
 
 #include <limits>
 
-// As formas da colisao 3D. **EXPERIMENTAL** (ADR 0004).
+// As formas da colisao 3D.
 
 namespace cengine::collision3d {
 
 using math3d::Vec3;
-
-struct Sphere
-{
-    Vec3  center = {};
-    float radius = 0.0f;
-};
 
 /// Caixa alinhada aos eixos, pelos dois cantos. `min` tem de ser menor ou igual
 /// a `max` em cada eixo.
@@ -27,7 +21,8 @@ struct Aabb
 /// Tudo que esta a ate `radius` do segmento `a`-`b`. E a forma de um personagem:
 /// nao tem quina para enroscar.
 ///
-/// `a` e `b` sao os centros das pontas redondas, e nao os extremos do corpo.
+/// `a` e `b` sao os centros das pontas redondas, e nao os extremos do corpo. Com
+/// os dois no mesmo ponto ela e uma esfera, e por isso nao ha uma forma so para ela.
 struct Capsule
 {
     Vec3  a = {};

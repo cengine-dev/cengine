@@ -196,16 +196,4 @@ std::optional<Contact> contact(const Capsule& capsule, const Aabb& box)
     return best;
 }
 
-namespace {
-
-Capsule asCapsule(const Sphere& s) { return { s.center, s.center, s.radius }; }
-
-} // namespace
-
-// A esfera e uma capsula de comprimento zero: uma conta so, uma regra de borda so.
-std::optional<Contact> contact(const Sphere& a, const Sphere& b) { return contact(asCapsule(a), asCapsule(b)); }
-std::optional<Contact> contact(const Sphere& a, const Capsule& b) { return contact(asCapsule(a), b); }
-std::optional<Contact> contact(const Sphere& a, const Aabb& b) { return contact(asCapsule(a), b); }
-std::optional<Contact> contact(const Capsule& a, const Sphere& b) { return contact(a, asCapsule(b)); }
-
 } // namespace cengine::collision3d

@@ -94,11 +94,6 @@ std::optional<RayHit> raycast(const Ray& ray, const Capsule& capsule)
     return RayHit{ *nearest, point, normalized(point - closestOnAxis(capsule, point)) };
 }
 
-std::optional<RayHit> raycast(const Ray& ray, const Sphere& sphere)
-{
-    return raycast(ray, Capsule{ sphere.center, sphere.center, sphere.radius });
-}
-
 std::optional<RayHit> raycast(const Ray& ray, const Aabb& box)
 {
     const Vec3 dir = normalized(ray.direction);

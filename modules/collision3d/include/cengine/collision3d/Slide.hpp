@@ -4,8 +4,7 @@
 
 #include <span>
 
-// Levar uma capsula pelo mundo, deslizando nas paredes. **EXPERIMENTAL**
-// (ADR 0004).
+// Levar uma capsula pelo mundo, deslizando nas paredes.
 
 namespace cengine::collision3d {
 

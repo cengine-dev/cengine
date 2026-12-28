@@ -60,8 +60,8 @@ gated by CMake options:
 | `CENGINE_BUILD_CAMERA2D` | `ON` | Build `cengine::camera2d` (world→view **transform** + culling; following stays in the game) |
 | `CENGINE_BUILD_ANIM` | `ON` | Build `cengine::anim` (the time-driven **clip machine**; clip selection stays in the game) |
 | `CENGINE_BUILD_CAMERA3D` | `ON` | Build `cengine::camera3d` (view/projection matrices + pixel→world) |
-| `CENGINE_BUILD_MATH3D` | `ON` | Build `cengine::math3d` (3D types + object pose; **experimental**; comes along with any 3D module) |
-| `CENGINE_BUILD_COLLISION3D` | `ON` | Build `cengine::collision3d` (contacts, raycasts and wall sliding in 3D; **experimental**) |
+| `CENGINE_BUILD_MATH3D` | `ON` | Build `cengine::math3d` (3D types + object pose; comes along with any 3D module) |
+| `CENGINE_BUILD_COLLISION3D` | `ON` | Build `cengine::collision3d` (contacts, raycasts and wall sliding in 3D) |
 | `CENGINE_BUILD_TESTS` | `ON` | Build the test suite |
 
 A consumer links only what it needs:
@@ -219,7 +219,7 @@ that counter-example is why it is opt-in.
 
 ### `cengine::math3d` — the pose, never the scene graph
 
-*Experimental* (ADR 0004). A `Transform` becomes a matrix, and `attach` hangs
+A `Transform` becomes a matrix, and `attach` (still *experimental*, ADR 0004) hangs
 one object from another:
 
 ```cpp
@@ -237,7 +237,7 @@ does this multiplication when it wants to.
 
 ### `cengine::collision3d` — the answer, never the reaction
 
-*Experimental* (ADR 0004). Sphere, axis-aligned box, capsule and ray:
+Axis-aligned box, capsule and ray (a sphere is a capsule of zero length):
 
 ```cpp
 #include <cengine/collision3d/Contact.hpp>

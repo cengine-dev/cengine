@@ -38,9 +38,9 @@ de inimigo. Pedido fora desta lista vai para depois da arena.
 
 ## Onde está (2026-12-27)
 
-As seis etapas estão prontas e vistas na tela pelo dono, em `cengine` 0.18.0 e casco
-0.27.0; a arena está no repositório `arena`. Falta a revisão de fechamento, descrita
-na etapa 6.
+**Fechado.** As seis etapas estão prontas e vistas na tela pelo dono, e a arena está no
+repositório `arena`. A revisão saiu na `cengine` 0.19.0 e no casco 0.28.0; o resultado
+está no fim do ADR 0004.
 
 ## As etapas
 
@@ -51,7 +51,7 @@ na etapa 6.
 | 3 | Colisão 3D | `cengine` | uma cápsula anda e desliza na parede sem atravessar | **done** (2026-12-27) |
 | 4 | Recursos | casco 20 | a cena recarrega muitas vezes sem a memória crescer | **done** (2026-12-27) |
 | 5 | Visual | casco | sombra, transparência e um efeito de partículas | **done** (2026-12-28) |
-| 6 | A arena | repositório novo | a lista do jogo-alvo está cumprida | **done** (2026-12-28), falta a revisão |
+| 6 | A arena | repositório novo | a lista do jogo-alvo está cumprida | **done** (2026-12-28) |
 
 ### 1. Animação
 
@@ -114,7 +114,19 @@ atrapalhar é corrigida na engine, e não contornada no jogo.
 Ao fechar: revisar o que a arena usou, tirar a marca de experimental, remover o
 que sobrou e responder à pergunta do fim do ADR 0004.
 
-## O que espera a arena
+## O que a arena mostrou que falta
+
+Candidatos para o próximo ciclo, e não tarefas abertas:
+
+| item | o que aconteceu |
+|---|---|
+| retângulo cheio no HUD | cada barra de vida são dois triângulos do `forgeline` |
+| os tempos do golpe em dois lugares | estão na regra do jogo e no script dos modelos, e nada avisa se divergirem |
+| o conversor de modelos | mora no `diorama`, e a arena precisa dele na pasta ao lado |
+| o `.vcxproj` | o da arena é quase uma cópia do `diorama`; é a task 21 do casco |
+| luz pontual | a faísca do golpe não ilumina a cena |
+
+## O que esperava a arena
 
 | item | por quê |
 |---|---|
