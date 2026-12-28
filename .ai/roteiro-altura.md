@@ -55,7 +55,7 @@ nível não é argumento novo.
 |---|---|---|---|
 | 1 | Chão e queda (**feita**, 0.23.0) | `cengine` | um corpo cai, pousa e anda até a beirada (cena 12, nova) |
 | 2 | Escada (**feita**, 0.24.0) | `cengine` | sobe e desce degraus sem tremer nem flutuar (cena 12) |
-| 3 | A arena tem chão | `arena` | as três fases de hoje, iguais, sobre um chão de verdade |
+| 3 | A arena tem chão (**feita**) | `arena` | as três fases de hoje, iguais, sobre um chão de verdade |
 | 4 | Dois níveis nas regras | `arena` | inimigos, tiros e golpes entendem altura |
 | 5 | A torre | `arena` | a lista do jogo-alvo está cumprida |
 | 6 | Revisão | todos | API experimental decidida, revisão de saúde repetida |
