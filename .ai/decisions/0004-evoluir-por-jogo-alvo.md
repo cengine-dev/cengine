@@ -100,3 +100,21 @@ A ressalva: a arena é pequena, e quem desenhou as APIs já conhecia a lista del
 
 As três primeiras linhas seguem experimentais. A última
 é ferramenta de conferência, e não API de jogo.
+
+## A revisão dos projéteis (2026-12-28)
+
+**De novo, nenhuma API experimental mudou ao chegar no jogo.** Os tiros da arena
+foram escritos sobre a `cengine` 0.20.0 e o casco 0.31.0, já publicados. A mesma
+ressalva vale: quem desenhou as APIs conhecia a lista.
+
+**Deixou de ser experimental:** `sweep`, luz pontual, rastro, `findJoint`,
+`paraColunaMaior`. E três que tinham ficado da revisão anterior: `attach`,
+`position` e o raio contra cápsula, que é a `sweep` contra um corpo por dentro.
+
+**Continua sem uso em jogo:** só `unloadMesh` e `unloadMaterial`, pela mesma razão.
+
+**Nada saiu.** Tudo o que o ciclo criou tem uso na arena.
+
+**Medir antes evitou uma etapa:** desenhar em lote estava no plano. A cena 9 mostrou
+4000 objetos a 0,76 ms de processador, e ele não foi escrito. O que valia a pena era
+outra coisa, os 64 KB que cada objeto ocupava.

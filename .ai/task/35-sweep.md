@@ -1,6 +1,6 @@
 # 35 - sweep: a colisão de quem anda rápido
 
-- **Status:** done (0.20.0, experimental), vista na cena 6 do `diorama` em 2026-12-28
+- **Status:** done (0.20.0), vista na cena 6 do `diorama` e usada na arena em 2026-12-28
 - **Categoria:** Mecanismo 3D — etapa 1 do [roteiro dos projéteis](../roteiro-projeteis.md)
 - **Aberta em:** 2026-12-28
 

@@ -1,6 +1,6 @@
 # Roteiro dos projéteis
 
-- **Aberto em:** 2026-12-28
+- **Aberto e fechado em:** 2026-12-28
 - **Regra que o governa:** [ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md)
 - **Vale para:** `cengine`, `platform-theforge-common` (o casco), `diorama` e `arena`
 - **Vem depois do:** [roteiro 3D](roteiro-3d.md), fechado
@@ -67,3 +67,21 @@ continua esperando.
 
 Ao fechar, a mesma revisão do ciclo anterior: o que ela usou deixa de ser
 experimental, e o que ninguém usou sai ou fica com a razão escrita.
+
+## O que a arena mostrou que falta
+
+Candidatos para o próximo ciclo, e não tarefas abertas:
+
+| item | o que aconteceu |
+|---|---|
+| `sweep` contra uma lista de caixas | o laço "qual delas toca primeiro" foi escrito seis vezes, entre a arena e o `diorama`; o `slide` já recebe a lista |
+| `Vec3` para `float[3]` | luz, partícula e rastro recebem `float[3]`, e a arena e o `diorama` têm a mesma função para converter |
+| os tempos em dois lugares | a posição da mão agora é conferida ao gerar o modelo; os tempos do golpe ainda não |
+| luz que atravessa parede | é o limite conhecido da luz pontual |
+
+Continuam do roteiro 3D: o retângulo cheio no HUD (a barra de recarga são mais
+quatro triângulos), o conversor de modelos no `diorama` e o `.vcxproj` copiado.
+
+**A lista do jogo-alvo**, conferida: tiros da mão, nada atravessado e a luz da bola
+de fogo, na arena. "Dezenas de tiros sem nenhum sumir" foi provado na cena 9, com
+4000 objetos: a arena em si nunca tem tantos.

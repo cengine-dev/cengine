@@ -35,10 +35,6 @@ struct Transform
 
 /// A matriz de mundo de um filho preso a um pai. `local` e a pose do filho
 /// vista de dentro do pai; o filho acompanha posicao, giro e escala dele.
-///
-/// **EXPERIMENTAL** (ADR 0004), com o `position`: a espada da arena faz parte do
-/// modelo e nao precisou deles. Ficam porque e como se poe um objeto que troca na
-/// mao de um corpo, visto na cena 2 do `diorama`.
 [[nodiscard]] Mat4 attach(const Mat4& parentWorld, const Transform& local);
 
 /// Onde a origem do objeto esta, no mundo.

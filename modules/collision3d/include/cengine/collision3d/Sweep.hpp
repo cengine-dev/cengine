@@ -8,8 +8,6 @@
 // espessura: a bola de fogo, a flecha, tudo que e rapido demais para so olhar
 // onde esta a cada passo.
 //
-// **EXPERIMENTAL** (ADR 0004).
-//
 //     const Ray passo = { bola, velocidade, length(velocidade) * dt };
 //     if (const auto toque = sweep(passo, kRaio, parede))
 //         bola = bola + normalized(velocidade) * toque->distance; // parou encostada

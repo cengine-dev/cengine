@@ -22,8 +22,6 @@ struct RayHit
 //
 // **Raio que nasce dentro acerta na hora**: distancia zero, normal contra o raio.
 
-/// **EXPERIMENTAL** (ADR 0004): a arena so tem golpe de perto e nao a usou. Fica
-/// porque e a conta de mirar num corpo, vista na cena 3 do `diorama`.
 [[nodiscard]] std::optional<RayHit> raycast(const Ray& ray, const Capsule& capsule);
 [[nodiscard]] std::optional<RayHit> raycast(const Ray& ray, const Aabb& box);
 

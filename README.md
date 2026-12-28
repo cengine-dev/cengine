@@ -219,8 +219,8 @@ that counter-example is why it is opt-in.
 
 ### `cengine::math3d` — the pose, never the scene graph
 
-A `Transform` becomes a matrix, and `attach` (still *experimental*, ADR 0004) hangs
-one object from another:
+A `Transform` becomes a matrix, and `attach` hangs one object from
+another:
 
 ```cpp
 #include <cengine/math3d/Transform.hpp>
@@ -254,8 +254,7 @@ if (const auto hit = contact(body, enemyBody))           // touching counts
 }
 ```
 
-A fast projectile asks `sweep` (*experimental*) instead: where does a moving sphere
-touch first, looking at the whole step and not just at its end?
+A fast projectile asks `sweep` instead: where does a moving sphere touch first, looking at the whole step and not just at its end?
 
 No mass, no impulses, no rotated boxes.
 

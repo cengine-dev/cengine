@@ -1,0 +1,171 @@
+# Revisão de saúde do código — cengine e casco
+
+- **Feita em:** 2026-12-28, sobre a `cengine` 0.20.1 e o casco 0.31.1
+- **Estado:** relatório. Nada foi mudado; o plano vem depois de o dono conferir
+- **Pergunta:** estamos escrevendo a mesma coisa em dois lugares?
+
+Lidos: quase todo o código da `cengine` e a parte de desenho e animação do casco.
+Ficaram de fora o áudio, as ferramentas e parte do `ForgeUi` e da janela.
+O `diorama` e a arena entraram como prova: o que eles copiam é o que falta nos
+outros dois. Um detector procurou trechos iguais ignorando os nomes, e cada caso
+abaixo foi conferido no código.
+
+## Resumo
+
+A **`cengine` está saudável**: módulos pequenos, testados, sem ciclo entre eles, e
+sem nenhum aviso de `-Wall -Wextra`. A duplicação que preocupa está no **casco**, e
+vem de três causas:
+
+1. **as pontes de desenho nasceram por cópia** (S1);
+2. **o casco não conhece o `Vec3` da engine** (S2);
+3. **a engine responde por uma forma, e o jogo sempre pergunta por várias** (S3).
+
+## Duplicação que já custou, ou vai custar, dois consertos
+
+### S1. As pontes de linha e de sprite são o mesmo arquivo — ALTO
+
+`ForgeLineUi.cpp` e `ForgeSpriteUi.cpp` dividem 184 linhas idênticas (de 293 e
+281, sem contar comentários, mas contando chaves), depois de trocar os nomes. Iguais: buffer por quadro, estado,
+mistura, carga, descarga, `begin`, `flush` e a conta de pixel para tela.
+
+**O custo já aconteceu.** Quatro consertos foram feitos uma vez em cada um:
+
+- zerar o ponteiro depois de remover;
+- avisar uma vez por execução, e não por quadro;
+- recusar desenho fora do quadro;
+- contar o que foi descartado: a linha ganhou na 0.14.0, e o sprite só depois.
+
+O `ForgeBillboard.h` repete parte da receita, com outra forma de escrever no buffer.
+
+**Saída:** uma peça interna, "lote de vértices do quadro", com buffer, contagem,
+teto e aviso. As pontes ficam só com o vértice e o pipeline delas. A API não muda.
+
+### S2. Três tipos de vetor, e conversão à mão entre eles — ALTO
+
+A engine usa `Vec3`, o casco recebe `float[3]`, e por dentro usa o `vec3` do
+The-Forge. Consequências:
+
+- a função `copiar` (`Vec3` para `float[3]`) é igual na arena e no `diorama`;
+- `SombraDirecional.h` refaz à mão produto vetorial, normalização e produto escalar,
+  que a `math3d` já tem e testa;
+- `Particulas.h` e `LuzesPontuais.h` fazem conta de vetor componente a componente.
+
+É a causa por trás de parte do que parecia "falta um ajudante".
+
+**Saída:** o casco aceitar `math3d::Vec3` nas APIs 3D. **Precisa de decisão:** ele
+passaria a exigir a `math3d` de quem usa o 3D. Hoje já exige `core` e `input`. Os
+jogos 2D não podem ser afetados. Está ligado à task 32 da `cengine`, ainda aberta.
+
+### S3. "Qual destas formas toca primeiro" — ALTO
+
+O laço existe seis vezes: duas na arena (`atirar`, `voar`) e quatro no `diorama`. E a
+própria engine escreve duas vezes o "fica com o mais perto" (`Raycast.cpp` e
+`Sweep.cpp`). As cópias de fora **já não são iguais**: no empate, umas ficam com a
+primeira forma e outras com a última. Ninguém escolheu isso.
+
+**Saída:** `sweep` e `raycast` recebendo uma lista de caixas, como o `slide` já faz,
+com a regra do empate escrita e testada.
+
+### S4. Quem usa a engine lista os `.cpp` dela à mão — MÉDIO
+
+A arena lista 10 arquivos da `cengine` no `.vcxproj`, e o `diorama`, 10. Um `.cpp`
+novo na engine quebra o link dos dois até alguém editar os dois. **O casco já resolveu
+isto para si**, com o `TheForgeCommon.props`; a engine não tem o equivalente.
+
+**Saída:** um `cengine.props`, com módulos opcionais. É a task 30, que foi fechada
+para os 12 jogos, mas o motivo vale para os consumidores novos.
+
+### S5. Shaders com e sem esqueleto — MÉDIO
+
+`mesh.vert.fsl` e `mesh_skin.vert.fsl` são iguais fora a pose, e o par da sombra
+também. A pose já está num arquivo só; falta o que vem depois dela: posição, normal,
+tangente e UV. Um efeito novo no vértice hoje se escreve duas vezes.
+
+**Saída:** mover a parte comum para um `.h.fsl`, como foi feito com a pose.
+
+### S6. Duas portas para carregar um esqueleto — MÉDIO
+
+`forgeanim::loadRig` e `forgeskeleton::loadSkeleton` leem o mesmo `.ozz`, cada um com
+a sua cópia e a sua checagem. Mostrar o esqueleto de um boneco animado carrega o
+arquivo duas vezes.
+
+**Saída:** o `forgeskeleton` receber o esqueleto que o `forgeanim` já carregou.
+
+### S7. Repetições pequenas — BAIXO
+
+- "Vaga mais geração" existe duas vezes: `TabelaDeRecursos` e os atores do `forgeanim`.
+- `enterOverlay` e `returnToScene` diferem só na profundidade.
+- O material de cor simples e o HUD de retângulo são escritos pelos jogos.
+
+## Parecido, mas NÃO deve ser unido
+
+- **`collision2d::Aabb` e `collision3d::Aabb`**: posição e tamanho num, mínimo e
+  máximo no outro. Mudam por razões diferentes.
+- **As cenas do `diorama`** repetem estrutura entre si. Cada uma precisa ser lida
+  sozinha, e esse é o papel delas.
+- **`Keyboard` e `Mouse`** têm filas parecidas, de poucas linhas cada.
+- **A inversa 4x4** da `camera3d` é o trecho mais repetitivo da engine, e é só a
+  fórmula. Deve mudar de endereço, para a `math3d`, e não de forma.
+
+## Organização
+
+### O1. `ForgeMesh.h` tem 1573 linhas — MÉDIO
+
+Junta estado, carga, pipelines, fila, sombra e API. Só o `load` tem 260 linhas. O
+motivo de ser um cabeçalho único (cada `.cpp` novo quebrava os jogos) **acabou na
+0.20.0**, com o `.props`. Dá para dividir sem mudar a API.
+
+### O2. O casco não tem teste nem CI próprios — MÉDIO
+
+As cinco peças testáveis dele são testadas no `diorama`. Uma mudança no casco só é
+conferida se alguém rodar o outro repositório contra a versão certa.
+
+### O3. Ligar uma ponte nova exige mexer em seis pontos — BAIXO
+
+O `TheForgeWindowManager.cpp` chama cada ponte em `init`, `load`, `begin`, fim do
+quadro, `unload` e `exit`. Esquecer um não dá erro de compilação.
+
+### O4. Estilo misturado — BAIXO
+
+Duas formas de chaves na engine, e nomes em português no meio da API em inglês
+(`degenerada`, `naPilha`). Não há `.clang-format`, e o CMake não liga avisos.
+
+### O5. Comentário demais em alguns arquivos — BAIXO
+
+Em oito arquivos do casco há mais comentário que código, boa parte contando a
+história de versões antigas. Essa história já está nas tasks e no CHANGELOG, e no
+código envelhece sem ninguém notar.
+
+## Defeito encontrado no caminho
+
+### D1. Um atlas que não existe derruba o jogo — ALTO, só em jogo com sprites
+
+`ForgeSpriteUi.cpp` lê `gAtlasTexture->mWidth` sem conferir se a textura carregou. Com
+o arquivo ausente o ponteiro é nulo. E a leitura acontece antes da espera pela carga,
+o que a revisão de setembro já suspeitava (3.10). Visto pela leitura, **não
+reproduzido**.
+
+## O que já estava aberto e continua valendo
+
+Casco: 19, 21 (o casco é um punhado de globais), 22 e 23. `cengine`: 31 e 32. A 21 é a
+maior reforma e **não precisa** vir junto: nada acima depende dela.
+
+## Ordem sugerida, para o plano
+
+| etapa | itens | por quê |
+|---|---|---|
+| 1 | S3 e a inversa na `math3d` | só engine, com teste automático, e já paga na arena |
+| 2 | O2 | rede de segurança antes de mexer no casco |
+| 3 | S1 com D1 | a maior duplicação |
+| 4 | S2 | depende da decisão sobre a `math3d` |
+| 5 | S5, S6 e O1 | mexem na mesma parte |
+| 6 | S4 | muda o build dos consumidores, melhor sozinha |
+
+O3, O4, O5 e S7: resolver ao passar pelo arquivo, sem etapa própria.
+
+## Uma regra para não voltar
+
+Hoje a regra pergunta "quantos jogos usam?". Falta perguntar "**se isto tiver um
+defeito, em quantos lugares eu conserto?**". Proposta: ao escrever a segunda cópia,
+unir, ou anotar no código por que são diferentes. E repetir esta revisão ao fechar
+cada ciclo, com o detector.
