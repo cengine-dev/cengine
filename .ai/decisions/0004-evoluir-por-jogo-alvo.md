@@ -118,3 +118,20 @@ ressalva vale: quem desenhou as APIs conhecia a lista.
 **Medir antes evitou uma etapa:** desenhar em lote estava no plano. A cena 9 mostrou
 4000 objetos a 0,76 ms de processador, e ele não foi escrito. O que valia a pena era
 outra coisa, os 64 KB que cada objeto ocupava.
+
+## Emenda 1 (2026-12-28): a segunda cópia
+
+Este ADR tirou a contagem até dois, e com isso ninguém mais perguntava pelas cópias. A
+[revisão de saúde](../revisao-de-saude.md) achou quatro consertos feitos duas vezes, um
+em cada ponte de desenho. A pergunta que faltava é:
+
+> **Se isto tiver um defeito, em quantos lugares eu conserto?**
+
+1. **Ao escrever a segunda cópia, unir.** Se as duas devem ser diferentes, um comentário
+   no código diz por quê. Vale para `cengine`, casco, `diorama` e jogo-alvo.
+2. **Parecido não basta para unir.** Duas coisas que mudam por razões diferentes ficam
+   separadas, como as duas `Aabb`.
+3. **A revisão de saúde se repete ao fim de cada ciclo**, com o
+   [`tools/copias.js`](../../tools/copias.js). Ele aponta; quem decide é a leitura.
+4. **Vale também para o build:** `cengine.props` e `TheForgeCommon.props` são o único
+   lugar que lista os `.cpp` dos dois, para os projetos novos.

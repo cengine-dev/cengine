@@ -1,22 +1,59 @@
 # Retrato do ecossistema
 
-Fonte unica do estado do ecossistema inteiro — engine, casco e os jogos que a
-alimentam. Existe porque o aprendizado se espalha por 11 repositorios e nenhum
-deles sozinho responde "onde estamos".
+Onde estamos, somando todos os repositórios.
 
-> **Como manter:** este arquivo e atualizado na **revisao de candidatas**, que
-> acontece ao fechar cada jogo (mesmo momento em que o sweep entra em
-> `.ai/task/README.md`). Fechou jogo, revisou candidatas, atualiza aqui. Se a
-> data abaixo estiver mais velha que o ultimo jogo fechado, o retrato mentiu.
->
-> Ha uma **versao visual** do mesmo retrato em `ecossistema.html` (publicada
-> como artefato). Os dois carregam os mesmos numeros: **atualize os dois na
-> mesma revisao**, senao um deles vira mentira silenciosa. Este `.md` e a
-> fonte legivel no terminal e no diff; o `.html` e a vista para olhar.
+> **Como manter:** atualizar a parte "Hoje" ao fechar cada ciclo, junto com a revisão
+> de saúde (ADR 0004, Emenda 1), aqui e no `ecossistema.html`, que mostra o mesmo.
+> A parte "Os 13 jogos 2D" é histórico e não muda mais.
 
-**Ultima atualizacao:** 2026-08-03, apos a revisao do **Cue** (13o jogo).
+**Última atualização:** 2026-12-28, ao fechar o plano de saúde do código.
 
 ---
+
+# Hoje: a engine 3D
+
+Desde 2026-12-27 a engine cresce por um **jogo-alvo**
+([ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md)), e não mais por código repetido em
+dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena.
+
+## Os repositórios em uso
+
+| repo | papel | estado |
+|---|---|---|
+| `cengine` | a engine, sem nada gráfico | 0.22.0, 10 módulos, 239 testes |
+| `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.34.0, 41 testes |
+| `diorama` | a bancada: uma cena por recurso | 10 cenas, 32 testes |
+| `arena` | o jogo-alvo | jogável, 23 testes |
+| `The-Forge` | a biblioteca gráfica, de terceiro | só leitura |
+
+**Parados:** `vigil`, `fold` (o 14º jogo, sem terminar), `creative-lab` e
+`entity-behavior-lab`. **Congelados:** os 13 jogos abaixo.
+
+## O que cada ciclo entregou
+
+| ciclo | `cengine` | casco | prova |
+|---|---|---|---|
+| base 3D | `camera3d` (0.16.0) | quadro aberto, malha, material, luz, esqueleto (0.16.0 a 0.25.0) | `diorama`, cena 1 |
+| [3D até a arena](roteiro-3d.md) | `math3d`, `collision3d` (0.18.0) | descarga, sombra, transparência, partículas (0.26.0 a 0.28.0) | cenas 2 a 5, e a arena |
+| [projéteis](roteiro-projeteis.md) | `sweep` (0.20.0) | luz pontual, rastro, achar a mão, mais objetos (0.29.0 a 0.31.0) | cenas 6 a 9, e os tiros da arena |
+| [saúde do código](plano-de-saude.md) | perguntas sobre listas, `cengine.props` (0.21.0 e 0.22.0) | testes próprios, um lote 2D só, `Vec3`, malha dividida (0.31.2 a 0.34.0) | cena 0, e a tela igual |
+
+## O que está aberto
+
+- **`cengine` 31 e 32:** a borda da `collision2d` e o vocabulário das portas. Têm
+  proposta escrita. A **22** é da época dos jogos 2D.
+- **Casco 19, 21, 22 e 23:** o modo de conferência, os globais, a tangente ausente e o
+  que o `.props` exige. A 21 é a maior reforma, e nada depende dela.
+- **Sem uso em jogo:** `unloadMesh` e `unloadMaterial`. O próximo ciclo, **fases**, é
+  quem os usaria.
+
+---
+
+# Os 13 jogos 2D (histórico, até 2026-08-03)
+
+O texto daqui para baixo é o retrato de quando a engine crescia pelo código repetido em
+dois jogos (ADR 0002). Fica como foi escrito: "hoje", "aberto" e "próximo" são daquela
+data. Os vetos continuam valendo.
 
 ## Os repositorios
 
@@ -410,5 +447,6 @@ fecha a 22a de quebra.
   criterios de promocao (o filtro anti-deposito)
 - [ADR 0003](decisions/0003-consumidores-estacionados-documentacao-viva.md) —
   jogo congelado como documentacao viva
+- [ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md) — o jogo-alvo, e a segunda cópia
 - [`.ai/task/README.md`](task/README.md) — o ledger de candidatas e os sweeps
   por jogo

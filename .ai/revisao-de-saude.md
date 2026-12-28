@@ -170,3 +170,33 @@ Hoje a regra pergunta "quantos jogos usam?". Falta perguntar "**se isto tiver um
 defeito, em quantos lugares eu conserto?**". Proposta: ao escrever a segunda cópia,
 unir, ou anotar no código por que são diferentes. E repetir esta revisão ao fechar
 cada ciclo, com o detector.
+
+## O resultado (2026-12-28, `cengine` 0.22.0 e casco 0.34.0)
+
+O mesmo detector, nas duas pontas do plano. Ele mora em
+[`tools/copias.js`](../tools/copias.js):
+
+```
+node tools/copias.js ../cengine@0.20.1 ../platform-theforge-common@0.31.1
+node tools/copias.js ../cengine ../platform-theforge-common
+```
+
+Os números são símbolos (palavras e pontuação do código) que também existem em outro
+arquivo, em trechos de 45 ou mais, ignorando nomes e valores.
+
+| | antes | depois |
+|---|---|---|
+| casco inteiro | 4149 (13,6%) | 3149 (10,4%) |
+| `ForgeLineUi.cpp` com `ForgeSpriteUi.cpp` (S1) | 890 | 268 |
+| `mesh.vert` com `mesh_skin.vert` (S5) | 116 | 57, só as entradas |
+| `mesh_skin.vert` com `mesh_skin_sombra.vert` (S5) | 79 | 48, só as entradas |
+| `cengine` inteira | 536 (3,6%) | 553 (3,7%) |
+
+O detector não vê S2, S4 e S6: eram conversões, listas de build e um arquivo lido duas
+vezes. As provas deles estão nas tasks 31 e 32 do casco e na 37 da `cengine`.
+
+**O que sobrou, lido par a par, não é conta repetida.** São tabelas de campos do
+The-Forge (layout de vértice, mistura) e as entradas dos shaders de malha, linha,
+sprite e partícula, cada uma com os valores dela. Na `cengine` são cantos de caixa postos em
+vetores, de poucas linhas. O fogo é igual no `diorama` e na arena, e está anotado nos
+dois: a aparência é de cada um.

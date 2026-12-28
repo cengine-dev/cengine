@@ -242,13 +242,93 @@
 <div class="wrap">
 
   <header class="masthead">
-    <div class="eyebrow">cengine · platform-theforge-common · 13 jogos</div>
+    <div class="eyebrow">cengine · platform-theforge-common · diorama · arena</div>
     <h1>Retrato do ecossistema</h1>
-    <div class="stamp">Atualizado em <b>2026-08-03</b>, após a revisão de candidatas do <b>Cue</b> (13º jogo).</div>
+    <div class="stamp">Atualizado em <b>2026-12-28</b>, ao fechar o <b>plano de saúde do código</b>.</div>
   </header>
 
   <div class="kpis">
-    <div class="kpi"><div class="n">7</div><div class="l">módulos vivos na engine</div></div>
+    <div class="kpi"><div class="n">10</div><div class="l">módulos na engine</div></div>
+    <div class="kpi"><div class="n">10</div><div class="l">cenas no diorama, uma por recurso</div></div>
+    <div class="kpi"><div class="n">335</div><div class="l">testes nos quatro repositórios em uso</div></div>
+    <div class="kpi"><div class="n">10,4<small>% (era 13,6%)</small></div><div class="l">código do casco parecido com outro trecho</div></div>
+  </div>
+
+  <section>
+    <h2>Hoje: a engine 3D</h2>
+    <p class="lede">Desde 2026-12-27 a engine cresce por um jogo-alvo (ADR 0004), e não mais por código repetido em dois jogos. Cada recurso ganha uma cena no diorama e só então chega à arena.</p>
+    <div class="scroller">
+      <table>
+        <thead><tr><th>repositório</th><th>papel</th><th>estado</th><th>testes</th></tr></thead>
+        <tbody>
+          <tr><td class="name">cengine</td><td>a engine, sem nada gráfico</td><td class="mono">0.22.0</td><td class="num">239</td></tr>
+          <tr><td class="name">platform-theforge-common</td><td>o casco: janela, desenho 2D e 3D, animação, som</td><td class="mono">0.34.0</td><td class="num">41</td></tr>
+          <tr><td class="name">diorama</td><td>a bancada: uma cena por recurso</td><td class="mono">10 cenas</td><td class="num">32</td></tr>
+          <tr><td class="name">arena</td><td>o jogo-alvo</td><td class="mono">jogável</td><td class="num">23</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lede">Parados: vigil, fold (o 14º jogo, sem terminar), creative-lab e entity-behavior-lab. Congelados: os 13 jogos 2D.</p>
+  </section>
+
+  <section>
+    <h2>O que cada ciclo entregou</h2>
+    <div class="lineage">
+      <div class="rel">
+        <div class="v">base</div>
+        <div class="body">
+          <span class="mod">câmera, malha, material, luz e esqueleto</span>
+          <span class="from">provado em</span>
+          <span class="chip">diorama 1</span>
+          <span class="note"><code>camera3d</code> na engine (0.16.0); o quadro aberto e o desenho 3D no casco (0.16.0 a 0.25.0).</span>
+        </div>
+      </div>
+      <div class="rel">
+        <div class="v">3D</div>
+        <div class="body">
+          <span class="mod">mundo, colisão, sombra, transparência e partículas</span>
+          <span class="from">provado em</span>
+          <span class="chip">diorama 2 a 5</span><span class="chip">arena</span>
+          <span class="note"><code>math3d</code> e <code>collision3d</code> na engine (0.18.0); casco 0.26.0 a 0.28.0.</span>
+        </div>
+      </div>
+      <div class="rel">
+        <div class="v">tiros</div>
+        <div class="body">
+          <span class="mod">colisão em movimento, luz pontual e rastro</span>
+          <span class="from">provado em</span>
+          <span class="chip">diorama 6 a 9</span><span class="chip">arena</span>
+          <span class="note"><code>sweep</code> na engine (0.20.0); casco 0.29.0 a 0.31.0.</span>
+        </div>
+      </div>
+      <div class="rel">
+        <div class="v">saúde</div>
+        <div class="body">
+          <span class="mod">uma fonte só para o que era cópia</span>
+          <span class="from">provado em</span>
+          <span class="chip">diorama 0</span><span class="chip">arena</span>
+          <span class="note">Perguntas sobre listas e <code>cengine.props</code> (0.21.0 e 0.22.0); testes próprios, um lote 2D só, <code>Vec3</code> e a malha dividida no casco (0.31.2 a 0.34.0).</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Aberto hoje</h2>
+    <div class="cards">
+      <div class="card"><h3>Próximo ciclo: fases</h3><p>Quem usaria <code>unloadMesh</code> e <code>unloadMaterial</code>, os únicos recursos 3D sem uso em jogo.</p></div>
+      <div class="card"><h3>cengine 22, 31 e 32</h3><p>A 31 (a borda da <code>collision2d</code>) e a 32 (o vocabulário das portas) têm proposta escrita. A 22 é da época dos jogos 2D.</p></div>
+      <div class="card"><h3>casco 19, 21, 22 e 23</h3><p>O modo de conferência, os globais, a tangente ausente e o que o <code>.props</code> exige. A 21 é a maior reforma, e nada depende dela.</p></div>
+    </div>
+  </section>
+
+  <div class="callout">
+    <div class="t">Daqui para baixo é histórico, até 2026-08-03</div>
+    <p>O retrato dos 13 jogos 2D, de quando a engine crescia pelo código repetido em dois jogos (ADR 0002). Fica como foi escrito: “aberto” e “próximo” são daquela data. Os vetos continuam valendo.</p>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n">7</div><div class="l">módulos vivos na engine, em agosto</div></div>
     <div class="kpi"><div class="n">11<small> / 12</small></div><div class="l">candidatas de jogo promovidas</div></div>
     <div class="kpi"><div class="n">18</div><div class="l">releases da cengine</div></div>
     <div class="kpi"><div class="n">191</div><div class="l">commits somados nos jogos</div></div>
@@ -502,7 +582,7 @@
   </section>
 
   <footer>
-    Fonte mantida em <code>cengine/.ai/ecossistema.md</code> — atualizada na revisão de candidatas de cada jogo, junto com o sweep em <code>.ai/task/README.md</code>. Se a data do topo estiver mais velha que o último jogo fechado, o retrato mentiu.
+    O mesmo conteúdo, em texto: <code>cengine/.ai/ecossistema.md</code>. Os dois se atualizam ao fechar cada ciclo.
   </footer>
 
 </div>
