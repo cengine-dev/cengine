@@ -160,3 +160,15 @@ A troca de um conjunto bem mais pesado que o da arena leva uns 20 ms, com a tela
   da partida mora numa estrutura só, e limpar é uma linha.
 - *Escrever as fases em código incomodou?* Não com três: cada uma tem de 20 a 40 linhas.
   Ler a fase do Blender só se paga com mais fases, ou com alguém que as desenhe.
+
+## A revisão da altura (2026-12-28)
+
+**O `walk` deixou de ser experimental.** A arena o usou como nasceu no `diorama`, e nada
+nele mudou desde a 0.24.0. **Entrou** o `stepLag`, que faltava ao lado dele. **Nada saiu:** o
+`slide` ainda tem quem precise dele ([task 40](../task/40-revisao-da-altura.md)).
+
+**O casco não mudou neste ciclo**, como a `cengine` não mudou no das fases.
+
+**Uma amostra grande achou o que a suíte não via.** Na etapa 4, os testes passavam, e 8 de
+600 partidas de robô tinham inimigos presos perto da escada. O robô agora mora na arena, em
+`tools/robo.cpp`.

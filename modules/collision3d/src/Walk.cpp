@@ -254,4 +254,9 @@ Walk walk(const Capsule& capsule, const Vec3& velocity, const float dt, const st
     return { at, grounded || bumped ? 0.0f : velocity.y, grounded };
 }
 
+float stepLag(const float lag, const float climbed, const float dt, const float sharpness)
+{
+    return (lag - climbed) * std::exp(-sharpness * dt);
+}
+
 } // namespace cengine::collision3d

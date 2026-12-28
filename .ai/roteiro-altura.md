@@ -58,7 +58,7 @@ nível não é argumento novo.
 | 3 | A arena tem chão (**feita**) | `arena` | as três fases de hoje, iguais, sobre um chão de verdade |
 | 4 | Dois níveis nas regras (**feita**, só testes e robô) | `arena` | inimigos, tiros e golpes entendem altura |
 | 5 | A torre (**feita**) | `arena` | a lista do jogo-alvo está cumprida |
-| 6 | Revisão | todos | API experimental decidida, revisão de saúde repetida |
+| 6 | Revisão (**feita**, 0.25.0) | todos | API experimental decidida, revisão de saúde repetida |
 
 Cada etapa que mexe na engine é uma versão, e a seguinte só começa depois de conferida na
 tela.

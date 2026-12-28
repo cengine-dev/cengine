@@ -16,7 +16,6 @@
 
 namespace cengine::collision3d {
 
-/// EXPERIMENTAL (task 38): pode mudar ate a revisao do ciclo da altura.
 struct Walk
 {
     Vec3  displacement = {};       ///< o que coube
@@ -24,7 +23,7 @@ struct Walk
     bool  grounded = false;        ///< ha chao sob os pes no fim. Subindo, nunca
 };
 
-/// EXPERIMENTAL. Leva uma capsula **em pe** (veja `standing`) por `velocity * dt`.
+/// Leva uma capsula **em pe** (veja `standing`) por `velocity * dt`.
 ///
 /// Parede so empurra para os lados, e chao so segura por baixo. Nunca atravessa nenhum
 /// dos dois, por mais rapido que va ou mais fina que seja a caixa.
@@ -33,7 +32,8 @@ struct Walk
 /// `stepHeight`, se couber em cima. Mais alto e parede, e mais fundo e queda. Com zero,
 /// qualquer caixa e parede. Piso de degrau mais curto que meio raio pode barrar.
 ///
-/// A altura muda depressa a cada degrau. Isso e exato, e quem suaviza e o desenho.
+/// A altura muda depressa a cada degrau. Isso e exato, e quem suaviza e o desenho: veja
+/// `stepLag`.
 ///
 /// **Na beirada** o corpo fica firme ate o centro passar meio raio dela. Dai em diante
 /// cai, e a ponta redonda escorrega pela quina.
@@ -43,5 +43,17 @@ struct Walk
 /// Raio zero ou negativo, `dt` negativo ou velocidade infinita: nao anda.
 [[nodiscard]] Walk walk(const Capsule& capsule, const Vec3& velocity, float dt, std::span<const Aabb> solids,
                         float stepHeight = 0.0f);
+
+/// Quanto o **desenho** fica acima ou abaixo da posicao, para a escada nao tremer:
+///
+///     atraso = stepLag(atraso, andando ? passo.displacement.y : 0.0f, dt);
+///     desenhar(posicao + Vec3{ 0, atraso, 0 });
+///
+/// `climbed` e so o que se subiu ou desceu **andando**: no ar, e no passo em que se pousa,
+/// zero. Senao, quem cai e desenhado acima do chao por um instante.
+///
+/// O atraso some sozinho: com `sharpness` 11, em 0,1 s sobra um terco dele. Em quem
+/// comeca noutro lugar, volta a zero.
+[[nodiscard]] float stepLag(float lag, float climbed, float dt, float sharpness = 11.0f);
 
 } // namespace cengine::collision3d

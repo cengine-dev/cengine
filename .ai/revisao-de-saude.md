@@ -247,3 +247,33 @@ mesmo. **Unidos**, e 200 partidas sorteadas em cada fase saíram iguais, bit a b
   no `PacoteDeRecursos.h`.
 - **O fogo** do `diorama` e o da arena, já anotado nos dois.
 - **As cenas do `diorama`** entre si, pela razão da primeira revisão.
+
+---
+
+# Terceira revisão, ao fechar o ciclo da altura (2026-12-28)
+
+Sobre a `cengine` 0.24.0, o casco 0.38.0, e a arena com quatro fases.
+
+| | fim da segunda | agora |
+|---|---|---|
+| `cengine` | 3,7% | 3,2% |
+| casco | 9,6% | 9,5% |
+| arena, dentro dela mesma | 0% | 0,5% |
+
+**O ponto cego foi fechado:** o `copias.js` agora compara cada arquivo com ele mesmo. A
+porcentagem continua contando só arquivos diferentes, para se comparar com as anteriores.
+Os pares novos foram lidos: são tabelas, casos de `switch` e avisos de limite, sem conta
+repetida.
+
+## O que se achou, e nenhum foi o detector
+
+| | o que se repetia | o que se fez |
+|---|---|---|
+| U1 | a conta que suaviza a subida, no `diorama` e na arena. **Já diferiam:** a da arena errava no pouso | `stepLag`, na `cengine` 0.25.0 |
+| U2 | a altura do degrau, na `Partida` e no `Caminho` da arena | uma só, na `Fase.h` |
+| U3 | escolher o inimigo mais perto, na espada e no fogo | uma função, com o que difere por fora |
+
+- **U1 durou um dia, e já tinha um defeito só de um lado.** É o caso que a Emenda 1 do ADR
+  0004 descreve.
+- **U2 é uma cópia de uma linha**, curta demais para qualquer detector: um número com o
+  mesmo significado em dois arquivos. Só a leitura acha.

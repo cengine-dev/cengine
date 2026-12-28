@@ -1004,3 +1004,36 @@ TEST(ListaDeCaixas3dTest, BateComOLacoEscritoAMao)
     EXPECT_GT(acertos, 500);
     EXPECT_GT(erros, 100);
 }
+
+// Do diorama@deac3d7, MundoComAltura.cpp: a escada de 15 degraus de 20 cm, a 4 m/s.
+TEST(StepLagTest, ODesenhoSobeAEscadaAosPoucosEAlcanca)
+{
+    float altura = 0.0f;
+    float atraso = 0.0f;
+    float antes = 0.0f;
+    for (int i = 0; i < 180; ++i)
+    {
+        const float sobe = i < 60 && i % 4 == 0 ? 0.2f : 0.0f; // 15 saltos
+        altura += sobe;
+        atraso = stepLag(atraso, sobe, 1.0f / 60.0f);
+        const float desenho = altura + atraso;
+        EXPECT_GE(desenho, antes - 1e-5f) << i;
+        EXPECT_LT(desenho - antes, 0.1f) << i; // o salto e de 0,2
+        antes = desenho;
+    }
+    EXPECT_NEAR(altura, 3.0f, 1e-4f);
+    EXPECT_NEAR(atraso, 0.0f, 1e-4f);
+}
+
+TEST(StepLagTest, NaoDependeDeQuantosPassosOQuadroTem)
+{
+    const float um = stepLag(0.3f, 0.0f, 0.1f);
+    float       varios = 0.3f;
+    for (int i = 0; i < 10; ++i)
+    {
+        varios = stepLag(varios, 0.0f, 0.01f);
+    }
+    EXPECT_NEAR(um, varios, 1e-5f);
+    EXPECT_NEAR(um, 0.1f, 1e-3f);                    // um terco, como esta escrito
+    EXPECT_LT(stepLag(0.0f, 0.2f, 0.0f), -0.19f);    // subiu: o desenho fica embaixo
+}

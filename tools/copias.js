@@ -6,6 +6,8 @@
 // Cada pasta é um repositório git; `@tag` lê aquela versão sem trocar de checkout.
 // `--janela=45` é o menor trecho que conta, em palavras e símbolos do código.
 //
+// Também compara cada arquivo com ele mesmo; a porcentagem do fim conta só outro arquivo.
+//
 // Ele aponta, e não decide: declarações de tipos parecidos também aparecem. Cada par
 // precisa ser lido. Testes e `#include` ficam de fora.
 const fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -65,19 +67,21 @@ const repetido = arquivos.map(() => new Set());
 arquivos.forEach((f, a) => {
   for (let i = 0; i + JANELA <= f.t.length; i++) {
     for (const [b, j] of onde.get(chave(f, i))) {
-      if (b <= a) continue;
+      if (b < a || (b === a && j < i + JANELA)) continue;
       const g = arquivos[b];
       const id = a + ':' + b;
       if (!pares.has(id)) pares.set(id, { a, b, cobre: new Set(), maior: 0, de: '', ate: '' });
       const par = pares.get(id);
       for (let q = 0; q < JANELA; q++) {
         par.cobre.add(i + q);
-        repetido[a].add(i + q);
-        repetido[b].add(j + q);
+        if (b !== a) {
+          repetido[a].add(i + q);
+          repetido[b].add(j + q);
+        }
       }
       if (i && j && f.t[i - 1][0] === g.t[j - 1][0]) continue; // o meio de um trecho já medido
       let n = 0;
-      while (i + n < f.t.length && j + n < g.t.length && f.t[i + n][0] === g.t[j + n][0]) n++;
+      while ((b !== a || i + n < j) && i + n < f.t.length && j + n < g.t.length && f.t[i + n][0] === g.t[j + n][0]) n++;
       if (n > par.maior) {
         par.maior = n;
         par.de = `${f.t[i][1]}-${f.t[i + n - 1][1]}`;
