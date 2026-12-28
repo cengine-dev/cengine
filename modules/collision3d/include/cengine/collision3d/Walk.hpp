@@ -4,10 +4,10 @@
 
 #include <span>
 
-// Um personagem com chao embaixo: anda, cai, pousa e bate a cabeca.
+// Um personagem com chao embaixo: anda, sobe escada, cai, pousa e bate a cabeca.
 //
 //     queda -= kGravidade * dt;                       // a gravidade e do jogo
-//     const Walk passo = walk(corpo, { vx, queda, vz }, dt, caixas);
+//     const Walk passo = walk(corpo, { vx, queda, vz }, dt, caixas, 0.35f);
 //     posicao = posicao + passo.displacement;
 //     if (passo.grounded && queda < -kQueMachuca) ... // a que velocidade pousou
 //     queda = passo.verticalVelocity;
@@ -26,9 +26,14 @@ struct Walk
 
 /// EXPERIMENTAL. Leva uma capsula **em pe** (veja `standing`) por `velocity * dt`.
 ///
-/// Parede so empurra para os lados, e chao so segura por baixo: andar contra uma
-/// caixa baixa nao sobe nela. Nunca atravessa nenhum dos dois, por mais rapido que va
-/// ou mais fina que seja a caixa.
+/// Parede so empurra para os lados, e chao so segura por baixo. Nunca atravessa nenhum
+/// dos dois, por mais rapido que va ou mais fina que seja a caixa.
+///
+/// **Degrau:** quem esta no chao sobe e desce andando o que diferir dele em ate
+/// `stepHeight`, se couber em cima. Mais alto e parede, e mais fundo e queda. Com zero,
+/// qualquer caixa e parede. Piso de degrau mais curto que meio raio pode barrar.
+///
+/// A altura muda depressa a cada degrau. Isso e exato, e quem suaviza e o desenho.
 ///
 /// **Na beirada** o corpo fica firme ate o centro passar meio raio dela. Dai em diante
 /// cai, e a ponta redonda escorrega pela quina.
@@ -36,6 +41,7 @@ struct Walk
 /// Comecando dentro de uma caixa, primeiro ele e empurrado para fora.
 ///
 /// Raio zero ou negativo, `dt` negativo ou velocidade infinita: nao anda.
-[[nodiscard]] Walk walk(const Capsule& capsule, const Vec3& velocity, float dt, std::span<const Aabb> solids);
+[[nodiscard]] Walk walk(const Capsule& capsule, const Vec3& velocity, float dt, std::span<const Aabb> solids,
+                        float stepHeight = 0.0f);
 
 } // namespace cengine::collision3d

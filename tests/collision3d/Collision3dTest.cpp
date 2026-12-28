@@ -427,11 +427,12 @@ struct Andarilho
     Vec3  pes = {};
     float queda = 0.0f;
     bool  noChao = false;
+    float degrau = 0.0f;
 
     void passo(const Vec3& andar, const std::span<const Aabb> caixas)
     {
         queda -= 20.0f * kDt;
-        const Walk w = walk(movida(kCorpo, pes), { andar.x, queda, andar.z }, kDt, caixas);
+        const Walk w = walk(movida(kCorpo, pes), { andar.x, queda, andar.z }, kDt, caixas, degrau);
         pes = pes + w.displacement;
         queda = w.verticalVelocity;
         noChao = w.grounded;
@@ -574,7 +575,153 @@ TEST(Walk3dTest, EntradaInvalidaNaoAnda)
     esperaPerto(walk(kCorpo, { 1.0f, 0.0f, 0.0f }, -1.0f, {}).displacement, {});
 }
 
-TEST(Walk3dTest, PasseioLongoEntreBlocosNuncaEntraEmNadaEQuemParaPousa)
+namespace {
+
+/// Sobe para +x a partir de x = 0, com `n` degraus e um patamar no fim.
+std::vector<Aabb> escada(const int n, const float altura, const float piso)
+{
+    std::vector<Aabb> caixas = { kChao };
+    for (int i = 0; i < n; ++i)
+    {
+        const float fim = i + 1 == n ? 40.0f : piso * static_cast<float>(i + 1);
+        caixas.push_back({ { piso * static_cast<float>(i), 0.0f, -3.0f }, { fim, altura * static_cast<float>(i + 1), 3.0f } });
+    }
+    return caixas;
+}
+
+float piorInvasao(const Vec3& pes, const std::span<const Aabb> caixas)
+{
+    float pior = 0.0f;
+    for (const Aabb& caixa: caixas)
+    {
+        const auto c = contact(movida(kCorpo, pes), caixa);
+        pior = std::max(pior, c ? c->depth : 0.0f);
+    }
+    return pior;
+}
+
+} // namespace
+
+TEST(Walk3dTest, SobeEDesceAEscadaSemSairDoChao)
+{
+    const auto caixas = escada(10, 0.2f, 0.3f);
+    Andarilho  a{ .pes = { -2.0f, 0.0f, 0.0f }, .degrau = 0.35f };
+    for (int i = 0; i < 150; ++i)
+    {
+        const float antes = a.pes.y;
+        a.passo({ 4.0f, 0.0f, 0.0f }, caixas);
+        ASSERT_TRUE(a.noChao) << i;
+        ASSERT_GE(a.pes.y, antes - 1e-4f) << i;
+        ASSERT_LT(a.pes.y - antes, 0.15f) << i; // nem um degrau inteiro num quadro
+        ASSERT_LT(piorInvasao(a.pes, caixas), 1e-3f) << i;
+    }
+    EXPECT_NEAR(a.pes.y, 2.0f, 1e-4f);
+    EXPECT_NEAR(a.pes.x, 8.0f, 0.05f); // a escada nao atrasa quem sobe
+
+    for (int i = 0; i < 150; ++i)
+    {
+        const float antes = a.pes.y;
+        a.passo({ -4.0f, 0.0f, 0.0f }, caixas);
+        ASSERT_TRUE(a.noChao) << i;
+        ASSERT_LE(a.pes.y, antes + 1e-4f) << i;
+        ASSERT_LT(piorInvasao(a.pes, caixas), 1e-3f) << i;
+    }
+    EXPECT_NEAR(a.pes.y, 0.0f, 1e-4f);
+    EXPECT_NEAR(a.pes.x, -2.0f, 0.05f);
+}
+
+TEST(Walk3dTest, ParadoEmQualquerPontoDaEscadaNaoEscorrega)
+{
+    const auto caixas = escada(10, 0.2f, 0.3f);
+    for (int parada = 1; parada < 60; ++parada)
+    {
+        Andarilho a{ .pes = { -0.5f, 0.0f, 0.0f }, .degrau = 0.35f };
+        a.passos(parada, { 3.3f, 0.0f, 0.0f }, caixas);
+        const Vec3 ali = a.pes;
+        a.passos(120, {}, caixas);
+        EXPECT_TRUE(a.noChao) << parada;
+        EXPECT_LT(length(a.pes - ali), 2e-3f) << parada;
+    }
+}
+
+TEST(Walk3dTest, MaisAltoQueODegrauEParede)
+{
+    const auto caixas = escada(1, 0.36f + 0.02f, 1.0f);
+    Andarilho  a{ .pes = { -1.0f, 0.0f, 0.0f }, .degrau = 0.35f };
+    a.passos(120, { 4.0f, 0.0f, 0.0f }, caixas);
+    EXPECT_NEAR(a.pes.y, 0.0f, 1e-4f);
+    EXPECT_LT(a.pes.x, 0.0f);
+}
+
+TEST(Walk3dTest, SemEspacoEmCimaODegrauBarra)
+{
+    auto caixas = escada(1, 0.3f, 1.0f);
+    caixas.push_back({ { 0.0f, 2.0f, -3.0f }, { 5.0f, 2.2f, 3.0f } }); // 1.7 livres em cima
+    Andarilho a{ .pes = { -1.0f, 0.0f, 0.0f }, .degrau = 0.35f };
+    for (int i = 0; i < 120; ++i)
+    {
+        a.passo({ 4.0f, 0.0f, 0.0f }, caixas);
+        ASSERT_LT(piorInvasao(a.pes, caixas), 5e-3f) << i;
+    }
+    EXPECT_LT(a.pes.x, 0.0f);
+}
+
+TEST(Walk3dTest, CaindoAoLadoDeUmPatamarNaoEPuxadoParaCima)
+{
+    const Aabb caixas[] = { kChao, { { 0.0f, 0.0f, -3.0f }, { 5.0f, 3.0f, 3.0f } } };
+    Andarilho  a{ .pes = { -0.45f, 2.9f, 0.0f }, .queda = -1.0f, .degrau = 0.35f };
+    for (int i = 0; i < 90; ++i)
+    {
+        const float antes = a.pes.y;
+        a.passo({ 4.0f, 0.0f, 0.0f }, caixas);
+        ASSERT_LE(a.pes.y, antes + 1e-4f) << i;
+    }
+    EXPECT_NEAR(a.pes.y, 0.0f, 1e-4f);
+}
+
+TEST(Walk3dTest, BeiradaMaisFundaQueODegrauAindaEQueda)
+{
+    const auto caixas = escada(1, 1.0f, 1.0f);
+    Andarilho  a{ .pes = { 1.0f, 1.0f, 0.0f }, .degrau = 0.35f };
+    bool       noAr = false;
+    for (int i = 0; i < 90; ++i)
+    {
+        a.passo({ -4.0f, 0.0f, 0.0f }, caixas);
+        noAr = noAr || !a.noChao;
+    }
+    EXPECT_TRUE(noAr);
+    EXPECT_NEAR(a.pes.y, 0.0f, 1e-4f);
+}
+
+TEST(Walk3dTest, EscadasSorteadasSubidasEmQualquerDirecao)
+{
+    Sorteio s;
+    for (int caso = 0; caso < 300; ++caso)
+    {
+        const int   n = 3 + static_cast<int>(s.motor() % 10u);
+        const float altura = s.entre(0.02f, 0.34f);
+        const float piso = s.entre(0.22f, 0.8f);
+        const auto  caixas = escada(n, altura, piso);
+        const float torto = s.entre(-0.5f, 0.5f);
+        const float rapidez = s.entre(0.5f, 9.0f);
+        Andarilho   a{ .pes = { -1.0f, 0.0f, 0.0f }, .degrau = 0.35f };
+        const int   quadros = static_cast<int>((piso * static_cast<float>(n) + 3.0f) / rapidez / kDt);
+        for (int i = 0; i < quadros; ++i)
+        {
+            a.passo({ rapidez, 0.0f, a.pes.z > 2.0f || a.pes.z < -2.0f ? -a.pes.z : torto * rapidez }, caixas);
+            ASSERT_TRUE(a.noChao) << caso << " quadro " << i;
+            ASSERT_LT(piorInvasao(a.pes, caixas), 1e-3f) << caso << " quadro " << i;
+        }
+        EXPECT_NEAR(a.pes.y, altura * static_cast<float>(n), 1e-3f) << caso << " altura " << altura << " piso " << piso;
+    }
+}
+
+class PasseioComDegrau : public testing::TestWithParam<float>
+{
+};
+INSTANTIATE_TEST_SUITE_P(Walk3dTest, PasseioComDegrau, testing::Values(0.0f, 0.35f));
+
+TEST_P(PasseioComDegrau, EntreBlocosNuncaEntraEmNadaEQuemParaPousa)
 {
     std::vector<Aabb> caixas = { kChao,
                                  { { -10.1f, 0.0f, -10.1f }, { -10.0f, 90.0f, 10.1f } },
@@ -594,7 +741,7 @@ TEST(Walk3dTest, PasseioLongoEntreBlocosNuncaEntraEmNadaEQuemParaPousa)
         }
     }
 
-    Andarilho a;
+    Andarilho a{ .degrau = GetParam() };
     Vec3      andar = {};
     int       noAlto = 0;
     for (int i = 0; i < 30000; ++i)

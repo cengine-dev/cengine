@@ -269,7 +269,8 @@ if (const auto hit = contact(body, enemyBody))           // touching counts
 ```
 
 A character with a floor under it uses `walk` instead of `slide`: it falls, lands,
-bumps its head and stays firm near a ledge. Gravity, and what a fall costs, are the
+bumps its head, stays firm near a ledge and climbs stairs up to a step height you
+choose. Gravity, and what a fall costs, are the
 game's.
 
 A fast projectile asks `sweep` instead: where does a moving sphere touch first, looking at the whole step and not just at its end? Both `raycast` and `sweep` also take a list of boxes and answer with the nearest one.
