@@ -90,7 +90,8 @@ Vec3 closestOnSegment(const Vec3& a, const Vec3& b, const Aabb& box)
         return sum;
     };
 
-    std::array<float, 8> knots = { 0.0f, 1.0f };
+    // As vagas que sobram valem 1, o fim do trecho: ordenadas, ficam depois das usadas.
+    std::array<float, 8> knots = { 0.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
     std::size_t          count = 2;
     for (std::size_t i = 0; i < 3; ++i)
     {
@@ -106,7 +107,7 @@ Vec3 closestOnSegment(const Vec3& a, const Vec3& b, const Aabb& box)
             }
         }
     }
-    std::sort(knots.begin(), knots.begin() + count);
+    std::sort(knots.begin(), knots.end());
 
     // Com um trecho inteiro a mesma distancia (capsula em pe ao lado de uma
     // parede), vale o comeco dele.

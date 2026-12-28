@@ -140,3 +140,28 @@ TEST(TransformTest, ACameraEOMundoFalamOsMesmosTipos)
     // O alvo cai no eixo da camera, a `distance` a frente dela (-Z).
     esperaPerto(transformPoint(vista, orbita.target), { 0.0f, 0.0f, -orbita.distance });
 }
+
+TEST(Math3dTest, AInversaDesfazAMatriz)
+{
+    const Transform pose = { { 3.0f, -2.0f, 5.0f }, fromAxisAngle({ 1.0f, 2.0f, 3.0f }, 0.7f), { 2.0f, 0.5f, 1.5f } };
+    const Mat4      camera = cengine::camera3d::perspective(1.0f, 1.6f, 0.1f, 100.0f);
+
+    for (const Mat4& m: { Mat4::identity(), matrix(pose), camera, multiply(camera, matrix(pose)) })
+    {
+        const auto volta = inverse(m);
+        ASSERT_TRUE(volta);
+        for (const Mat4& produto: { multiply(m, *volta), multiply(*volta, m) })
+        {
+            for (int i = 0; i < 16; ++i)
+            {
+                EXPECT_NEAR(produto.m[i], Mat4::identity().m[i], 1e-3f) << i;
+            }
+        }
+    }
+}
+
+TEST(Math3dTest, OQueAchataOEspacoNaoTemInversa)
+{
+    EXPECT_FALSE(inverse(Mat4{}));
+    EXPECT_FALSE(inverse(matrix(Transform{ {}, {}, { 1.0f, 0.0f, 1.0f } })));
+}

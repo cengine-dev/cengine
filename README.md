@@ -254,7 +254,7 @@ if (const auto hit = contact(body, enemyBody))           // touching counts
 }
 ```
 
-A fast projectile asks `sweep` instead: where does a moving sphere touch first, looking at the whole step and not just at its end?
+A fast projectile asks `sweep` instead: where does a moving sphere touch first, looking at the whole step and not just at its end? Both `raycast` and `sweep` also take a list of boxes and answer with the nearest one.
 
 No mass, no impulses, no rotated boxes.
 

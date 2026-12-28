@@ -1,7 +1,7 @@
 # Plano de saúde do código — cengine e casco
 
 - **Escrito em:** 2026-12-28, a partir da [revisão de saúde](revisao-de-saude.md)
-- **Estado:** aprovado em 2026-12-28. Etapa 1 em andamento
+- **Estado:** aprovado em 2026-12-28. Etapa 1 feita (`cengine` 0.21.0); etapa 2 em andamento
 - **Decidido:** a parte 3D do casco passa a usar o `Vec3` da engine; a ordem das
   etapas é a do relatório
 
@@ -50,7 +50,8 @@ Vira um script na etapa 2 e roda em toda etapa que mexe no casco.
 - **regra do empate: vale a primeira da lista.** Fica escrita no cabeçalho e testada;
 - os sete laços de fora passam a usá-la: dois na arena e cinco no `diorama`;
 - a inversa 4x4 sai da `camera3d` para a `math3d`, com teste próprio;
-- o CMake liga `-Wall -Wextra` ao compilar a própria engine. Hoje não há nenhum aviso.
+- o CMake liga `-Wall -Wextra` ao compilar a própria engine, e os
+  avisos que aparecerem são resolvidos.
 
 **Não muda:** o laço dos lutadores na arena. Ele precisa saber quem foi atingido e
 quem ignorar, e isso é regra do jogo.

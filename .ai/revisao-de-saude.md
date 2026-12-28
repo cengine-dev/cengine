@@ -13,8 +13,8 @@ abaixo foi conferido no código.
 ## Resumo
 
 A **`cengine` está saudável**: módulos pequenos, testados, sem ciclo entre eles, e
-sem nenhum aviso de `-Wall -Wextra`. A duplicação que preocupa está no **casco**, e
-vem de três causas:
+só dois avisos de `-Wall -Wextra`, sem defeito por trás (ver a task 36). A
+duplicação que preocupa está no **casco**, e vem de três causas:
 
 1. **as pontes de desenho nasceram por cópia** (S1);
 2. **o casco não conhece o `Vec3` da engine** (S2);

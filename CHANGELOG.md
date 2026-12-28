@@ -5,6 +5,23 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.0] - 2026-12-28
+
+Primeira etapa do plano de saude do codigo (task 36).
+
+### Added
+
+- **`collision3d::raycast` e `sweep` contra uma lista de caixas**: a mais proxima,
+  e no empate a primeira da lista. Quem chamava em laco guardando a menor distancia
+  pode trocar o laco por uma chamada.
+- **`math3d::inverse`**: a inversa 4x4 que ja existia dentro do `unproject` da
+  `camera3d`.
+
+### Changed
+
+- O CMake liga `-Wall -Wextra` ao compilar a engine sozinha (GCC e Clang). Quem a
+  consome nao muda.
+
 ## [0.20.1] - 2026-12-28
 
 A revisao que fecha o ciclo dos projeteis (ADR 0004). So os cabecalhos mudam.

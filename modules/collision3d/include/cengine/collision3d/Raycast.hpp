@@ -3,10 +3,9 @@
 #include <cengine/collision3d/Shapes.hpp>
 
 #include <optional>
+#include <span>
 
-// O que um raio acerta primeiro numa forma.
-//
-// Contra varias formas, quem chama guarda o de menor `distance`.
+// O que um raio acerta primeiro, numa forma ou numa lista de caixas.
 
 namespace cengine::collision3d {
 
@@ -24,5 +23,8 @@ struct RayHit
 
 [[nodiscard]] std::optional<RayHit> raycast(const Ray& ray, const Capsule& capsule);
 [[nodiscard]] std::optional<RayHit> raycast(const Ray& ray, const Aabb& box);
+
+/// A caixa mais proxima. **No empate vale a primeira da lista.**
+[[nodiscard]] std::optional<RayHit> raycast(const Ray& ray, std::span<const Aabb> boxes);
 
 } // namespace cengine::collision3d

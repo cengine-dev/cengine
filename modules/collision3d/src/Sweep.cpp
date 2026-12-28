@@ -1,5 +1,7 @@
 #include <cengine/collision3d/Sweep.hpp>
 
+#include "Nearest.hpp"
+
 #include <algorithm>
 #include <array>
 
@@ -40,15 +42,9 @@ std::optional<RayHit> sweep(const Ray& path, const float radius, const Aabb& box
     // primeira de todas. Engordar a caixa por igual pararia a esfera no ar, perto
     // de uma quina que ela nao toca.
     std::optional<RayHit> nearest;
-    const auto            keepNearest = [&nearest](const std::optional<RayHit>& hit) {
-        if (hit && (!nearest || hit->distance < nearest->distance))
-        {
-            nearest = hit;
-        }
-    };
     for (const Vec3& grow: { Vec3{ radius, 0.0f, 0.0f }, Vec3{ 0.0f, radius, 0.0f }, Vec3{ 0.0f, 0.0f, radius } })
     {
-        keepNearest(raycast(path, Aabb{ box.min - grow, box.max + grow }));
+        keepNearest(nearest, raycast(path, Aabb{ box.min - grow, box.max + grow }));
     }
     const std::array<float, 2> xs = { box.min.x, box.max.x };
     const std::array<float, 2> ys = { box.min.y, box.max.y };
@@ -57,9 +53,9 @@ std::optional<RayHit> sweep(const Ray& path, const float radius, const Aabb& box
     {
         for (const int j: { 0, 1 })
         {
-            keepNearest(raycast(path, Capsule{ { xs[0], ys[i], zs[j] }, { xs[1], ys[i], zs[j] }, radius }));
-            keepNearest(raycast(path, Capsule{ { xs[i], ys[0], zs[j] }, { xs[i], ys[1], zs[j] }, radius }));
-            keepNearest(raycast(path, Capsule{ { xs[i], ys[j], zs[0] }, { xs[i], ys[j], zs[1] }, radius }));
+            keepNearest(nearest, raycast(path, Capsule{ { xs[0], ys[i], zs[j] }, { xs[1], ys[i], zs[j] }, radius }));
+            keepNearest(nearest, raycast(path, Capsule{ { xs[i], ys[0], zs[j] }, { xs[i], ys[1], zs[j] }, radius }));
+            keepNearest(nearest, raycast(path, Capsule{ { xs[i], ys[j], zs[0] }, { xs[i], ys[j], zs[1] }, radius }));
         }
     }
     if (!nearest || nearest->distance <= 0.0f)
@@ -78,6 +74,11 @@ std::optional<RayHit> sweep(const Ray& path, const float radius, const Aabb& box
         nearest->normal = out;
     }
     return nearest;
+}
+
+std::optional<RayHit> sweep(const Ray& path, const float radius, const std::span<const Aabb> boxes)
+{
+    return nearestOf(path, boxes, [radius](const Ray& r, const Aabb& box) { return sweep(r, radius, box); });
 }
 
 } // namespace cengine::collision3d

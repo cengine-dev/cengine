@@ -1,11 +1,16 @@
 cmake_minimum_required(VERSION 3.23)
 
-project(cengine VERSION 0.20.1 LANGUAGES CXX)
+project(cengine VERSION 0.21.0 LANGUAGES CXX)
 
 # Define padrão do projeto
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Só ao compilar a própria engine: os avisos de quem a consome são dele.
+if(PROJECT_IS_TOP_LEVEL AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(-Wall -Wextra)
+endif()
 
 # Habilita testes
 enable_testing()

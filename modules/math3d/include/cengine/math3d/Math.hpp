@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 // cengine::math3d — o vocabulario 3D que os modulos da engine compartilham.
 //
 // Nao e uma biblioteca de algebra linear. Tem o que camera, mundo e colisao
@@ -70,5 +72,9 @@ struct Mat4
 
 /// Produto: `multiply(a, b)` aplica **`b` primeiro**.
 [[nodiscard]] Mat4 multiply(const Mat4& a, const Mat4& b);
+
+/// A matriz que desfaz esta. `nullopt` quando nao ha: ela achata o espaco, como
+/// uma escala zero.
+[[nodiscard]] std::optional<Mat4> inverse(const Mat4& matrix);
 
 } // namespace cengine::math3d

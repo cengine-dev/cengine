@@ -9,7 +9,6 @@ namespace {
 constexpr float kPi = 3.14159265358979323846f;
 
 float& at(Mat4& m, const int col, const int row) { return m.m[col * 4 + row]; }
-float  at(const Mat4& m, const int col, const int row) { return m.m[col * 4 + row]; }
 
 } // namespace
 
@@ -155,57 +154,12 @@ bool unproject(const Mat4& viewProj, const float screenX, const float screenY, c
     // Dois pontos do raio: o do plano proximo (z=0) e o do distante (z=1). Vale
     // para ortografica e perspectiva sem caso especial, porque desprojetar os
     // dois e depois dividir por `w` cobre as duas.
-    Mat4 inv;
+    const std::optional<Mat4> inversa = inverse(viewProj);
+    if (!inversa)
     {
-        // Inversa geral 4x4 por cofatores. Uma matriz de camera nunca e
-        // singular na pratica, mas a checagem existe porque o custo e uma
-        // comparacao e a alternativa e devolver NaN silencioso.
-        const float* m = viewProj.m;
-        float        a[16];
-        a[0] = m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15] + m[9] * m[7] * m[14] +
-               m[13] * m[6] * m[11] - m[13] * m[7] * m[10];
-        a[4] = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15] - m[8] * m[7] * m[14] -
-               m[12] * m[6] * m[11] + m[12] * m[7] * m[10];
-        a[8] = m[4] * m[9] * m[15] - m[4] * m[11] * m[13] - m[8] * m[5] * m[15] + m[8] * m[7] * m[13] +
-               m[12] * m[5] * m[11] - m[12] * m[7] * m[9];
-        a[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] + m[8] * m[5] * m[14] - m[8] * m[6] * m[13] -
-                m[12] * m[5] * m[10] + m[12] * m[6] * m[9];
-        a[1] = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] + m[9] * m[2] * m[15] - m[9] * m[3] * m[14] -
-               m[13] * m[2] * m[11] + m[13] * m[3] * m[10];
-        a[5] = m[0] * m[10] * m[15] - m[0] * m[11] * m[14] - m[8] * m[2] * m[15] + m[8] * m[3] * m[14] +
-               m[12] * m[2] * m[11] - m[12] * m[3] * m[10];
-        a[9] = -m[0] * m[9] * m[15] + m[0] * m[11] * m[13] + m[8] * m[1] * m[15] - m[8] * m[3] * m[13] -
-               m[12] * m[1] * m[11] + m[12] * m[3] * m[9];
-        a[13] = m[0] * m[9] * m[14] - m[0] * m[10] * m[13] - m[8] * m[1] * m[14] + m[8] * m[2] * m[13] +
-                m[12] * m[1] * m[10] - m[12] * m[2] * m[9];
-        a[2] = m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15] + m[5] * m[3] * m[14] +
-               m[13] * m[2] * m[7] - m[13] * m[3] * m[6];
-        a[6] = -m[0] * m[6] * m[15] + m[0] * m[7] * m[14] + m[4] * m[2] * m[15] - m[4] * m[3] * m[14] -
-               m[12] * m[2] * m[7] + m[12] * m[3] * m[6];
-        a[10] = m[0] * m[5] * m[15] - m[0] * m[7] * m[13] - m[4] * m[1] * m[15] + m[4] * m[3] * m[13] +
-                m[12] * m[1] * m[7] - m[12] * m[3] * m[5];
-        a[14] = -m[0] * m[5] * m[14] + m[0] * m[6] * m[13] + m[4] * m[1] * m[14] - m[4] * m[2] * m[13] -
-                m[12] * m[1] * m[6] + m[12] * m[2] * m[5];
-        a[3] = -m[1] * m[6] * m[11] + m[1] * m[7] * m[10] + m[5] * m[2] * m[11] - m[5] * m[3] * m[10] -
-               m[9] * m[2] * m[7] + m[9] * m[3] * m[6];
-        a[7] = m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11] + m[4] * m[3] * m[10] +
-               m[8] * m[2] * m[7] - m[8] * m[3] * m[6];
-        a[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11] - m[4] * m[3] * m[9] -
-                m[8] * m[1] * m[7] + m[8] * m[3] * m[5];
-        a[15] = m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[10] + m[4] * m[2] * m[9] +
-                m[8] * m[1] * m[6] - m[8] * m[2] * m[5];
-
-        const float det = m[0] * a[0] + m[1] * a[4] + m[2] * a[8] + m[3] * a[12];
-        if (std::fabs(det) <= 1e-12f)
-        {
-            return false;
-        }
-        const float invDet = 1.0f / det;
-        for (int i = 0; i < 16; ++i)
-        {
-            inv.m[i] = a[i] * invDet;
-        }
+        return false;
     }
+    const Mat4& inv = *inversa;
 
     const auto desprojetar = [&inv](const float x, const float y, const float z, Vec3& out) {
         const float wx = inv.m[0] * x + inv.m[4] * y + inv.m[8] * z + inv.m[12];

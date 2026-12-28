@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 #include <random>
+#include <span>
 #include <vector>
 
 #include <cengine/collision3d/Contact.hpp>
@@ -532,5 +534,106 @@ TEST(Sweep3dTest, BateComAForcaBruta)
         }
     }
     EXPECT_GT(acertos, 400);
+    EXPECT_GT(erros, 100);
+}
+
+// =============================================================================
+// raycast e sweep contra uma lista
+// =============================================================================
+
+TEST(ListaDeCaixas3dTest, VaziaNaoAcertaNada)
+{
+    const Ray raio = { { 5.0f, 0.0f, 0.0f }, { -1.0f, 0.0f, 0.0f } };
+    EXPECT_FALSE(raycast(raio, std::span<const Aabb>{}));
+    EXPECT_FALSE(sweep(raio, 0.5f, std::span<const Aabb>{}));
+}
+
+TEST(ListaDeCaixas3dTest, AMaisProximaValeEmQualquerPosicaoDaLista)
+{
+    const Aabb perto = { { 2.0f, -1.0f, -1.0f }, { 3.0f, 1.0f, 1.0f } };
+    const Aabb foraDoCaminho = { { 4.0f, 5.0f, -1.0f }, { 4.5f, 6.0f, 1.0f } };
+    const Ray  raio = { { 6.0f, 0.0f, 0.0f }, { -1.0f, 0.0f, 0.0f } };
+
+    for (const std::vector<Aabb>& caixas: { std::vector{ perto, kCaixa, foraDoCaminho }, std::vector{ foraDoCaminho, kCaixa, perto } })
+    {
+        const auto fino = raycast(raio, caixas);
+        const auto grosso = sweep(raio, 0.5f, caixas);
+        ASSERT_TRUE(fino && grosso);
+        EXPECT_NEAR(fino->distance, 3.0f, 1e-4f);
+        EXPECT_NEAR(grosso->distance, 2.5f, 1e-4f);
+    }
+}
+
+TEST(ListaDeCaixas3dTest, NoEmpateValeAPrimeira)
+{
+    // O raio entra pela diagonal exatamente na aresta x = 1, z = 1. Uma caixa esta
+    // de um lado dela e a outra do outro: mesma distancia, normais diferentes.
+    const Aabb emX = { { 0.0f, -1.0f, -1.0f }, { 1.0f, 1.0f, 2.0f } };
+    const Aabb emZ = { { -1.0f, -1.0f, 0.0f }, { 2.0f, 1.0f, 1.0f } };
+    const Ray  raio = { { 3.0f, 0.0f, 3.0f }, { -1.0f, 0.0f, -1.0f } };
+
+    const auto soX = raycast(raio, emX);
+    const auto soZ = raycast(raio, emZ);
+    ASSERT_TRUE(soX && soZ);
+    ASSERT_EQ(soX->distance, soZ->distance);
+    ASSERT_NE(soX->normal.x, soZ->normal.x);
+
+    EXPECT_EQ(raycast(raio, std::vector{ emX, emZ })->normal.x, soX->normal.x);
+    EXPECT_EQ(raycast(raio, std::vector{ emZ, emX })->normal.x, soZ->normal.x);
+    EXPECT_EQ(sweep(raio, 0.0f, std::vector{ emX, emZ })->normal.x, soX->normal.x);
+    EXPECT_EQ(sweep(raio, 0.0f, std::vector{ emZ, emX })->normal.x, soZ->normal.x);
+}
+
+TEST(ListaDeCaixas3dTest, BateComOLacoEscritoAMao)
+{
+    Sorteio s;
+    int     acertos = 0;
+    int     erros = 0;
+    for (int i = 0; i < 3000; ++i)
+    {
+        std::vector<Aabb> caixas;
+        while (caixas.size() < 8)
+        {
+            caixas.push_back(s.caixa());
+        }
+        const float raio = s.entre(0.05f, 0.8f);
+        const Vec3  origem = s.ponto(8.0f);
+        const Ray   caminho = { origem, s.ponto(2.0f) - origem, s.entre(1.0f, 15.0f) };
+
+        std::optional<RayHit> fino;
+        std::optional<RayHit> grosso;
+        for (const Aabb& caixa: caixas)
+        {
+            if (const auto h = raycast(caminho, caixa); h && (!fino || h->distance < fino->distance))
+            {
+                fino = h;
+            }
+            if (const auto h = sweep(caminho, raio, caixa); h && (!grosso || h->distance < grosso->distance))
+            {
+                grosso = h;
+            }
+        }
+
+        const auto finoDaLista = raycast(caminho, caixas);
+        const auto grossoDaLista = sweep(caminho, raio, caixas);
+        ASSERT_EQ(finoDaLista.has_value(), fino.has_value()) << i;
+        ASSERT_EQ(grossoDaLista.has_value(), grosso.has_value()) << i;
+        if (fino)
+        {
+            EXPECT_EQ(finoDaLista->distance, fino->distance) << i;
+            esperaPerto(finoDaLista->normal, fino->normal);
+        }
+        if (grosso)
+        {
+            EXPECT_EQ(grossoDaLista->distance, grosso->distance) << i;
+            esperaPerto(grossoDaLista->point, grosso->point);
+            ++acertos;
+        }
+        else
+        {
+            ++erros;
+        }
+    }
+    EXPECT_GT(acertos, 500);
     EXPECT_GT(erros, 100);
 }
