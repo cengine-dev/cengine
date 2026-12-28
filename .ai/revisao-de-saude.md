@@ -1,7 +1,7 @@
 # Revisão de saúde do código — cengine e casco
 
 - **Feita em:** 2026-12-28, sobre a `cengine` 0.20.1 e o casco 0.31.1
-- **Estado:** relatório. Nada foi mudado; o plano vem depois de o dono conferir
+- **Estado:** conferido pelo dono. O que fazer está no [plano](plano-de-saude.md)
 - **Pergunta:** estamos escrevendo a mesma coisa em dois lugares?
 
 Lidos: quase todo o código da `cengine` e a parte de desenho e animação do casco.
@@ -58,7 +58,7 @@ jogos 2D não podem ser afetados. Está ligado à task 32 da `cengine`, ainda ab
 
 ### S3. "Qual destas formas toca primeiro" — ALTO
 
-O laço existe seis vezes: duas na arena (`atirar`, `voar`) e quatro no `diorama`. E a
+O laço existe sete vezes: duas na arena (`atirar`, `voar`) e cinco no `diorama`. E a
 própria engine escreve duas vezes o "fica com o mais perto" (`Raycast.cpp` e
 `Sweep.cpp`). As cópias de fora **já não são iguais**: no empate, umas ficam com a
 primeira forma e outras com a última. Ninguém escolheu isso.
@@ -112,8 +112,9 @@ arquivo duas vezes.
 ### O1. `ForgeMesh.h` tem 1573 linhas — MÉDIO
 
 Junta estado, carga, pipelines, fila, sombra e API. Só o `load` tem 260 linhas. O
-motivo de ser um cabeçalho único (cada `.cpp` novo quebrava os jogos) **acabou na
-0.20.0**, com o `.props`. Dá para dividir sem mudar a API.
+motivo de ser um cabeçalho único (cada `.cpp` novo quebrava os jogos) acabou na
+0.20.0 **só para quem usa o `.props`**: os projetos antigos ainda listam os `.cpp` à
+mão. Dá para dividir sem mudar a API, desde que em cabeçalhos.
 
 ### O2. O casco não tem teste nem CI próprios — MÉDIO
 
