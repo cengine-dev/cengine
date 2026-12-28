@@ -1,7 +1,7 @@
 # Roteiro das fases
 
 - **Escrito em:** 2026-12-28
-- **Estado:** aprovado em 2026-12-28
+- **Estado:** **fechado em 2026-12-28** (casco 0.38.0)
 - **Regra que o governa:** [ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md), com a Emenda 1
 - **Vale para:** `cengine`, `platform-theforge-common` (o casco), `diorama` e `arena`
 - **Vem depois do:** [plano de saúde](plano-de-saude.md), fechado
@@ -64,7 +64,7 @@ que isso, então a etapa 3 mede antes de construir qualquer coisa.
 | 3 | A troca (**feita**, casco 0.37.0: coube numa chamada só) | casco | dois cenários se trocam sem travada visível (cena 11, nova) |
 | 4 | A fase como dado (**feita**) | `arena` | o jogo de hoje, igual, com o cenário vindo de fora |
 | 5 | As três fases (**feita**) | `arena` | a lista do jogo-alvo está cumprida |
-| 6 | Revisão (API decidida e saúde lida; falta o que ela achou no casco) | todos | API experimental decidida, revisão de saúde repetida |
+| 6 | Revisão (**feita**, casco 0.38.0) | todos | API experimental decidida, revisão de saúde repetida |
 
 Cada etapa é uma versão, e a seguinte só começa depois de conferida na tela.
 
@@ -144,3 +144,17 @@ se atualiza.
 2. **A vida volta cheia a cada fase**, e perder recomeça só a fase.
 3. **O cenário se escreve em código neste ciclo.** Se três fases à mão incomodarem, ler a
    fase do Blender é candidato ao ciclo seguinte.
+
+## O que ficou pronto (2026-12-28)
+
+| critério | resultado |
+|---|---|
+| as três fases sem voltar ao título | sim |
+| derrota recomeça a fase, vitória depois da terceira | sim, com teste automático |
+| nenhuma travada visível na troca | nenhuma vista; uns 20 ms, com a tela preta (cena 11) |
+| memória igual depois de dez voltas | 111,4 MB da 4ª à 31ª carga |
+| nada de uma fase sobrando na outra | nada visto; o que é da partida mora numa estrutura só |
+
+A `cengine` não mudou, como previsto. O que se aprendeu está na
+[revisão das fases](decisions/0004-evoluir-por-jogo-alvo.md) e na
+[segunda revisão de saúde](revisao-de-saude.md).

@@ -244,14 +244,14 @@
   <header class="masthead">
     <div class="eyebrow">cengine · platform-theforge-common · diorama · arena</div>
     <h1>Retrato do ecossistema</h1>
-    <div class="stamp">Atualizado em <b>2026-12-28</b>, ao fechar o <b>plano de saúde do código</b>.</div>
+    <div class="stamp">Atualizado em <b>2026-12-28</b>, ao fechar o <b>ciclo das fases</b>.</div>
   </header>
 
   <div class="kpis">
     <div class="kpi"><div class="n">10</div><div class="l">módulos na engine</div></div>
-    <div class="kpi"><div class="n">10</div><div class="l">cenas no diorama, uma por recurso</div></div>
-    <div class="kpi"><div class="n">335</div><div class="l">testes nos quatro repositórios em uso</div></div>
-    <div class="kpi"><div class="n">10,4<small>% (era 13,6%)</small></div><div class="l">código do casco parecido com outro trecho</div></div>
+    <div class="kpi"><div class="n">11</div><div class="l">cenas no diorama, uma por recurso</div></div>
+    <div class="kpi"><div class="n">350</div><div class="l">testes nos quatro repositórios em uso</div></div>
+    <div class="kpi"><div class="n">9,5<small>% (era 13,6%)</small></div><div class="l">código do casco parecido com outro trecho</div></div>
   </div>
 
   <section>
@@ -262,9 +262,9 @@
         <thead><tr><th>repositório</th><th>papel</th><th>estado</th><th>testes</th></tr></thead>
         <tbody>
           <tr><td class="name">cengine</td><td>a engine, sem nada gráfico</td><td class="mono">0.22.0</td><td class="num">239</td></tr>
-          <tr><td class="name">platform-theforge-common</td><td>o casco: janela, desenho 2D e 3D, animação, som</td><td class="mono">0.34.0</td><td class="num">41</td></tr>
-          <tr><td class="name">diorama</td><td>a bancada: uma cena por recurso</td><td class="mono">10 cenas</td><td class="num">32</td></tr>
-          <tr><td class="name">arena</td><td>o jogo-alvo</td><td class="mono">jogável</td><td class="num">23</td></tr>
+          <tr><td class="name">platform-theforge-common</td><td>o casco: janela, desenho 2D e 3D, animação, som</td><td class="mono">0.38.0</td><td class="num">43</td></tr>
+          <tr><td class="name">diorama</td><td>a bancada: uma cena por recurso</td><td class="mono">11 cenas</td><td class="num">33</td></tr>
+          <tr><td class="name">arena</td><td>o jogo-alvo</td><td class="mono">três fases</td><td class="num">35</td></tr>
         </tbody>
       </table>
     </div>
@@ -310,13 +310,22 @@
           <span class="note">Perguntas sobre listas e <code>cengine.props</code> (0.21.0 e 0.22.0); testes próprios, um lote 2D só, <code>Vec3</code> e a malha dividida no casco (0.31.2 a 0.34.0).</span>
         </div>
       </div>
+      <div class="rel">
+        <div class="v">fases</div>
+        <div class="body">
+          <span class="mod">trocar um cenário inteiro sem travar nem acumular memória</span>
+          <span class="from">provado em</span>
+          <span class="chip">diorama 4 e 11</span><span class="chip">arena</span>
+          <span class="note">Soltar esqueleto e animação, <code>PacoteDeRecursos</code>, cor de fundo por quadro e menos repetição no jogo; casco 0.35.0 a 0.38.0. A engine não precisou mudar.</span>
+        </div>
+      </div>
     </div>
   </section>
 
   <section>
     <h2>Aberto hoje</h2>
     <div class="cards">
-      <div class="card"><h3>Próximo ciclo: fases</h3><p>Quem usaria <code>unloadMesh</code> e <code>unloadMaterial</code>, os únicos recursos 3D sem uso em jogo.</p></div>
+      <div class="card"><h3>Próximo ciclo: a escolher</h3><p>Nenhum recurso 3D está à espera de uso em jogo.</p></div>
       <div class="card"><h3>cengine 22, 31 e 32</h3><p>A 31 (a borda da <code>collision2d</code>) e a 32 (o vocabulário das portas) têm proposta escrita. A 22 é da época dos jogos 2D.</p></div>
       <div class="card"><h3>casco 19, 21, 22 e 23</h3><p>O modo de conferência, os globais, a tangente ausente e o que o <code>.props</code> exige. A 21 é a maior reforma, e nada depende dela.</p></div>
     </div>

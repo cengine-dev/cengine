@@ -237,9 +237,8 @@ mesmo. **Unidos**, e 200 partidas sorteadas em cada fase saíram iguais, bit a b
   de chaves e um comentário.
 - **T2 é o resto do S2.** O casco já aceita o `Vec3`; falta a matriz.
 
-**Saída:** um cabeçalho novo que abre no começo e fecha no fim, na ordem certa;
-`draw`, `drawSkinned` e `setCamera` aceitando a `Mat4` da engine, sem tirar a forma de
-hoje; e uma função para a memória. Tudo em cabeçalho, e nada muda para os jogos antigos.
+**Feito no casco 0.38.0** (task 36 dele): o `SubsistemasDoForge`; `draw`, `drawSkinned` e
+`setCamera` com a `Mat4` da engine, ao lado da forma antiga; e o `gpuMemoryUsed`.
 
 ## Parecido, e fica separado
 
