@@ -59,7 +59,7 @@ que isso, então a etapa 3 mede antes de construir qualquer coisa.
 
 | # | etapa | onde | fecha quando |
 |---|---|---|---|
-| 1 | Soltar animação | casco | esqueleto e animação vão e voltam sem parar (cena 4) |
+| 1 | Soltar animação (**feita**, casco 0.35.0) | casco | esqueleto e animação vão e voltam sem parar (cena 4) |
 | 2 | O pacote | casco | um conjunto inteiro sai com uma chamada (cena 4) |
 | 3 | A troca | casco | dois cenários se trocam sem travada visível (cena 11, nova) |
 | 4 | A fase como dado | `arena` | o jogo de hoje, igual, com o cenário vindo de fora |
