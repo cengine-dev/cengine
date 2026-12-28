@@ -38,8 +38,9 @@ de inimigo. Pedido fora desta lista vai para depois da arena.
 
 ## Onde está (2026-12-27)
 
-As etapas 1 a 4 estão fechadas e vistas na tela pelo dono, em `cengine` 0.18.0 e
-casco 0.26.0. A próxima é a 5, que começa pela sombra.
+As seis etapas estão prontas e vistas na tela pelo dono, em `cengine` 0.18.0 e casco
+0.27.0; a arena está no repositório `arena`. Falta a revisão de fechamento, descrita
+na etapa 6.
 
 ## As etapas
 
@@ -49,8 +50,8 @@ casco 0.26.0. A próxima é a 5, que começa pela sombra.
 | 2 | Mundo 3D | `cengine` | um objeto preso a outro acompanha giro e escala | **done** (2026-12-27) |
 | 3 | Colisão 3D | `cengine` | uma cápsula anda e desliza na parede sem atravessar | **done** (2026-12-27) |
 | 4 | Recursos | casco 20 | a cena recarrega muitas vezes sem a memória crescer | **done** (2026-12-27) |
-| 5 | Visual | casco | sombra, transparência e um efeito de partículas | todo |
-| 6 | A arena | repositório novo | a lista do jogo-alvo está cumprida | todo |
+| 5 | Visual | casco | sombra, transparência e um efeito de partículas | **done** (2026-12-28) |
+| 6 | A arena | repositório novo | a lista do jogo-alvo está cumprida | **done** (2026-12-28), falta a revisão |
 
 ### 1. Animação
 
