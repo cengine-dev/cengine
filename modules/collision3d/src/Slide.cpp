@@ -1,6 +1,6 @@
 #include <cengine/collision3d/Slide.hpp>
 
-#include <cengine/collision3d/Contact.hpp>
+#include "PushOut.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -10,9 +10,6 @@ namespace cengine::collision3d {
 namespace {
 
 using namespace math3d;
-
-/// Quinas pedem mais de um empurrao: sair de uma parede pode entrar em outra.
-constexpr int kMaxPushes = 8;
 
 /// 25 mil raios de caminho. Acima disso para antes, em vez de travar o quadro.
 constexpr float kMaxSteps = 100000.0f;
@@ -36,18 +33,7 @@ std::optional<Contact> deepest(const Capsule& capsule, const std::span<const Aab
 /// Empurra `offset` para fora das caixas. False se nao coube.
 bool pushOut(const Capsule& capsule, Vec3& offset, const std::span<const Aabb> solids)
 {
-    const float tolerance = capsule.radius * 1e-3f;
-    for (int i = 0; i < kMaxPushes; ++i)
-    {
-        const auto c = deepest(moved(capsule, offset), solids);
-        if (!c || c->depth <= tolerance)
-        {
-            return true;
-        }
-        offset = offset + c->normal * c->depth;
-    }
-    const auto left = deepest(moved(capsule, offset), solids);
-    return !left || left->depth <= tolerance;
+    return pushUntilFree(offset, capsule.radius * 1e-3f, [&](const Vec3& at) { return deepest(moved(capsule, at), solids); });
 }
 
 } // namespace

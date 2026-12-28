@@ -9,6 +9,7 @@ add_library(cengine_collision3d STATIC
     src/Raycast.cpp
     src/Slide.cpp
     src/Sweep.cpp
+    src/Walk.cpp
 )
 add_library(cengine::collision3d ALIAS cengine_collision3d)
 

@@ -5,6 +5,16 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.0] - 2026-12-28
+
+Primeira etapa do roteiro da altura (task 38).
+
+### Added
+
+- **`collision3d::walk`** (EXPERIMENTAL): um personagem com chao embaixo. Leva a
+  velocidade, inclusive a de queda, e devolve onde ele parou, a velocidade vertical
+  que sobrou e se esta no chao. A gravidade e do jogo. O `slide` nao muda.
+
 ## [0.22.0] - 2026-12-28
 
 Ultima etapa do plano de saude do codigo (task 37).

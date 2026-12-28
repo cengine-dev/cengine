@@ -17,7 +17,7 @@ namespace cengine::collision3d {
 /// Comecando ja dentro de uma caixa, primeiro ela e empurrada para fora, mesmo
 /// com `displacement` zero.
 ///
-/// Nao ha chao nem gravidade. Contra uma caixa mais baixa que o raio, a ponta
+/// Nao ha chao nem gravidade: para isso ha o `walk`. Contra uma caixa mais baixa que o raio, a ponta
 /// redonda **sobe** nela; quem anda no plano usa caixas mais altas que o raio.
 ///
 /// Raio zero ou negativo, ou deslocamento infinito, devolve zero.

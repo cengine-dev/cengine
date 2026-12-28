@@ -53,7 +53,7 @@ nível não é argumento novo.
 
 | # | etapa | onde | fecha quando |
 |---|---|---|---|
-| 1 | Chão e queda | `cengine` | um corpo cai, pousa e anda até a beirada (cena 12, nova) |
+| 1 | Chão e queda (**feita**, 0.23.0) | `cengine` | um corpo cai, pousa e anda até a beirada (cena 12, nova) |
 | 2 | Escada | `cengine` | sobe e desce degraus sem tremer nem flutuar (cena 12) |
 | 3 | A arena tem chão | `arena` | as três fases de hoje, iguais, sobre um chão de verdade |
 | 4 | Dois níveis nas regras | `arena` | inimigos, tiros e golpes entendem altura |

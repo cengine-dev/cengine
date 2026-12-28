@@ -11,6 +11,7 @@
 #include <cengine/collision3d/Raycast.hpp>
 #include <cengine/collision3d/Slide.hpp>
 #include <cengine/collision3d/Sweep.hpp>
+#include <cengine/collision3d/Walk.hpp>
 
 using namespace cengine::collision3d;
 using namespace cengine::math3d;
@@ -409,6 +410,225 @@ TEST(Slide3dTest, PasseioLongoNumaArenaCheiaNuncaTerminaDentroDeNadaNemForaDela)
             ASSERT_TRUE(!c || c->depth < 1e-3f) << i << " profundidade " << c->depth;
         }
     }
+}
+
+// =============================================================================
+// walk
+// =============================================================================
+
+namespace {
+
+constexpr float kDt = 1.0f / 60.0f;
+constexpr Aabb  kChao = { { -50.0f, -1.0f, -50.0f }, { 50.0f, 0.0f, 50.0f } };
+
+/// O que um jogo faria: guarda a posicao e a queda, e soma a gravidade.
+struct Andarilho
+{
+    Vec3  pes = {};
+    float queda = 0.0f;
+    bool  noChao = false;
+
+    void passo(const Vec3& andar, const std::span<const Aabb> caixas)
+    {
+        queda -= 20.0f * kDt;
+        const Walk w = walk(movida(kCorpo, pes), { andar.x, queda, andar.z }, kDt, caixas);
+        pes = pes + w.displacement;
+        queda = w.verticalVelocity;
+        noChao = w.grounded;
+    }
+    void passos(const int n, const Vec3& andar, const std::span<const Aabb> caixas)
+    {
+        for (int i = 0; i < n; ++i)
+        {
+            passo(andar, caixas);
+        }
+    }
+};
+
+} // namespace
+
+TEST(Walk3dTest, CaiPousaEFicaExatamenteNoChao)
+{
+    const Aabb caixas[] = { kChao };
+    Andarilho  a{ .pes = { 0.0f, 5.0f, 0.0f } };
+    a.passo({}, caixas);
+    EXPECT_FALSE(a.noChao);
+    EXPECT_LT(a.queda, 0.0f);
+
+    a.passos(120, {}, caixas);
+    EXPECT_TRUE(a.noChao);
+    EXPECT_EQ(a.queda, 0.0f);
+    for (int i = 0; i < 600; ++i)
+    {
+        a.passo({ 3.0f, 0.0f, 0.0f }, caixas);
+        ASSERT_TRUE(a.noChao) << i; // nem um quadro no ar
+        ASSERT_NEAR(a.pes.y, 0.0f, 1e-5f) << i;
+    }
+    EXPECT_NEAR(a.pes.x, 30.0f, 1e-2f);
+}
+
+TEST(Walk3dTest, NenhumaVelocidadeAtravessaChaoFino)
+{
+    const Aabb caixas[] = { { { -5.0f, 0.0f, -5.0f }, { 5.0f, 0.001f, 5.0f } } };
+    for (const float v: { 10.0f, 333.0f, 5000.0f })
+    {
+        const Walk w = walk(standing({ 0.0f, 3.0f, 0.0f }, 1.8f, 0.4f), { 0.0f, -v, 0.0f }, 1.0f, caixas);
+        EXPECT_NEAR(w.displacement.y, -2.999f, 1e-4f) << v;
+        EXPECT_TRUE(w.grounded) << v;
+        EXPECT_EQ(w.verticalVelocity, 0.0f) << v;
+    }
+}
+
+TEST(Walk3dTest, BaterACabecaZeraASubidaENaoEChao)
+{
+    const Aabb caixas[] = { kChao, { { -1.0f, 2.5f, -1.0f }, { 1.0f, 2.6f, 1.0f } } };
+    const Walk w = walk(kCorpo, { 0.0f, 100.0f, 0.0f }, 0.1f, caixas);
+    EXPECT_NEAR(w.displacement.y, 0.7f, 1e-4f);
+    EXPECT_EQ(w.verticalVelocity, 0.0f);
+    EXPECT_FALSE(w.grounded);
+}
+
+TEST(Walk3dTest, SubindoNaoEstaNoChaoMesmoRenteAEle)
+{
+    const Aabb caixas[] = { kChao };
+    const Walk w = walk(kCorpo, { 0.0f, 0.01f, 0.0f }, kDt, caixas);
+    EXPECT_FALSE(w.grounded);
+    EXPECT_FLOAT_EQ(w.verticalVelocity, 0.01f);
+}
+
+TEST(Walk3dTest, CaixaBaixaEParedeENaoEscada)
+{
+    // Mais baixa que o raio: o `slide` subiria nela.
+    const Aabb caixas[] = { kChao, { { 2.0f, 0.0f, -5.0f }, { 6.0f, 0.2f, 5.0f } } };
+    Andarilho  a;
+    a.passos(300, { 4.0f, 0.0f, 0.0f }, caixas);
+    EXPECT_LT(a.pes.x, 2.0f);
+    EXPECT_NEAR(a.pes.y, 0.0f, 1e-5f);
+    EXPECT_TRUE(a.noChao);
+}
+
+TEST(Walk3dTest, NaBeiradaFicaFirmeAteMeioRaioEDepoisCaiSemSalto)
+{
+    const Aabb caixas[] = { kChao, { { -5.0f, 0.0f, -5.0f }, { 0.0f, 2.0f, 5.0f } } };
+
+    Andarilho firme{ .pes = { 0.19f, 2.0f, 0.0f } };
+    firme.passos(600, {}, caixas);
+    esperaPerto(firme.pes, { 0.19f, 2.0f, 0.0f }, 1e-5f); // nao escorrega aos poucos
+
+    Andarilho cai{ .pes = { 0.21f, 2.0f, 0.0f } };
+    for (int i = 0; i < 120; ++i)
+    {
+        const Vec3 antes = cai.pes;
+        cai.passo({}, caixas);
+        ASSERT_LT(cai.pes.x - antes.x, 0.1f) << i; // sai da quina escorregando
+    }
+    EXPECT_TRUE(cai.noChao);
+    EXPECT_NEAR(cai.pes.y, 0.0f, 1e-5f);
+    EXPECT_NEAR(cai.pes.x, 0.4f, 1e-2f);
+}
+
+TEST(Walk3dTest, CaindoEncostadoNaParedeNaoParaNelaNemSobe)
+{
+    const Aabb caixas[] = { kChao, { { 1.0f, 0.0f, -5.0f }, { 3.0f, 4.0f, 5.0f } } };
+    Andarilho  a{ .pes = { 0.5f, 6.0f, 0.0f } };
+    a.pes.x = 0.6f;
+    a.pes.y = 3.0f;
+    a.passos(120, { 5.0f, 0.0f, 0.0f }, caixas);
+    EXPECT_NEAR(a.pes.y, 0.0f, 1e-5f);
+    EXPECT_NEAR(a.pes.x, 0.6f, 1e-3f);
+    EXPECT_TRUE(a.noChao);
+}
+
+TEST(Walk3dTest, EntaladoEntreDuasQuinasAsDuasSeguram)
+{
+    // Vao de 0.7 para um corpo de 0.8, com o fundo longe.
+    const Aabb caixas[] = { { { -5.0f, 0.0f, -5.0f }, { -0.35f, 2.0f, 5.0f } },
+                            { { 0.35f, 0.0f, -5.0f }, { 5.0f, 2.0f, 5.0f } } };
+    Andarilho  a{ .pes = { 0.0f, 2.5f, 0.0f } };
+    a.passos(300, {}, caixas);
+    EXPECT_TRUE(a.noChao);
+    EXPECT_EQ(a.queda, 0.0f);
+    EXPECT_GT(a.pes.y, 1.7f);
+    EXPECT_LT(a.pes.y, 2.0f);
+}
+
+TEST(Walk3dTest, NaEmendaDeDuasCaixasNaoTropeca)
+{
+    const Aabb caixas[] = { { { -50.0f, -1.0f, -5.0f }, { 0.0f, 0.0f, 5.0f } },
+                            { { 0.0f, -1.0f, -5.0f }, { 50.0f, 0.0f, 5.0f } } };
+    Andarilho  a{ .pes = { -2.0f, 0.0f, 0.0f } };
+    for (int i = 0; i < 120; ++i)
+    {
+        a.passo({ 2.0f, 0.0f, 0.0f }, caixas);
+        ASSERT_TRUE(a.noChao) << i;
+    }
+    EXPECT_NEAR(a.pes.x, 2.0f, 1e-3f);
+}
+
+TEST(Walk3dTest, EntradaInvalidaNaoAnda)
+{
+    const float inf = std::numeric_limits<float>::infinity();
+    esperaPerto(walk({ {}, {}, 0.0f }, { 1.0f, 0.0f, 0.0f }, 1.0f, {}).displacement, {});
+    esperaPerto(walk(kCorpo, { 0.0f, -inf, 0.0f }, 1.0f, {}).displacement, {});
+    esperaPerto(walk(kCorpo, { std::nanf(""), 0.0f, 0.0f }, 1.0f, {}).displacement, {});
+    esperaPerto(walk(kCorpo, { 1.0f, 0.0f, 0.0f }, -1.0f, {}).displacement, {});
+}
+
+TEST(Walk3dTest, PasseioLongoEntreBlocosNuncaEntraEmNadaEQuemParaPousa)
+{
+    std::vector<Aabb> caixas = { kChao,
+                                 { { -10.1f, 0.0f, -10.1f }, { -10.0f, 90.0f, 10.1f } },
+                                 { { 10.0f, 0.0f, -10.1f }, { 10.1f, 90.0f, 10.1f } },
+                                 { { -10.1f, 0.0f, -10.1f }, { 10.1f, 90.0f, -10.0f } },
+                                 { { -10.1f, 0.0f, 10.0f }, { 10.1f, 90.0f, 10.1f } } };
+    Sorteio           s;
+    while (caixas.size() < 60)
+    {
+        // Blocos no chao e lajes no ar, uns sobre os outros.
+        const Vec3  c = { s.entre(-9.0f, 9.0f), s.entre(0.0f, 5.0f), s.entre(-9.0f, 9.0f) };
+        const float baixo = caixas.size() % 2 == 0 ? 0.0f : c.y;
+        if (length({ c.x, 0.0f, c.z }) > 3.0f)
+        {
+            caixas.push_back({ { c.x - s.entre(0.05f, 1.5f), baixo, c.z - s.entre(0.05f, 1.5f) },
+                               { c.x + s.entre(0.05f, 1.5f), c.y + 0.05f, c.z + s.entre(0.05f, 1.5f) } });
+        }
+    }
+
+    Andarilho a;
+    Vec3      andar = {};
+    int       noAlto = 0;
+    for (int i = 0; i < 30000; ++i)
+    {
+        if (i % 40 == 0)
+        {
+            andar = { s.entre(-12.0f, 12.0f), 0.0f, s.entre(-12.0f, 12.0f) };
+            if (a.noChao)
+            {
+                a.queda = s.entre(0.0f, 14.0f); // um pulo, para chegar no alto
+            }
+        }
+        a.passo(andar, caixas);
+
+        ASSERT_LT(std::fabs(a.pes.x), 9.602f) << i;
+        ASSERT_LT(std::fabs(a.pes.z), 9.602f) << i;
+        ASSERT_GE(a.pes.y, -1e-4f) << i;
+        noAlto += a.noChao && a.pes.y > 0.5f;
+        for (const Aabb& caixa: caixas)
+        {
+            const auto c = contact(movida(kCorpo, a.pes), caixa);
+            ASSERT_TRUE(!c || c->depth < 5e-3f) << i << " profundidade " << c->depth;
+        }
+        if (i % 500 == 499)
+        {
+            Andarilho parado = a;
+            parado.passos(300, {}, caixas);
+            ASSERT_TRUE(parado.noChao) << i;
+            const Vec3 ali = parado.pes;
+            parado.passos(60, {}, caixas);
+            esperaPerto(parado.pes, ali, 1e-2f);
+        }
+    }
+    EXPECT_GT(noAlto, 300); // o passeio subiu mesmo nos blocos
 }
 
 // =============================================================================
