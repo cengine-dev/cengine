@@ -64,7 +64,7 @@ que isso, então a etapa 3 mede antes de construir qualquer coisa.
 | 3 | A troca (**feita**, casco 0.37.0: coube numa chamada só) | casco | dois cenários se trocam sem travada visível (cena 11, nova) |
 | 4 | A fase como dado (**feita**) | `arena` | o jogo de hoje, igual, com o cenário vindo de fora |
 | 5 | As três fases (**feita**) | `arena` | a lista do jogo-alvo está cumprida |
-| 6 | Revisão | todos | API experimental decidida, revisão de saúde repetida |
+| 6 | Revisão (API decidida e saúde lida; falta o que ela achou no casco) | todos | API experimental decidida, revisão de saúde repetida |
 
 Cada etapa é uma versão, e a seguinte só começa depois de conferida na tela.
 

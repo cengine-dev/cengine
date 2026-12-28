@@ -200,3 +200,51 @@ The-Forge (layout de vértice, mistura) e as entradas dos shaders de malha, linh
 sprite e partícula, cada uma com os valores dela. Na `cengine` são cantos de caixa postos em
 vetores, de poucas linhas. O fogo é igual no `diorama` e na arena, e está anotado nos
 dois: a aparência é de cada um.
+
+---
+
+# Segunda revisão, ao fechar o ciclo das fases (2026-12-28)
+
+Sobre a `cengine` 0.22.0, o casco 0.37.0, e a arena com três fases. Lidos desta vez o
+som, o texto e a janela do casco, que a primeira deixou de fora, e as regras da arena.
+
+| | fim da primeira | agora |
+|---|---|---|
+| `cengine` | 3,7% | 3,7% |
+| casco | 10,4% | 9,6% |
+| arena, dentro dela mesma | não medido | 0% |
+
+**O ciclo não trouxe cópia nova para o casco.** O som, o texto e a janela não têm cópia
+entre si, e a leitura não achou defeito neles.
+
+## O detector não viu o principal
+
+A arena marca 0%, e a `Partida` repetia quatro blocos de regra: o recuo de quem apanha,
+a ação que acontece no meio de um golpe, o passo na direção de alguém e o tempo sem
+apanhar de novo. O `copias.js` compara arquivo com arquivo, e não um arquivo com ele
+mesmo. **Unidos**, e 200 partidas sorteadas em cada fase saíram iguais, bit a bit.
+
+## Na divisa do casco com quem o usa
+
+| | o que se repete | onde |
+|---|---|---|
+| T1 | abrir e fechar os subsistemas do The-Forge, e a **ordem** disso | `main` do `diorama` e da arena (e dos jogos antigos) |
+| T2 | converter a matriz da engine para desenhar | 20 chamadas de `deColunaMaior` nos dois |
+| T3 | perguntar quanta memória de vídeo está em uso | `diorama` e arena |
+
+- **T1 é o que mais importa.** Se a engine for destruída depois de os subsistemas
+  fecharem, a memória é devolvida a quem já não existe. Cada `main` evita isso com um par
+  de chaves e um comentário.
+- **T2 é o resto do S2.** O casco já aceita o `Vec3`; falta a matriz.
+
+**Saída:** um cabeçalho novo que abre no começo e fecha no fim, na ordem certa;
+`draw`, `drawSkinned` e `setCamera` aceitando a `Mat4` da engine, sem tirar a forma de
+hoje; e uma função para a memória. Tudo em cabeçalho, e nada muda para os jogos antigos.
+
+## Parecido, e fica separado
+
+- **A troca de cenário** da arena e da cena 11. A cena mede cada passo e mostra as duas
+  ordens. O que era conhecimento do casco, esperar a GPU antes de carregar, foi escrito
+  no `PacoteDeRecursos.h`.
+- **O fogo** do `diorama` e o da arena, já anotado nos dois.
+- **As cenas do `diorama`** entre si, pela razão da primeira revisão.

@@ -135,3 +135,28 @@ em cada ponte de desenho. A pergunta que faltava é:
    [`tools/copias.js`](../../tools/copias.js). Ele aponta; quem decide é a leitura.
 4. **Vale também para o build:** `cengine.props` e `TheForgeCommon.props` são o único
    lugar que lista os `.cpp` dos dois, para os projetos novos.
+
+## A revisão das fases (2026-12-28)
+
+**Pela terceira vez, nenhuma API experimental mudou ao chegar no jogo.** As três fases
+foram escritas sobre o casco 0.37.0, já publicado. A `cengine` não mudou neste ciclo,
+como o roteiro previa.
+
+**Deixou de ser experimental:** `PacoteDeRecursos`, que a arena usa, e o que ele chama
+por dentro: `unloadMesh`, `unloadMaterial`, `unloadRig` e `unloadClip`. O
+`setClearColor` também está em uso. Com isso, nada no casco é experimental.
+
+**Nada saiu.**
+
+**A memória não cresce:** dez voltas pelas três fases, 31 cargas, 111,4 MB da quarta à
+última.
+
+**Medir evitou uma etapa, de novo:** carregar um item por quadro, com barra de andamento.
+A troca de um conjunto bem mais pesado que o da arena leva uns 20 ms, com a tela preta.
+
+**Duas perguntas do roteiro, respondidas:**
+
+- *Limpar o que sobra de uma fase merece uma peça do casco?* Não. Na arena, tudo o que é
+  da partida mora numa estrutura só, e limpar é uma linha.
+- *Escrever as fases em código incomodou?* Não com três: cada uma tem de 20 a 40 linhas.
+  Ler a fase do Blender só se paga com mais fases, ou com alguém que as desenhe.
