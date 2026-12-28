@@ -38,7 +38,7 @@ muitos cabem num quadro.
 | 2 | Luz pontual | casco 27 | uma luz que anda clareia chão, paredes e corpos (cena 7) | **done** (2026-12-28) |
 | 3 | Rastro, e sair da mão | casco 28 | um corpo animado solta da mão algo que deixa rastro (cena 8) | **done** (2026-12-28) |
 | 4 | Muitos objetos | casco 17 | centenas de objetos iguais num quadro, com `dropped` em zero (cena 9) | **done** (2026-12-28) |
-| 5 | A arena | `arena` | a lista acima está cumprida | todo |
+| 5 | A arena | `arena` | a lista acima está cumprida | **done** (2026-12-28) |
 
 ### 1. Colisão em movimento
 
