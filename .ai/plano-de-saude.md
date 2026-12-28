@@ -1,7 +1,7 @@
 # Plano de saúde do código — cengine e casco
 
 - **Escrito em:** 2026-12-28, a partir da [revisão de saúde](revisao-de-saude.md)
-- **Estado:** aprovado em 2026-12-28. Etapa 1 feita (`cengine` 0.21.0); etapa 2 em andamento
+- **Estado:** aprovado em 2026-12-28. Etapa 1 feita (`cengine` 0.21.0); etapa 2 feita (casco 0.31.2)
 - **Decidido:** a parte 3D do casco passa a usar o `Vec3` da engine; a ordem das
   etapas é a do relatório
 
@@ -19,7 +19,7 @@ Então:
 
 **Como conferir sem compilar os jogos:** compilar os quatro `.cpp` de desenho e janela
 do casco, fora de qualquer projeto, com as pastas de inclusão que esses jogos têm.
-Vira um script na etapa 2 e roda em toda etapa que mexe no casco.
+É o `test/projeto-antigo.ps1` do casco, e roda em toda etapa que mexe nele.
 
 ## Regras de todas as etapas
 
