@@ -62,6 +62,7 @@ gated by CMake options:
 | `CENGINE_BUILD_CAMERA3D` | `ON` | Build `cengine::camera3d` (view/projection matrices + pixel→world) |
 | `CENGINE_BUILD_MATH3D` | `ON` | Build `cengine::math3d` (3D types + object pose; comes along with any 3D module) |
 | `CENGINE_BUILD_COLLISION3D` | `ON` | Build `cengine::collision3d` (contacts, raycasts and wall sliding in 3D) |
+| `CENGINE_BUILD_SCENE3D` | `ON` | Build `cengine::scene3d` (reads a place from a text file; brings `collision3d` along) |
 | `CENGINE_BUILD_TESTS` | `ON` | Build the test suite |
 
 A consumer links only what it needs:
@@ -78,6 +79,7 @@ target_link_libraries(my_game PRIVATE
     cengine::camera3d     # optional
     cengine::math3d       # optional
     cengine::collision3d  # optional
+    cengine::scene3d      # optional
 )
 ```
 
@@ -276,6 +278,32 @@ game's.
 A fast projectile asks `sweep` instead: where does a moving sphere touch first, looking at the whole step and not just at its end? Both `raycast` and `sweep` also take a list of boxes and answer with the nearest one.
 
 No mass, no impulses, no rotated boxes.
+
+### `cengine::scene3d` — what is there, never what it means
+
+A place written in a text file: objects to draw, boxes, lights and points, each with a
+name. *Experimental.*
+
+```
+scene 1
+object column mesh=column.bin material=stone at=-3,0,-4
+box    column min=-3.5,0,-4.5 max=-2.5,1.5,-3.5
+light  torch  at=-3,1.85,-4 color=1,0.55,0.15 intensity=14 range=5
+point  gate   at=-6,0,-7 yaw=180
+```
+
+```cpp
+#include <cengine/scene3d/Scene.hpp>
+
+const auto reading = cengine::scene3d::readFile("crypt.scene");
+if (!reading)
+{
+    log(reading.error); // crypt.scene: line 3: missing field 'max'
+}
+```
+
+Names may repeat, and the file order is kept. The game decides that a `gate` lets
+enemies in. A mistake in the file is always an error, never half a place.
 
 ## Usage
 

@@ -1,0 +1,93 @@
+#pragma once
+
+#include <cengine/collision3d/Shapes.hpp>
+#include <cengine/math3d/Transform.hpp>
+
+#include <filesystem>
+#include <string>
+#include <string_view>
+#include <vector>
+
+// Um lugar descrito num arquivo de texto: o que se ve, onde se bate, o que ilumina e os
+// pontos que importam.
+//
+//     scene 1
+//     # uma coluna, com a tocha dela
+//     object coluna  mesh=coluna.bin material=pedra at=-3,0,-4
+//     box    coluna  min=-3.5,0,-4.5 max=-2.5,1.5,-3.5
+//     light  tocha   at=-3,1.85,-4 color=1,0.55,0.15 intensity=14 range=5
+//     point  portao  at=-6,0,-7 yaw=180
+//
+// O nome vem logo depois do tipo, e **pode se repetir**: quatro portoes sao quatro
+// `point portao`. A engine nao sabe o que ele quer dizer; quem sabe e o jogo.
+//
+// A ordem do arquivo e a ordem das listas. `#` comenta ate o fim da linha.
+
+namespace cengine::scene3d {
+
+using math3d::Vec3;
+
+/// EXPERIMENTAL (task 41), como tudo neste cabecalho: pode mudar ate a revisao do ciclo
+/// do cenario.
+///
+/// `object NOME mesh=... [material=...] [at=x,y,z] [rotation=x,y,z,w] [scale=x,y,z]`
+struct Object
+{
+    std::string       name;
+    std::string       mesh;     ///< como esta no arquivo: quem acha a pasta e o jogo
+    std::string       material; ///< vazio quando a linha nao diz
+    math3d::Transform transform = {};
+};
+
+/// `box NOME min=x,y,z max=x,y,z`
+struct Box
+{
+    std::string       name;
+    collision3d::Aabb bounds = {};
+};
+
+/// `light NOME at=x,y,z color=r,g,b intensity=N range=N`
+struct Light
+{
+    std::string name;
+    Vec3        position = {};
+    Vec3        color = {}; ///< pode passar de 1
+    float       intensity = 0.0f;
+    float       range = 0.0f;
+};
+
+/// `point NOME at=x,y,z [yaw=GRAUS]`
+struct Point
+{
+    std::string name;
+    Vec3        position = {};
+    /// Para onde olha, em **radianos** em volta de Y: zero e +Z. No arquivo, em graus.
+    float       yaw = 0.0f;
+};
+
+struct Scene
+{
+    std::vector<Object> objects;
+    std::vector<Box>    boxes;
+    std::vector<Light>  lights;
+    std::vector<Point>  points;
+};
+
+struct Reading
+{
+    Scene       scene; ///< vazia quando houve erro: nunca metade de um lugar
+    std::string error; ///< vazio quando deu certo; senao, a linha e o que ha nela
+
+    [[nodiscard]] explicit operator bool() const { return error.empty(); }
+};
+
+/// Le o texto inteiro, e para no primeiro erro.
+///
+/// E erro, e nunca um aviso: tipo ou campo desconhecido, campo repetido ou faltando, numero
+/// invalido, caixa sem volume, escala zero, `rotation` que nao tenha tamanho 1.
+[[nodiscard]] Reading read(std::string_view text);
+
+/// O mesmo, de um arquivo. O erro comeca com o caminho dele.
+[[nodiscard]] Reading readFile(const std::filesystem::path& path);
+
+} // namespace cengine::scene3d

@@ -1,0 +1,341 @@
+#include <cengine/scene3d/Scene.hpp>
+
+#include <algorithm>
+#include <array>
+#include <charconv>
+#include <cmath>
+#include <cstddef>
+#include <fstream>
+#include <iterator>
+#include <numbers>
+#include <optional>
+#include <system_error>
+#include <utility>
+
+namespace cengine::scene3d {
+namespace {
+
+constexpr std::string_view kBlank = " \t\r";
+
+/// Tira a primeira palavra de `rest`. Vazia quando acabou.
+std::string_view nextWord(std::string_view& rest)
+{
+    const std::size_t start = rest.find_first_not_of(kBlank);
+    if (start == std::string_view::npos)
+    {
+        rest = {};
+        return {};
+    }
+    rest.remove_prefix(start);
+    const std::string_view word = rest.substr(0, rest.find_first_of(kBlank));
+    rest.remove_prefix(word.size());
+    return word;
+}
+
+std::string quoted(const std::string_view text) { return "'" + std::string(text) + "'"; }
+
+/// Exatamente `N` numeros separados por virgula, e mais nada.
+template<std::size_t N>
+std::optional<std::array<float, N>> parseNumbers(std::string_view text)
+{
+    std::array<float, N> numbers = {};
+    for (std::size_t i = 0; i < N; ++i)
+    {
+        const char* const end = text.data() + text.size();
+        const auto [stop, problem] = std::from_chars(text.data(), end, numbers[i]);
+        if (problem != std::errc{} || !std::isfinite(numbers[i])) // ele aceita "inf" e "nan"
+        {
+            return std::nullopt;
+        }
+        text.remove_prefix(static_cast<std::size_t>(stop - text.data()));
+        if (i + 1 < N)
+        {
+            if (!text.starts_with(','))
+            {
+                return std::nullopt;
+            }
+            text.remove_prefix(1);
+        }
+    }
+    return text.empty() ? std::optional(numbers) : std::nullopt;
+}
+
+/// Os `campo=valor` de uma linha. Cada leitura gasta o campo; o que sobra no fim e
+/// desconhecido. Guarda o primeiro erro, e dali em diante nao faz mais nada.
+class Fields
+{
+public:
+    explicit Fields(std::string_view rest)
+    {
+        for (std::string_view word = nextWord(rest); !word.empty(); word = nextWord(rest))
+        {
+            const std::size_t equals = word.find('=');
+            if (equals == std::string_view::npos || equals == 0 || equals + 1 == word.size())
+            {
+                fail("expected field=value, got " + quoted(word));
+                return;
+            }
+            const std::string_view key = word.substr(0, equals);
+            for (const Field& f: m_fields)
+            {
+                if (f.key == key)
+                {
+                    fail("repeated field " + quoted(key));
+                    return;
+                }
+            }
+            m_fields.push_back({ key, word.substr(equals + 1) });
+        }
+    }
+
+    void text(const std::string_view key, std::string& into, const bool required)
+    {
+        if (const auto value = take(key, required))
+        {
+            into = *value;
+        }
+    }
+
+    void vector(const std::string_view key, Vec3& into, const bool required)
+    {
+        if (const auto n = numbers<3>(key, required))
+        {
+            into = { (*n)[0], (*n)[1], (*n)[2] };
+        }
+    }
+
+    void number(const std::string_view key, float& into, const bool required)
+    {
+        if (const auto n = numbers<1>(key, required))
+        {
+            into = (*n)[0];
+        }
+    }
+
+    void rotation(const std::string_view key, math3d::Quat& into)
+    {
+        if (const auto n = numbers<4>(key, false))
+        {
+            into = { (*n)[0], (*n)[1], (*n)[2], (*n)[3] };
+        }
+    }
+
+    void require(const bool condition, const char* const what)
+    {
+        if (!condition)
+        {
+            fail(what);
+        }
+    }
+
+    /// O erro da linha, depois de lidos todos os campos que ela pode ter.
+    [[nodiscard]] std::string finish()
+    {
+        for (const Field& f: m_fields)
+        {
+            if (!f.used)
+            {
+                fail("unknown field " + quoted(f.key));
+            }
+        }
+        return std::move(m_error);
+    }
+
+private:
+    struct Field
+    {
+        std::string_view key;
+        std::string_view value;
+        bool             used = false;
+    };
+
+    void fail(std::string what)
+    {
+        if (m_error.empty())
+        {
+            m_error = std::move(what);
+        }
+    }
+
+    std::optional<std::string_view> take(const std::string_view key, const bool required)
+    {
+        for (Field& f: m_fields)
+        {
+            if (f.key == key)
+            {
+                f.used = true;
+                return f.value;
+            }
+        }
+        if (required)
+        {
+            fail("missing field " + quoted(key));
+        }
+        return std::nullopt;
+    }
+
+    template<std::size_t N>
+    std::optional<std::array<float, N>> numbers(const std::string_view key, const bool required)
+    {
+        const auto value = take(key, required);
+        if (!value)
+        {
+            return std::nullopt;
+        }
+        const auto parsed = parseNumbers<N>(*value);
+        if (!parsed)
+        {
+            fail(quoted(key) + " needs " + std::to_string(N) + (N == 1 ? " number" : " numbers") + ", got " +
+                 quoted(*value));
+        }
+        return parsed;
+    }
+
+    std::vector<Field> m_fields;
+    std::string        m_error;
+};
+
+void readObject(Fields& fields, Object& object)
+{
+    fields.text("mesh", object.mesh, true);
+    fields.text("material", object.material, false);
+    fields.vector("at", object.transform.position, false);
+    fields.rotation("rotation", object.transform.rotation);
+    fields.vector("scale", object.transform.scale, false);
+
+    const math3d::Quat& q = object.transform.rotation;
+    const float         size = std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+    fields.require(std::fabs(size - 1.0f) < 1e-3f, "'rotation' is not a unit quaternion");
+    const Vec3& s = object.transform.scale;
+    fields.require(s.x != 0.0f && s.y != 0.0f && s.z != 0.0f, "'scale' has a zero");
+}
+
+void readBox(Fields& fields, Box& box)
+{
+    const Vec3& min = box.bounds.min;
+    const Vec3& max = box.bounds.max;
+    fields.vector("min", box.bounds.min, true);
+    fields.vector("max", box.bounds.max, true);
+    fields.require(min.x < max.x && min.y < max.y && min.z < max.z, "'min' must be below 'max' on every axis");
+}
+
+void readLight(Fields& fields, Light& light)
+{
+    fields.vector("at", light.position, true);
+    fields.vector("color", light.color, true);
+    fields.number("intensity", light.intensity, true);
+    fields.number("range", light.range, true);
+    fields.require(light.color.x >= 0.0f && light.color.y >= 0.0f && light.color.z >= 0.0f, "'color' is negative");
+    fields.require(light.intensity >= 0.0f, "'intensity' is negative");
+    fields.require(light.range > 0.0f, "'range' must be above zero");
+}
+
+void readPoint(Fields& fields, Point& point)
+{
+    float degrees = 0.0f;
+    fields.vector("at", point.position, true);
+    fields.number("yaw", degrees, false);
+    point.yaw = static_cast<float>(degrees * std::numbers::pi / 180.0);
+}
+
+template<typename Item>
+std::string readItem(std::string_view rest, std::vector<Item>& into, void (*const readFields)(Fields&, Item&))
+{
+    Item item = {};
+    item.name = nextWord(rest);
+    if (item.name.empty() || item.name.find('=') != std::string::npos)
+    {
+        return "expected a name first";
+    }
+    Fields fields{ rest };
+    readFields(fields, item);
+    std::string error = fields.finish();
+    if (error.empty())
+    {
+        into.push_back(std::move(item));
+    }
+    return error;
+}
+
+std::string readLine(const std::string_view kind, const std::string_view rest, Scene& scene)
+{
+    if (kind == "object")
+    {
+        return readItem(rest, scene.objects, readObject);
+    }
+    if (kind == "box")
+    {
+        return readItem(rest, scene.boxes, readBox);
+    }
+    if (kind == "light")
+    {
+        return readItem(rest, scene.lights, readLight);
+    }
+    if (kind == "point")
+    {
+        return readItem(rest, scene.points, readPoint);
+    }
+    return "unknown kind " + quoted(kind);
+}
+
+} // namespace
+
+Reading read(std::string_view text)
+{
+    if (text.starts_with("\xEF\xBB\xBF")) // a marca que alguns editores poem no comeco
+    {
+        text.remove_prefix(3);
+    }
+
+    Reading result;
+    bool    started = false;
+    for (int number = 1; !text.empty(); ++number)
+    {
+        std::string_view line = text.substr(0, text.find('\n'));
+        text.remove_prefix(std::min(text.size(), line.size() + 1));
+        line = line.substr(0, line.find('#'));
+
+        const std::string_view kind = nextWord(line);
+        if (kind.empty())
+        {
+            continue;
+        }
+        std::string error;
+        if (!started)
+        {
+            started = kind == "scene" && nextWord(line) == "1" && nextWord(line).empty();
+            error = started ? "" : "expected 'scene 1' first";
+        }
+        else
+        {
+            error = readLine(kind, line, result.scene);
+        }
+        if (!error.empty())
+        {
+            return { {}, "line " + std::to_string(number) + ": " + error };
+        }
+    }
+    if (!started)
+    {
+        return { {}, "empty: expected 'scene 1' first" };
+    }
+    return result;
+}
+
+Reading readFile(const std::filesystem::path& path)
+{
+    std::ifstream file(path, std::ios::binary);
+    if (!file)
+    {
+        return { {}, path.string() + ": could not open" };
+    }
+    const std::string text{ std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>() };
+    Reading           result = read(text);
+    if (!result)
+    {
+        result.error = path.string() + ": " + result.error;
+    }
+    return result;
+}
+
+} // namespace cengine::scene3d

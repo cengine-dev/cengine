@@ -1,0 +1,195 @@
+#include <gtest/gtest.h>
+
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <random>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include <cengine/scene3d/Scene.hpp>
+
+using namespace cengine::scene3d;
+
+namespace {
+
+/// O erro de uma linha so, que fica sendo a 2.
+std::string erroDe(const std::string& linha) { return read("scene 1\n" + linha + "\n").error; }
+
+} // namespace
+
+// Os numeros sao da arena@42d2e5c, Fase.cpp, `cripta()`: uma coluna, um portao, onde o
+// jogador nasce e a tocha.
+TEST(SceneTest, LeOsQuatroTiposDeLinha)
+{
+    const Reading r = read("scene 1\n"
+                           "# a cripta\n"
+                           "\n"
+                           "object coluna mesh=coluna.bin material=pedra at=-3,0,-4 rotation=0,1,0,0 scale=1,1.5,1\n"
+                           "box    coluna min=-3.5,0,-4.5 max=-2.5,1.5,-3.5   # onde se bate\n"
+                           "light  tocha  at=-3,1.85,-4 color=1,0.55,0.15 intensity=14 range=5\n"
+                           "point  portao at=-6,0,-7\n"
+                           "point  nasce  at=0,0,6 yaw=180\n");
+    ASSERT_TRUE(r) << r.error;
+
+    ASSERT_EQ(r.scene.objects.size(), 1u);
+    const Object& o = r.scene.objects[0];
+    EXPECT_EQ(o.name, "coluna");
+    EXPECT_EQ(o.mesh, "coluna.bin");
+    EXPECT_EQ(o.material, "pedra");
+    EXPECT_EQ(o.transform.position.x, -3.0f);
+    EXPECT_EQ(o.transform.position.z, -4.0f);
+    EXPECT_EQ(o.transform.rotation.y, 1.0f);
+    EXPECT_EQ(o.transform.rotation.w, 0.0f);
+    EXPECT_EQ(o.transform.scale.y, 1.5f);
+
+    ASSERT_EQ(r.scene.boxes.size(), 1u);
+    EXPECT_EQ(r.scene.boxes[0].bounds.min.x, -3.5f);
+    EXPECT_EQ(r.scene.boxes[0].bounds.max.y, 1.5f);
+
+    ASSERT_EQ(r.scene.lights.size(), 1u);
+    EXPECT_EQ(r.scene.lights[0].position.y, 1.85f);
+    EXPECT_EQ(r.scene.lights[0].color.y, 0.55f);
+    EXPECT_EQ(r.scene.lights[0].intensity, 14.0f);
+    EXPECT_EQ(r.scene.lights[0].range, 5.0f);
+
+    ASSERT_EQ(r.scene.points.size(), 2u);
+    EXPECT_EQ(r.scene.points[0].yaw, 0.0f);
+    EXPECT_EQ(r.scene.points[1].yaw, std::acos(-1.0f)); // o mesmo float que o jogo escreve
+}
+
+TEST(SceneTest, OQueNaoEObrigatorioTemPadrao)
+{
+    const Reading r = read("scene 1\nobject chao mesh=chao.bin");
+    ASSERT_TRUE(r) << r.error;
+    const Object& o = r.scene.objects.at(0);
+    EXPECT_TRUE(o.material.empty());
+    EXPECT_EQ(o.transform.position.x, 0.0f);
+    EXPECT_EQ(o.transform.rotation.w, 1.0f);
+    EXPECT_EQ(o.transform.scale.x, 1.0f);
+}
+
+TEST(SceneTest, ONomePodeSeRepetirEAOrdemEADoArquivo)
+{
+    const Reading r = read("scene 1\npoint portao at=1,0,0\npoint saida at=2,0,0\npoint portao at=3,0,0\n");
+    ASSERT_TRUE(r) << r.error;
+    ASSERT_EQ(r.scene.points.size(), 3u);
+    EXPECT_EQ(r.scene.points[0].name, "portao");
+    EXPECT_EQ(r.scene.points[1].name, "saida");
+    EXPECT_EQ(r.scene.points[2].position.x, 3.0f);
+}
+
+TEST(SceneTest, AceitaOQueOsEditoresFazem)
+{
+    const std::string unix = "scene 1\nbox a min=0,0,0 max=1,1,1\n";
+    std::string       windows = "\xEF\xBB\xBF";
+    for (const char c: unix)
+    {
+        windows += c == '\n' ? "\r\n" : std::string(1, c);
+    }
+    EXPECT_EQ(read(windows).scene.boxes.size(), 1u) << read(windows).error;
+    EXPECT_EQ(read("scene 1\n\tbox\ta   min=0,0,0\tmax=1,1,1").scene.boxes.size(), 1u); // sem fim de linha
+    EXPECT_TRUE(read("# so depois do comentario\n\nscene 1")); // um lugar vazio nao e erro
+}
+
+TEST(SceneTest, ErroDizALinhaEOQueHaNela)
+{
+    const std::vector<std::pair<std::string, std::string>> casos = {
+        { "porta a at=0,0,0", "unknown kind 'porta'" },
+        { "scene 1", "unknown kind 'scene'" },
+        { "box", "expected a name first" },
+        { "box min=0,0,0 max=1,1,1", "expected a name first" },
+        { "box a min=0,0,0", "missing field 'max'" },
+        { "box a min=0,0,0 max=1,1,1 cor=2", "unknown field 'cor'" },
+        { "box a min=0,0,0 min=0,0,0 max=1,1,1", "repeated field 'min'" },
+        { "box a min=0,0,0 max", "expected field=value, got 'max'" },
+        { "box a min= max=1,1,1", "expected field=value, got 'min='" },
+        { "box a min=0,0,0 max=1, 1,1", "expected field=value, got '1,1'" },
+        { "box a min=0,0,0 max=1,1", "'max' needs 3 numbers, got '1,1'" },
+        { "box a min=0,0,0 max=1,1,1,1", "'max' needs 3 numbers, got '1,1,1,1'" },
+        { "box a min=0,0,0 max=1,1,1m", "'max' needs 3 numbers, got '1,1,1m'" },
+        { "box a min=0,0,0 max=1,1,inf", "'max' needs 3 numbers, got '1,1,inf'" },
+        { "box a min=0,0,nan max=1,1,1", "'min' needs 3 numbers, got '0,0,nan'" },
+        { "box a min=0,0,0 max=1,1,1e99", "'max' needs 3 numbers, got '1,1,1e99'" },
+        { "box a min=0,0,0 max=1,0,1", "'min' must be below 'max' on every axis" },
+        { "object a at=0,0,0", "missing field 'mesh'" },
+        { "object a mesh=a.bin rotation=0,0,0,2", "'rotation' is not a unit quaternion" },
+        { "object a mesh=a.bin scale=1,0,1", "'scale' has a zero" },
+        { "light a at=0,0,0 color=1,1,1 intensity=1", "missing field 'range'" },
+        { "light a at=0,0,0 color=1,1,1 intensity=1 range=0", "'range' must be above zero" },
+        { "light a at=0,0,0 color=1,-1,1 intensity=1 range=1", "'color' is negative" },
+        { "light a at=0,0,0 color=1,1,1 intensity=x range=1", "'intensity' needs 1 number, got 'x'" },
+        { "point a", "missing field 'at'" },
+    };
+    for (const auto& [linha, esperado]: casos)
+    {
+        EXPECT_EQ(erroDe(linha), "line 2: " + esperado) << linha;
+    }
+    EXPECT_EQ(read("scene 1\n# um\n\nbox a min=0,0,0 max=1,1,1\nponto b").error, "line 5: unknown kind 'ponto'");
+}
+
+TEST(SceneTest, SemOCabecalhoNaoEUmaCena)
+{
+    EXPECT_EQ(read("").error, "empty: expected 'scene 1' first");
+    EXPECT_EQ(read("# nada\n").error, "empty: expected 'scene 1' first");
+    EXPECT_EQ(read("box a min=0,0,0 max=1,1,1").error, "line 1: expected 'scene 1' first");
+    EXPECT_EQ(read("scene 2").error, "line 1: expected 'scene 1' first");
+    EXPECT_EQ(read("scene 1 2").error, "line 1: expected 'scene 1' first");
+}
+
+TEST(SceneTest, ComErroNaoSobraMetadeDeUmLugar)
+{
+    const Reading r = read("scene 1\nbox a min=0,0,0 max=1,1,1\nbox b\n");
+    EXPECT_FALSE(r);
+    EXPECT_TRUE(r.scene.boxes.empty());
+}
+
+TEST(SceneTest, LeDeUmArquivoEOErroDizQual)
+{
+    const auto pasta = std::filesystem::temp_directory_path();
+    const auto bom = pasta / "cengine_scene3d_bom.scene";
+    const auto ruim = pasta / "cengine_scene3d_ruim.scene";
+    std::ofstream(bom) << "scene 1\npoint a at=1,2,3\n";
+    std::ofstream(ruim) << "scene 1\npoint a\n";
+
+    const Reading lido = readFile(bom);
+    ASSERT_TRUE(lido) << lido.error;
+    EXPECT_EQ(lido.scene.points.at(0).position.y, 2.0f);
+    EXPECT_EQ(readFile(ruim).error, ruim.string() + ": line 2: missing field 'at'");
+    std::filesystem::remove(bom);
+    std::filesystem::remove(ruim);
+    EXPECT_EQ(readFile(bom).error, bom.string() + ": could not open");
+}
+
+// Um arquivo estragado pode dar erro, mas nunca derruba nem trava.
+TEST(SceneTest, TextoEstragadoNuncaDerruba)
+{
+    const std::string bom = "scene 1\nobject a mesh=a.bin at=1,2,3 rotation=0,0,0,1\nbox b min=0,0,0 max=1,1,1\n"
+                            "light c at=0,0,0 color=1,1,1 intensity=1 range=2\npoint d at=0,0,0 yaw=90\n";
+    const std::string letras{ "=,.-# \n\r\t0e\"\0\xff", 14 };
+    std::mt19937      sorteio(41);
+    int               erros = 0;
+    for (int i = 0; i < 20000; ++i)
+    {
+        std::string texto = bom;
+        for (int n = 0; n < 3 && !texto.empty(); ++n)
+        {
+            const std::size_t onde = sorteio() % texto.size();
+            switch (sorteio() % 3)
+            {
+            case 0:
+                texto[onde] = letras[sorteio() % letras.size()];
+                break;
+            case 1:
+                texto.erase(onde, 1 + sorteio() % 5);
+                break;
+            default:
+                texto.resize(onde + 1);
+                break;
+            }
+        }
+        erros += !read(texto);
+    }
+    EXPECT_GT(erros, 5000);
+}

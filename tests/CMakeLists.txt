@@ -138,6 +138,17 @@ if(CENGINE_BUILD_COLLISION3D)
 endif()
 
 # -------------------------------------------------------------
+# 3e-quinquies. Testes do módulo scene3d — só quando o módulo está habilitado
+# -------------------------------------------------------------
+if(CENGINE_BUILD_SCENE3D)
+  target_sources(cengine_tests
+    PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/scene3d/SceneTest.cpp"
+  )
+  target_link_libraries(cengine_tests PRIVATE cengine::scene3d)
+endif()
+
+# -------------------------------------------------------------
 # 3f. Testes do módulo anim — só quando o módulo está habilitado
 # -------------------------------------------------------------
 if(CENGINE_BUILD_ANIM)

@@ -49,7 +49,7 @@ C++**: isso é regra, e o Blender não é lugar para ela.
 
 | # | etapa | onde | fecha quando |
 |---|---|---|---|
-| 1 | O arquivo de cena | `cengine` | lê objetos, caixas, luzes e pontos, e recusa o que estiver errado |
+| 1 | O arquivo de cena (**feita**, 0.26.0) | `cengine` | lê objetos, caixas, luzes e pontos, e recusa o que estiver errado |
 | 2 | Do Blender ao arquivo | ferramenta e `diorama` | uma cena de teste aparece igual ao Blender, com as caixas por cima (cena nova) |
 | 3 | A cripta vem do arquivo | `arena` | a cripta de hoje, ainda de cubos, igual para o olho e para o robô |
 | 4 | A cripta vestida | `arena` | pedra, relevo e tochas no lugar dos cubos |
@@ -60,13 +60,13 @@ tela, quando houver o que ver.
 
 ### 1. O arquivo de cena
 
-Um módulo novo, sem nada gráfico: entra texto, sai uma lista. Um item por linha, mais ou
-menos assim:
+Um módulo novo, sem nada gráfico: entra texto, sai uma lista. Um item por linha, assim:
 
-    objeto  coluna  malha=coluna.bin  material=pedra  em=-3,0,-4
-    caixa   coluna  de=-3.5,0,-4.5    ate=-2.5,1.5,-3.5
-    luz     tocha   em=-3,1.85,-4     cor=1,0.55,0.15  alcance=5
-    ponto   portao  em=-6,0,-7
+    scene 1
+    object coluna mesh=coluna.bin material=pedra at=-3,0,-4
+    box    coluna min=-3.5,0,-4.5 max=-2.5,1.5,-3.5
+    light  tocha  at=-3,1.85,-4 color=1,0.55,0.15 intensity=14 range=5
+    point  portao at=-6,0,-7
 
 - **Texto, e não binário:** dá para ler, comparar no git e corrigir à mão.
 - **Formato próprio, e não JSON:** nada aqui lê JSON, e trazer uma biblioteca para quatro

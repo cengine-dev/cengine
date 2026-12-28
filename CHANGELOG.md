@@ -5,6 +5,16 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.26.0] - 2026-12-28
+
+Primeira etapa do roteiro do cenario (task 41).
+
+### Added
+
+- **Modulo `cengine::scene3d`** (EXPERIMENTAL): le um lugar de um arquivo de texto, com
+  objetos, caixas, luzes e pontos, cada um com um nome. O erro diz a linha. Liga-se com
+  `CENGINE_BUILD_SCENE3D`, ou `CengineScene3D` no MSBuild, e traz a `collision3d`.
+
 ## [0.25.0] - 2026-12-28
 
 Revisao do ciclo da altura (task 40).
