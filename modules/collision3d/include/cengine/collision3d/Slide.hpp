@@ -2,8 +2,6 @@
 
 #include <cengine/collision3d/Shapes.hpp>
 
-#include <span>
-
 // Levar uma capsula pelo mundo, deslizando nas paredes.
 
 namespace cengine::collision3d {
@@ -20,7 +18,9 @@ namespace cengine::collision3d {
 /// Nao ha chao nem gravidade: para isso ha o `walk`. Contra uma caixa mais baixa que o raio, a ponta
 /// redonda **sobe** nela; quem anda no plano usa caixas mais altas que o raio.
 ///
+/// Num bloco inclinado ela tambem sobe ou desce, pelo mesmo motivo.
+///
 /// Raio zero ou negativo, ou deslocamento infinito, devolve zero.
-[[nodiscard]] Vec3 slide(const Capsule& capsule, const Vec3& displacement, std::span<const Aabb> solids);
+[[nodiscard]] Vec3 slide(const Capsule& capsule, const Vec3& displacement, const Solids& solids);
 
 } // namespace cengine::collision3d

@@ -1,5 +1,7 @@
 #include <cengine/collision3d/Contact.hpp>
 
+#include "Turned.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -195,6 +197,17 @@ std::optional<Contact> contact(const Capsule& capsule, const Aabb& box)
                                      [](const Contact& a, const Contact& b) { return a.depth < b.depth; });
     best.depth += capsule.radius;
     return best;
+}
+
+std::optional<Contact> contact(const Capsule& capsule, const Obb& box)
+{
+    const Inside inside(box);
+    auto         c = contact(inside.capsule(capsule), inside.box());
+    if (c)
+    {
+        c->normal = inside.directionOut(c->normal);
+    }
+    return c;
 }
 
 } // namespace cengine::collision3d

@@ -3,7 +3,6 @@
 #include <cengine/collision3d/Raycast.hpp>
 
 #include <optional>
-#include <span>
 
 // Onde uma esfera que anda em linha reta encosta primeiro. E o raio com
 // espessura: a bola de fogo, a flecha, tudo que e rapido demais para so olhar
@@ -28,8 +27,9 @@ namespace cengine::collision3d {
 
 [[nodiscard]] std::optional<RayHit> sweep(const Ray& path, float radius, const Capsule& capsule);
 [[nodiscard]] std::optional<RayHit> sweep(const Ray& path, float radius, const Aabb& box);
+[[nodiscard]] std::optional<RayHit> sweep(const Ray& path, float radius, const Obb& box);
 
-/// A caixa mais proxima. **No empate vale a primeira da lista.**
-[[nodiscard]] std::optional<RayHit> sweep(const Ray& path, float radius, std::span<const Aabb> boxes);
+/// A caixa mais proxima. **No empate vale a primeira da lista**, e as retas antes das giradas.
+[[nodiscard]] std::optional<RayHit> sweep(const Ray& path, float radius, const Solids& solids);
 
 } // namespace cengine::collision3d

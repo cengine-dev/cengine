@@ -5,6 +5,21 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.0] - 2026-12-29
+
+Primeira etapa do roteiro da rampa (task 50).
+
+### Added
+
+- **`collision3d::Obb`** (EXPERIMENTAL): uma caixa em qualquer giro. `contact`, `raycast`,
+  `sweep` e `slide` a aceitam. O `walk` ainda nao.
+- **`collision3d::Solids`** (EXPERIMENTAL): as caixas retas e as giradas de um lugar, juntas.
+
+### Changed
+
+- `raycast`, `sweep` e `slide` recebem `Solids` onde recebiam uma lista de `Aabb`. A lista
+  vira `Solids` sozinha: quem chama nao muda.
+
 ## [0.30.0] - 2026-12-29
 
 Revisao do ciclo da navegacao (task 49).

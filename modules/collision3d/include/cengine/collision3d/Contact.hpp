@@ -32,5 +32,6 @@ struct Contact
 
 [[nodiscard]] std::optional<Contact> contact(const Capsule& a, const Capsule& b);
 [[nodiscard]] std::optional<Contact> contact(const Capsule& a, const Aabb& b);
+[[nodiscard]] std::optional<Contact> contact(const Capsule& a, const Obb& b);
 
 } // namespace cengine::collision3d

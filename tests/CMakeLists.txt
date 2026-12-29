@@ -133,6 +133,7 @@ if(CENGINE_BUILD_COLLISION3D)
   target_sources(cengine_tests
     PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/Collision3dTest.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/ObbTest.cpp"
   )
   target_link_libraries(cengine_tests PRIVATE cengine::collision3d)
 endif()

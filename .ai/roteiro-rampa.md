@@ -53,7 +53,7 @@ reta.
 
 | # | etapa | onde | fecha quando |
 |---|---|---|---|
-| 1 | O bloco girado | `cengine`, `diorama` | tiros batem e corpos deslizam em blocos tortos (cena 18, nova) |
+| 1 | O bloco girado (**feita**, 0.31.0) | `cengine`, `diorama` | tiros batem e corpos deslizam em blocos tortos (cena 18, nova) |
 | 2 | Andar na rampa | `cengine`, `diorama` | sobe e desce sem tremer, e não sobe a íngreme (cena 18) |
 | 3 | O caminho e o arquivo | `cengine`, `diorama` | vinte perseguidores numa ladeira, num lugar vindo do Blender |
 | 4 | A ladeira | `arena` | a lista do jogo-alvo está cumprida |

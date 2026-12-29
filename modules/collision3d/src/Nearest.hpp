@@ -18,17 +18,21 @@ inline void keepNearest(std::optional<RayHit>& nearest, const std::optional<RayH
 /// `ask(ray, box)` para cada caixa, encurtando o raio a cada toque: o que esta
 /// atras do que ja se achou sai barato.
 template <typename Ask>
-std::optional<RayHit> nearestOf(Ray ray, const std::span<const Aabb> boxes, const Ask& ask)
+std::optional<RayHit> nearestOf(Ray ray, const Solids& solids, const Ask& ask)
 {
     std::optional<RayHit> nearest;
-    for (const Aabb& box: boxes)
-    {
-        keepNearest(nearest, ask(ray, box));
-        if (nearest)
+    const auto            look = [&](const auto& boxes) {
+        for (const auto& box: boxes)
         {
-            ray.maxDistance = nearest->distance;
+            keepNearest(nearest, ask(ray, box));
+            if (nearest)
+            {
+                ray.maxDistance = nearest->distance;
+            }
         }
-    }
+    };
+    look(solids.boxes);
+    look(solids.turned);
     return nearest;
 }
 

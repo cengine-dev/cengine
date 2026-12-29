@@ -2,7 +2,7 @@
 # cengine::collision3d — esfera, caixa, cápsula e raio
 #
 # Diz se duas formas se tocam, por onde separá-las, e leva uma cápsula pelo
-# mundo sem atravessar caixas. Não tem massa, impulso nem caixa rotacionada.
+# mundo sem atravessar caixas. As caixas podem estar giradas. Não tem massa nem impulso.
 # -------------------------------------------------------------
 add_library(cengine_collision3d STATIC
     src/Contact.cpp

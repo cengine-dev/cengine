@@ -2,7 +2,9 @@
 
 #include <cengine/math3d/Math.hpp>
 
+#include <concepts>
 #include <limits>
+#include <span>
 
 // As formas da colisao 3D.
 
@@ -16,6 +18,35 @@ struct Aabb
 {
     Vec3 min = {};
     Vec3 max = {};
+};
+
+/// **EXPERIMENTAL.** Uma caixa em qualquer posicao: rampa, muro na diagonal, bloco tombado. `half` e metade
+/// do tamanho em cada eixo **dela**, e `rotation` tem de ser unitaria.
+///
+/// Custa quase tres vezes a `Aabb`. O que estiver reto continua melhor como `Aabb`.
+struct Obb
+{
+    Vec3         center = {};
+    Vec3         half = {};
+    math3d::Quat rotation = {};
+};
+
+/// **EXPERIMENTAL.** Tudo o que e solido num lugar. So **aponta** para as listas, que sao de quem chama.
+///
+/// Uma lista de `Aabb` vira isto sozinha: quem nao tem bloco girado nao precisa saber que
+/// ele existe, nem paga por ele.
+struct Solids
+{
+    std::span<const Aabb> boxes;
+    std::span<const Obb>  turned;
+
+    Solids() = default;
+
+    template <class Boxes>
+        requires std::convertible_to<const Boxes&, std::span<const Aabb>>
+    Solids(const Boxes& straight, const std::span<const Obb> leaning = {}) : boxes(straight), turned(leaning)
+    {
+    }
 };
 
 /// Tudo que esta a ate `radius` do segmento `a`-`b`. E a forma de um personagem:

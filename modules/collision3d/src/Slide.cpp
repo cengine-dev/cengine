@@ -16,29 +16,33 @@ constexpr float kMaxSteps = 100000.0f;
 
 Capsule moved(const Capsule& c, const Vec3& by) { return { c.a + by, c.b + by, c.radius }; }
 
-std::optional<Contact> deepest(const Capsule& capsule, const std::span<const Aabb> solids)
+std::optional<Contact> deepest(const Capsule& capsule, const Solids& solids)
 {
     std::optional<Contact> worst;
-    for (const Aabb& box: solids)
-    {
-        const auto c = contact(capsule, box);
-        if (c && (!worst || c->depth > worst->depth))
+    const auto             look = [&](const auto& boxes) {
+        for (const auto& box: boxes)
         {
-            worst = c;
+            const auto c = contact(capsule, box);
+            if (c && (!worst || c->depth > worst->depth))
+            {
+                worst = c;
+            }
         }
-    }
+    };
+    look(solids.boxes);
+    look(solids.turned);
     return worst;
 }
 
 /// Empurra `offset` para fora das caixas. False se nao coube.
-bool pushOut(const Capsule& capsule, Vec3& offset, const std::span<const Aabb> solids)
+bool pushOut(const Capsule& capsule, Vec3& offset, const Solids& solids)
 {
     return pushUntilFree(offset, capsule.radius * 1e-3f, [&](const Vec3& at) { return deepest(moved(capsule, at), solids); });
 }
 
 } // namespace
 
-Vec3 slide(const Capsule& capsule, const Vec3& displacement, const std::span<const Aabb> solids)
+Vec3 slide(const Capsule& capsule, const Vec3& displacement, const Solids& solids)
 {
     const float distance = length(displacement);
     if (!(capsule.radius > 0.0f) || !std::isfinite(distance))

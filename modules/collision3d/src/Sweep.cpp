@@ -1,6 +1,7 @@
 #include <cengine/collision3d/Sweep.hpp>
 
 #include "Nearest.hpp"
+#include "Turned.hpp"
 
 #include <algorithm>
 #include <array>
@@ -76,9 +77,15 @@ std::optional<RayHit> sweep(const Ray& path, const float radius, const Aabb& box
     return nearest;
 }
 
-std::optional<RayHit> sweep(const Ray& path, const float radius, const std::span<const Aabb> boxes)
+std::optional<RayHit> sweep(const Ray& path, const float radius, const Obb& box)
 {
-    return nearestOf(path, boxes, [radius](const Ray& r, const Aabb& box) { return sweep(r, radius, box); });
+    const Inside inside(box);
+    return inside.out(sweep(inside.ray(path), radius, inside.box()));
+}
+
+std::optional<RayHit> sweep(const Ray& path, const float radius, const Solids& solids)
+{
+    return nearestOf(path, solids, [radius](const Ray& r, const auto& box) { return sweep(r, radius, box); });
 }
 
 } // namespace cengine::collision3d

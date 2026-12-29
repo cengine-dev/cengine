@@ -1,6 +1,7 @@
 #include <cengine/collision3d/Raycast.hpp>
 
 #include "Nearest.hpp"
+#include "Turned.hpp"
 
 #include <algorithm>
 #include <array>
@@ -150,9 +151,15 @@ std::optional<RayHit> raycast(const Ray& ray, const Aabb& box)
     return RayHit{ enter, ray.origin + dir * enter, { n[0], n[1], n[2] } };
 }
 
-std::optional<RayHit> raycast(const Ray& ray, const std::span<const Aabb> boxes)
+std::optional<RayHit> raycast(const Ray& ray, const Obb& box)
 {
-    return nearestOf(ray, boxes, [](const Ray& r, const Aabb& box) { return raycast(r, box); });
+    const Inside inside(box);
+    return inside.out(raycast(inside.ray(ray), inside.box()));
+}
+
+std::optional<RayHit> raycast(const Ray& ray, const Solids& solids)
+{
+    return nearestOf(ray, solids, [](const Ray& r, const auto& box) { return raycast(r, box); });
 }
 
 } // namespace cengine::collision3d

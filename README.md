@@ -256,7 +256,7 @@ does this multiplication when it wants to.
 
 ### `cengine::collision3d` — the answer, never the reaction
 
-Axis-aligned box, capsule and ray (a sphere is a capsule of zero length):
+Axis-aligned and turned boxes, capsule and ray (a sphere is a capsule of zero length):
 
 ```cpp
 #include <cengine/collision3d/Contact.hpp>
