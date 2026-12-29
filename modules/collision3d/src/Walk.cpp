@@ -2,7 +2,10 @@
 
 #include <cengine/collision3d/Slide.hpp>
 
+#include <cengine/collision3d/Sweep.hpp>
+
 #include "PushOut.hpp"
+#include "Turned.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -29,7 +32,10 @@ struct Standing
     float                 high; ///< o da de cima
     float                 radius;
     std::span<const Aabb> solids;
-    float                 step; ///< ate quanto um degrau se sobe andando
+    std::span<const Obb>  turned;
+    float                 step;    ///< ate quanto um degrau se sobe andando
+    float                 upright; ///< o `y` da normal do chao mais inclinado em que se anda
+    float                 slope;   ///< quanto uma rampa pode subir ou descer num passo
 
     /// Folga em que os pes ja contam como no chao, e que absorve arredondamento.
     [[nodiscard]] float skin() const { return radius * 0.01f; }
@@ -56,7 +62,49 @@ struct Standing
     {
         float tread;  ///< o piso sob o miolo
         float height; ///< onde os pes ficam: no piso, ou mais alto, sobre a quina de um degrau
+        bool  smooth = false; ///< de rampa: a altura muda aos poucos
     };
+
+    /// Quanto a rampa alcanca alem do degrau.
+    [[nodiscard]] float margin() const { return turned.empty() ? 0.0f : std::max(0.0f, slope - step); }
+
+    /// Longe demais, visto de cima, para tocar.
+    [[nodiscard]] bool farFrom(const Obb& box, const Vec3& at) const
+    {
+        const Vec3  d = box.center - axis - at;
+        const float reach = length(box.half) + radius;
+        return d.x * d.x + d.z * d.z > reach * reach;
+    }
+
+    /// `onBox` e de uma face em que se anda, ou da borda dela?
+    [[nodiscard]] bool onFloorFace(const Obb& box, const Vec3& onBox) const
+    {
+        const Inside inside(box);
+        const Vec3   p = inside.point(onBox);
+        const auto   face = [&](const float along, const float half, const Vec3& out) {
+            return std::fabs(along) >= half - skin() && inside.directionOut(along < 0.0f ? -out : out).y >= upright;
+        };
+        return face(p.x, box.half.x, { 1.0f, 0.0f, 0.0f }) || face(p.y, box.half.y, { 0.0f, 1.0f, 0.0f }) ||
+               face(p.z, box.half.z, { 0.0f, 0.0f, 1.0f });
+    }
+
+    /// Onde uma ponta do corpo, com o centro em `from`, encosta indo `distance` para cima ou
+    /// para baixo. Ja encostada de lado numa parede, nao e aqui que ela para.
+    [[nodiscard]] std::optional<RayHit> vertically(const Obb& box, const Vec3& from, const float up, const float distance) const
+    {
+        auto hit = sweep(Ray{ from, { 0.0f, up, 0.0f }, distance }, radius, box);
+        if (hit && hit->distance <= 0.0f)
+        {
+            const auto c = contact(Capsule{ from, from, radius }, box);
+            if (!c || c->depth > skin() || c->normal.y * up >= 0.0f)
+            {
+                return std::nullopt;
+            }
+            hit->normal = c->normal;
+            hit->point = from - c->normal * radius;
+        }
+        return hit;
+    }
 
     /// O chao mais alto de `lowest` a `highest`. A quina de um degrau vizinho tambem
     /// segura, pela ponta redonda: e por ela que se passa de um piso ao outro sem salto.
@@ -70,6 +118,10 @@ struct Standing
             {
                 found = Ground{ top, top };
             }
+        }
+        if (!turned.empty())
+        {
+            onSlopes(found, at, lowest, highest);
         }
         if (!found || !(step > 0.0f))
         {
@@ -91,6 +143,59 @@ struct Standing
         return found;
     }
 
+    /// Junta a `found` os blocos girados. Eles apoiam a ponta redonda, e nao o miolo: e o que
+    /// da uma altura sem salto do pe ao topo da rampa.
+    void onSlopes(std::optional<Ground>& found, const Vec3& at, const float lowest, const float highest) const
+    {
+        std::optional<float> firm;
+        float                edge = kNothing; // a quina de um degrau, que so segura quem ja tem chao
+        float                edgeTop = 0.0f;
+        for (const Obb& box: turned)
+        {
+            if (farFrom(box, at))
+            {
+                continue;
+            }
+            const float top = highest + margin();
+            const auto  hit = vertically(box, { axis.x + at.x, top + radius, axis.z + at.z }, -1.0f, top - lowest + margin());
+            if (!hit)
+            {
+                continue;
+            }
+            const float height = top - hit->distance;
+            if (hit->normal.y >= upright)
+            {
+                firm = std::max(firm.value_or(height), height);
+            }
+            else if (height > edge && height <= highest && onFloorFace(box, hit->point))
+            {
+                edge = height;
+                edgeTop = hit->point.y;
+            }
+        }
+        if (firm)
+        {
+            // Quem chega a uma caixa reta pela rampa rola pela quina dela, em vez de ja estar em
+            // cima com o miolo: senao haveria um tranco no topo de toda rampa.
+            for (const Aabb& box: solids)
+            {
+                const float d2 = aside2(box, at);
+                const float over = std::sqrt(std::max(0.0f, radius * radius - d2));
+                const float height = box.max.y - radius + over;
+                if (over >= radius * upright && height >= lowest - margin() && height <= highest + margin())
+                {
+                    firm = std::max(*firm, height);
+                }
+            }
+            found = Ground{ *firm, *firm, true };
+        }
+        if (found && step > 0.0f && edge > found->height && edgeTop <= found->tread + step + skin())
+        {
+            found->height = edge;
+            found->smooth = false;
+        }
+    }
+
     /// O chao em que os pes estao agora, se estiverem em algum.
     [[nodiscard]] std::optional<Ground> standingOn(const Vec3& at) const
     {
@@ -110,6 +215,19 @@ struct Standing
                 best = bottom;
             }
         }
+        for (const Obb& box: turned)
+        {
+            if (farFrom(box, at))
+            {
+                continue;
+            }
+            // Um teto inclinado empurra para o lado, como parede.
+            const auto hit = vertically(box, { axis.x + at.x, high + at.y, axis.z + at.z }, 1.0f, rise);
+            if (hit && hit->normal.y <= -upright && (!best || head(at) + hit->distance < *best))
+            {
+                best = head(at) + hit->distance;
+            }
+        }
         return best;
     }
 
@@ -126,6 +244,12 @@ struct Standing
             {
                 continue; // passa por baixo dos pes ou por cima da cabeca
             }
+            const float above = low + at.y - box.max.y;
+            if (!turned.empty() && climbable > kNothing && above > 0.0f &&
+                above * above >= upright * upright * (above * above + aside2(box, at)))
+            {
+                continue; // vindo de uma rampa, rola-se por cima da quina. Se nao for o caso, o `follow` desfaz
+            }
             const float   reach = std::sqrt(radius * radius - gap * gap);
             constexpr float kTall = 1e6f; // sem topo: a saida e sempre para o lado
             const auto c = contact(Capsule{ p, p, reach }, Aabb{ { box.min.x, -kTall, box.min.z }, { box.max.x, kTall, box.max.z } });
@@ -134,7 +258,39 @@ struct Standing
                 worst = c;
             }
         }
+        for (const Obb& box: turned)
+        {
+            const auto c = farFrom(box, at) ? std::nullopt : sideways(box, at, climbable);
+            if (c && (!worst || c->depth > worst->depth))
+            {
+                worst = c;
+            }
+        }
         return worst;
+    }
+
+    /// Quanto andar **de lado** para sair do bloco, se ele barra. O que e chao, ou degrau que
+    /// nao passa de `climbable`, nao barra quem esta subindo.
+    [[nodiscard]] std::optional<Contact> sideways(const Obb& box, const Vec3& at, const float climbable) const
+    {
+        const Vec3 foot = Vec3{ axis.x, low, axis.z } + at;
+        const auto c = contact(Capsule{ foot, { foot.x, high + at.y, foot.z }, radius }, box);
+        if (!c || (c->normal.y >= upright && (c->depth <= skin() || climbable > kNothing)))
+        {
+            return std::nullopt;
+        }
+        if (climbable > kNothing && c->normal.y > 0.0f)
+        {
+            const Vec3 onBox = foot - c->normal * (radius - c->depth);
+            if (onBox.y <= climbable && onFloorFace(box, onBox))
+            {
+                return std::nullopt;
+            }
+        }
+        // Por uma face quase deitada a saida de lado e longa demais, e o `move` recusa: e teto.
+        const float flat = std::hypot(c->normal.x, c->normal.z);
+        const Vec3  out = flat > 1e-4f ? Vec3{ c->normal.x / flat, 0.0f, c->normal.z / flat } : Vec3{ 1.0f, 0.0f, 0.0f };
+        return Contact{ out, c->depth / std::max(flat, 0.01f) };
     }
 
     /// Leva `at` por `by` e sai das paredes. False, sem mexer, se la nao cabe.
@@ -155,11 +311,12 @@ struct Standing
     }
 
     /// Anda de `from` acompanhando o chao, degrau acima ou abaixo. False, sem mexer, se
-    /// ele acaba ou se nao cabe em cima do degrau.
-    bool follow(Vec3& at, const Vec3& by, const Ground& from) const
+    /// ele acaba ou se nao cabe em cima do degrau. Soma a `stepped` o que subiu por degraus.
+    bool follow(Vec3& at, const Vec3& by, const Ground& from, float& stepped) const
     {
         const float highest = from.tread + step + skin();
         Vec3        next = at;
+        bool        smooth = false;
         if (!move(next, by, highest))
         {
             return false;
@@ -172,6 +329,7 @@ struct Standing
             {
                 return false;
             }
+            smooth = g->smooth;
             const Vec3 before = next;
             if (!move(next, { 0.0f, g->height - feet(next), 0.0f }))
             {
@@ -182,6 +340,7 @@ struct Standing
                 break;
             }
         }
+        stepped += smooth ? 0.0f : next.y - at.y;
         at = next;
         return true;
     }
@@ -189,8 +348,8 @@ struct Standing
 
 } // namespace
 
-Walk walk(const Capsule& capsule, const Vec3& velocity, const float dt, const std::span<const Aabb> solids,
-          const float stepHeight)
+Walk walk(const Capsule& capsule, const Vec3& velocity, const float dt, const Solids& solids, const float stepHeight,
+          const float maxSlope)
 {
     const Vec3  wanted = velocity * dt;
     const float distance = length(wanted);
@@ -198,9 +357,6 @@ Walk walk(const Capsule& capsule, const Vec3& velocity, const float dt, const st
     {
         return {};
     }
-
-    const Standing body = { capsule.a, std::min(capsule.a.y, capsule.b.y), std::max(capsule.a.y, capsule.b.y),
-                            capsule.radius, solids, stepHeight };
 
     // So quem comeca dentro de algo se mexe aqui, pela saida mais curta.
     Vec3 at = slide(capsule, {}, solids);
@@ -211,16 +367,30 @@ Walk walk(const Capsule& capsule, const Vec3& velocity, const float dt, const st
     const Vec3  step = wanted * (1.0f / count);
     const int   steps = static_cast<int>(std::min(count, kMaxSteps));
 
+    // Perto de 90 graus nao ha mais diferenca entre chao e parede. E um fio a mais no limite,
+    // para a rampa de exatamente `maxSlope` nao depender do arredondamento.
+    const float    limit = std::clamp(maxSlope, 0.0f, 1.4f);
+    const Standing body = { .axis = capsule.a,
+                            .low = std::min(capsule.a.y, capsule.b.y),
+                            .high = std::max(capsule.a.y, capsule.b.y),
+                            .radius = capsule.radius,
+                            .solids = solids.boxes,
+                            .turned = solids.turned,
+                            .step = stepHeight,
+                            .upright = std::cos(limit) - 1e-3f,
+                            .slope = std::hypot(step.x, step.z) * std::tan(limit) * 1.01f };
+
     float rising = std::max(step.y, 0.0f);
+    float stepped = 0.0f;
     bool  bumped = false;
     bool  held = false; // o ultimo passo para baixo nao coube
     for (int i = 0; i < steps; ++i)
     {
         const Vec3 aside = { step.x, 0.0f, step.z };
-        if (stepHeight > 0.0f && velocity.y <= 0.0f)
+        if ((stepHeight > 0.0f || !solids.turned.empty()) && velocity.y <= 0.0f)
         {
             const auto on = body.standingOn(at);
-            if (on && body.follow(at, aside, *on))
+            if (on && body.follow(at, aside, *on, stepped))
             {
                 held = true;
                 continue;
@@ -251,7 +421,7 @@ Walk walk(const Capsule& capsule, const Vec3& velocity, const float dt, const st
     }
 
     const bool grounded = velocity.y <= 0.0f && (held || body.standingOn(at));
-    return { at, grounded || bumped ? 0.0f : velocity.y, grounded };
+    return { at, grounded || bumped ? 0.0f : velocity.y, grounded, stepped };
 }
 
 float stepLag(const float lag, const float climbed, const float dt, const float sharpness)

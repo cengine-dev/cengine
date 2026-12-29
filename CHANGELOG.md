@@ -5,6 +5,17 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.32.0] - 2026-12-29
+
+Segunda etapa do roteiro da rampa (task 51).
+
+### Added
+
+- **Rampa no `walk`** (EXPERIMENTAL): ele recebe `Solids`, e um bloco girado com ate `maxSlope`
+  de inclinacao e chao. Mais que isso e parede, e quem cai nele escorrega.
+- **`Walk::stepped`**: quanto da altura veio de degrau. E o que se passa ao `stepLag`: com a
+  altura toda, quem sobe uma rampa seria desenhado dentro dela.
+
 ## [0.31.0] - 2026-12-29
 
 Primeira etapa do roteiro da rampa (task 50).

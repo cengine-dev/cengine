@@ -12,7 +12,7 @@
 //     if (passo.grounded && queda < -kQueMachuca) ... // a que velocidade pousou
 //     queda = passo.verticalVelocity;
 //
-// O chao e uma caixa como as outras.
+// O chao e uma caixa como as outras, e uma rampa e uma caixa girada.
 
 namespace cengine::collision3d {
 
@@ -21,6 +21,7 @@ struct Walk
     Vec3  displacement = {};       ///< o que coube
     float verticalVelocity = 0.0f; ///< a que entrou, ou zero se pousou ou bateu a cabeca
     bool  grounded = false;        ///< ha chao sob os pes no fim. Subindo, nunca
+    float stepped = 0.0f;          ///< da altura que mudou, o que foi degrau, e nao rampa nem queda. E do `stepLag`
 };
 
 /// Leva uma capsula **em pe** (veja `standing`) por `velocity * dt`.
@@ -35,22 +36,28 @@ struct Walk
 /// A altura muda depressa a cada degrau. Isso e exato, e quem suaviza e o desenho: veja
 /// `stepLag`.
 ///
+/// **Rampa** (EXPERIMENTAL): bloco girado com ate `maxSlope` radianos de inclinacao e chao.
+/// Visto de cima, sobe-se e desce-se na mesma velocidade do plano, e parado se fica parado.
+/// Mais inclinado que isso e parede, e quem cai nele escorrega. Os pes ficam onde a ponta
+/// redonda se apoia, um pouco acima da rampa: a 30 graus, 15% do raio.
+///
 /// **Na beirada** o corpo fica firme ate o centro passar meio raio dela. Dai em diante
-/// cai, e a ponta redonda escorrega pela quina.
+/// cai, e a ponta redonda escorrega pela quina. Na de um bloco girado ele desce em curva ate
+/// a inclinacao passar de `maxSlope`.
 ///
 /// Comecando dentro de uma caixa, primeiro ele e empurrado para fora.
 ///
 /// Raio zero ou negativo, `dt` negativo ou velocidade infinita: nao anda.
-[[nodiscard]] Walk walk(const Capsule& capsule, const Vec3& velocity, float dt, std::span<const Aabb> solids,
-                        float stepHeight = 0.0f);
+[[nodiscard]] Walk walk(const Capsule& capsule, const Vec3& velocity, float dt, const Solids& solids,
+                        float stepHeight = 0.0f, float maxSlope = 0.785398f);
 
 /// Quanto o **desenho** fica acima ou abaixo da posicao, para a escada nao tremer:
 ///
-///     atraso = stepLag(atraso, andando ? passo.displacement.y : 0.0f, dt);
+///     atraso = stepLag(atraso, passo.stepped, dt);
 ///     desenhar(posicao + Vec3{ 0, atraso, 0 });
 ///
-/// `climbed` e so o que se subiu ou desceu **andando**: no ar, e no passo em que se pousa,
-/// zero. Senao, quem cai e desenhado acima do chao por um instante.
+/// `climbed` e so o que se subiu ou desceu **por degraus**. Com a queda junto, quem pousa e
+/// desenhado acima do chao por um instante; com a rampa, quem sobe e desenhado dentro dela.
 ///
 /// O atraso some sozinho: com `sharpness` 11, em 0,1 s sobra um terco dele. Em quem
 /// comeca noutro lugar, volta a zero.
