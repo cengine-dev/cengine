@@ -190,3 +190,22 @@ faltava (task 22 do casco, aberta desde o começo do 3D): quem recusa é o expor
 **Em aberto:** na cripta, um quadro isolado levou 160 ms numa partida e 86 ms em outra; a
 média é a da tela, 16,7 ms. O registro agora diz em que quadro foi e quantos passaram de
 25 ms.
+
+## A revisão do som (2026-12-29)
+
+**Deixaram de ser experimentais** a `audio3d` e, no casco, o som que se repete. Nada na
+`cengine` nem no casco é experimental hoje. **Nada saiu.**
+
+**Pela primeira vez, uma API experimental mudou ao chegar no jogo.** O campo `near` é também uma
+macro do `windows.h`. Passou nos testes, no VS2019 e no `diorama`, que não o usava; a arena não
+compilou. É para isso que existe o estágio experimental, e agora um teste liga a macro.
+
+**Duas vezes o efeito estava certo na conta e não se percebia.** A luta soava igual com alcances
+folgados, e a música da cripta sumia porque a caixa do monitor não toca graves. A medida dizia se tudo
+*tocava*; faltava medir se a diferença *se ouvia*, na caixa de quem joga. Quem disse foi o dono,
+as duas vezes.
+
+**A pergunta do roteiro**, se a porta de áudio e a `audio3d` viram uma só: não
+([task 44](../task/44-revisao-do-som.md)).
+
+**Em aberto:** trocar de fone com o jogo aberto nunca foi testado.

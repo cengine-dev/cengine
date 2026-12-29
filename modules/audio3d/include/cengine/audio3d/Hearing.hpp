@@ -15,9 +15,6 @@ namespace cengine::audio3d {
 
 using math3d::Vec3;
 
-/// EXPERIMENTAL (task 43), como tudo neste cabecalho: pode mudar ate a revisao do ciclo
-/// do som.
-///
 /// Quem ouve. Num jogo visto de cima, e o **personagem** com os lados da **tela**: medido da
 /// camera, tudo estaria longe.
 struct Listener

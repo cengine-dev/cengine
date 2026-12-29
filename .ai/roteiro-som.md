@@ -1,7 +1,7 @@
 # Roteiro do som
 
 - **Escrito em:** 2026-12-29
-- **Estado:** aprovado em 2026-12-29, com as quatro recomendações do fim
+- **Estado:** fechado em 2026-12-29
 - **Regra que o governa:** [ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md), com a Emenda 1
 - **Vale para:** `cengine`, `platform-theforge-common` (o casco), `diorama` e `arena`
 - **Vem depois do:** [roteiro do cenário](roteiro-cenario.md), fechado
@@ -53,7 +53,7 @@ ouve e que música é de cada fase.
 | 2 | Vozes que obedecem (**feita**, casco 0.42.0) | casco e `diorama` | uma cena nova em que o som dá a volta em quem ouve |
 | 3 | A luta no espaço (**feita**, `cengine` 0.27.1) | `arena` | golpe, flecha, fogo e gigante soam onde acontecem |
 | 4 | Tochas e música (**feita**) | `arena` | som contínuo que começa, segue e para com a fase |
-| 5 | Revisão | todos | API experimental decidida, revisão de saúde repetida |
+| 5 | Revisão (**feita**) | todos | API experimental decidida, revisão de saúde repetida |
 
 Cada etapa que mexe na engine ou no casco é uma versão, e a seguinte só começa depois de
 conferida **de ouvido**, quando houver o que ouvir.

@@ -310,7 +310,7 @@ enemies in. A mistake in the file is always an error, never half a place.
 
 ### `cengine::audio3d` — how it is heard, never how it is played
 
-How loud, and from which side, a sound over there arrives over here. *Experimental.*
+How loud, and from which side, a sound over there arrives over here.
 
 ```cpp
 #include <cengine/audio3d/Hearing.hpp>

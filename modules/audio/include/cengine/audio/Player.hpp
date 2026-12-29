@@ -16,6 +16,10 @@
 // ambos) — e e deliberadamente MINIMA: `play(id)` e mais nada. Nenhum dos dois
 // precisou de volume, prioridade, stop ou musica; quando um consumidor real
 // precisar, a porta cresce com a evidencia (ADR 0002), nao antes.
+//
+// Volume, lado e som que se repete existem desde o ciclo do som (task 44), e ficaram FORA da
+// porta: a `audio3d` faz a conta, e o `AudioPlayer` do casco toca. Um `virtual` a mais aqui
+// quebraria quem ja implementa a porta.
 
 namespace cengine::audio {
 

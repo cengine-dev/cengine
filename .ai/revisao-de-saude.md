@@ -315,3 +315,33 @@ V1 e V2 foram unidos **ao escrever a segunda cópia**, como manda a Emenda 1, e 
 - **Duas conversões da mesma malha não saem iguais:** o conversor do The-Forge grava
   endereços de memória no cabeçalho, 18 a 36 bytes por arquivo. Quem comparar por hash vai
   estranhar.
+
+---
+
+# Quinta revisão, ao fechar o ciclo do som (2026-12-29)
+
+Sobre a `cengine` 0.27.1, o casco 0.42.0, a arena com música e o `diorama` com 14 cenas.
+
+| | fim da quarta | agora |
+|---|---|---|
+| `cengine` | 2,8% | 2,7% |
+| casco | 9,3% | 8,7% |
+| arena, dentro dela mesma | 0% | 0,0% |
+
+| | o que se repetia | o que se fez |
+|---|---|---|
+| W1 | os acordes de cada música, no baixo e no acompanhamento | um campo da `Partitura`, e as vozes o seguem |
+| W2 | a frase "trocar de cena", em 14 cenas do `diorama` | `palco::kTrocarDeCena` |
+| W3 | onde ficam as tochas: a luz calculava, e o som calcularia de novo | uma lista por fase, unida ao escrever a segunda (etapa 4) |
+| W4 | o volume da música, no jogo e no teste | `kVolumeDaMusica` |
+
+- **W2 já tinha custado:** cada tecla nova pedia a mesma mudança em todas as cenas. O detector não
+  a mostra, porque conta uma frase como um símbolo só.
+- **W1 o detector apontou,** mas como tabela parecida. Só lendo se vê que são os mesmos acordes.
+
+## Parecido, e fica separado
+
+- **Os sons do `diorama` e os da arena:** as duas tabelas usam o mesmo `synth`, com receitas
+  diferentes.
+- **As duas chamadas de `hear` na arena:** a da luta pergunta uma vez, quando o golpe acontece; a
+  das tochas, a cada passo.

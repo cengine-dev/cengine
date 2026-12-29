@@ -6,7 +6,7 @@ Onde estamos, somando todos os repositórios.
 > de saúde (ADR 0004, Emenda 1), aqui e no `ecossistema.html`, que mostra o mesmo.
 > A parte "Os 13 jogos 2D" é histórico e não muda mais.
 
-**Última atualização:** 2026-12-29, ao fechar o ciclo do cenário.
+**Última atualização:** 2026-12-29, ao fechar o ciclo do som.
 
 ---
 
@@ -20,10 +20,10 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 
 | repo | papel | estado |
 |---|---|---|
-| `cengine` | a engine, sem nada gráfico | 0.26.1, 11 módulos, 270 testes |
-| `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.40.0, 43 testes |
-| `diorama` | a bancada: uma cena por recurso | 13 cenas, 44 testes |
-| `arena` | o jogo-alvo | quatro fases, 54 testes, e um robô que joga todas |
+| `cengine` | a engine, sem nada gráfico | 0.27.2, 12 módulos, 279 testes |
+| `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.42.1, 54 testes |
+| `diorama` | a bancada: uma cena por recurso | 14 cenas, 45 testes |
+| `arena` | o jogo-alvo | quatro fases, 65 testes, e um robô que joga todas |
 | `The-Forge` | a biblioteca gráfica, de terceiro | só leitura |
 
 **Parados:** `vigil`, `fold` (o 14º jogo, sem terminar), `creative-lab` e
@@ -40,6 +40,7 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 | [fases](roteiro-fases.md) | nada, como previsto | soltar esqueleto e animação, pacote de recursos, cor de fundo por quadro, menos repetição no jogo (0.35.0 a 0.38.0) | cenas 4 e 11, e as três fases da arena |
 | [altura](roteiro-altura.md) | `walk`: chão, queda e escada; `stepLag` (0.23.0 a 0.25.0) | nada, como previsto | cena 12, e a torre |
 | [cenário](roteiro-cenario.md) | `scene3d`: ler um lugar de um arquivo (0.26.0) | `CenaDeArquivo`, e contar o que não carregou (0.39.0 e 0.40.0) | cena 13, e a cripta de pedra |
+| [som](roteiro-som.md) | `audio3d`: com que volume e de que lado (0.27.0 a 0.27.2) | medir os quadros lentos; som com lugar, e som que se repete (0.41.0 a 0.42.1) | cena 14, a luta, as tochas e as músicas da arena |
 
 ## O que está aberto
 
