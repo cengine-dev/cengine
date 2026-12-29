@@ -129,7 +129,8 @@ Ler antes de executar as tarefas de arquitetura:
 | 38 | [`walk`: chão e queda](38-walk.md) | **done** (0.23.0) | Mecanismo 3D |
 | 39 | [`walk`: escada](39-walk-escada.md) | **done** (0.24.0) | Mecanismo 3D |
 | 40 | [Revisão do ciclo da altura](40-revisao-da-altura.md) | **done** (0.25.0) | Mecanismo 3D |
-| 41 | [O arquivo de cena](41-o-arquivo-de-cena.md) | **in-progress** — o módulo está pronto (0.26.0) | Mecanismo 3D |
+| 41 | [O arquivo de cena](41-o-arquivo-de-cena.md) | **done** (0.26.0) | Mecanismo 3D |
+| 42 | [Revisão do ciclo do cenário](42-revisao-do-cenario.md) | **done** (0.26.1) | Mecanismo 3D |
 
 ## Candidatas e estado dos gates
 

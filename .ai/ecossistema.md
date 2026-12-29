@@ -6,7 +6,7 @@ Onde estamos, somando todos os repositórios.
 > de saúde (ADR 0004, Emenda 1), aqui e no `ecossistema.html`, que mostra o mesmo.
 > A parte "Os 13 jogos 2D" é histórico e não muda mais.
 
-**Última atualização:** 2026-12-28, ao fechar o ciclo da altura.
+**Última atualização:** 2026-12-29, ao fechar o ciclo do cenário.
 
 ---
 
@@ -20,10 +20,10 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 
 | repo | papel | estado |
 |---|---|---|
-| `cengine` | a engine, sem nada gráfico | 0.25.0, 10 módulos, 260 testes |
-| `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.38.0, 43 testes |
-| `diorama` | a bancada: uma cena por recurso | 12 cenas, 39 testes |
-| `arena` | o jogo-alvo | quatro fases, 50 testes, e um robô que joga todas |
+| `cengine` | a engine, sem nada gráfico | 0.26.1, 11 módulos, 270 testes |
+| `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.40.0, 43 testes |
+| `diorama` | a bancada: uma cena por recurso | 13 cenas, 44 testes |
+| `arena` | o jogo-alvo | quatro fases, 54 testes, e um robô que joga todas |
 | `The-Forge` | a biblioteca gráfica, de terceiro | só leitura |
 
 **Parados:** `vigil`, `fold` (o 14º jogo, sem terminar), `creative-lab` e
@@ -39,13 +39,13 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 | [saúde do código](plano-de-saude.md) | perguntas sobre listas, `cengine.props` (0.21.0 e 0.22.0) | testes próprios, um lote 2D só, `Vec3`, malha dividida (0.31.2 a 0.34.0) | cena 0, e a tela igual |
 | [fases](roteiro-fases.md) | nada, como previsto | soltar esqueleto e animação, pacote de recursos, cor de fundo por quadro, menos repetição no jogo (0.35.0 a 0.38.0) | cenas 4 e 11, e as três fases da arena |
 | [altura](roteiro-altura.md) | `walk`: chão, queda e escada; `stepLag` (0.23.0 a 0.25.0) | nada, como previsto | cena 12, e a torre |
+| [cenário](roteiro-cenario.md) | `scene3d`: ler um lugar de um arquivo (0.26.0) | `CenaDeArquivo`, e contar o que não carregou (0.39.0 e 0.40.0) | cena 13, e a cripta de pedra |
 
 ## O que está aberto
 
 - **`cengine` 31 e 32:** a borda da `collision2d` e o vocabulário das portas. Têm
   proposta escrita. A **22** é da época dos jogos 2D.
-- **Casco 19, 21, 22 e 23:** o modo de conferência, os globais, a tangente ausente e o
-  que o `.props` exige. A 21 é a maior reforma, e nada depende dela.
+- **Casco 19, 21 e 23:** o modo de conferência, os globais e o que o `.props` exige. A 21 é a maior reforma, e nada depende dela.
 - **O próximo ciclo:** a escolher. Nenhum recurso 3D está à espera de uso em jogo.
 
 ---

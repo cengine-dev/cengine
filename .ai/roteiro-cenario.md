@@ -1,7 +1,7 @@
 # Roteiro do cenário
 
 - **Escrito em:** 2026-12-28
-- **Estado:** aprovado em 2026-12-28, com as quatro recomendações do fim
+- **Estado:** fechado em 2026-12-29
 - **Regra que o governa:** [ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md), com a Emenda 1
 - **Vale para:** `cengine`, `platform-theforge-common` (o casco), `diorama` e `arena`
 - **Vem depois do:** [roteiro da altura](roteiro-altura.md), fechado
@@ -53,7 +53,7 @@ C++**: isso é regra, e o Blender não é lugar para ela.
 | 2 | Do Blender ao arquivo (**feita**) | ferramenta e `diorama` | uma cena de teste aparece igual ao Blender, com as caixas por cima (cena nova) |
 | 3 | A cripta vem do arquivo (**feita**) | `arena` e casco (0.39.0) | a cripta de hoje, ainda de cubos, igual para o olho e para o robô |
 | 4 | A cripta vestida (**feita**) | `arena` | pedra, relevo e tochas no lugar dos cubos |
-| 5 | Revisão | todos | API experimental decidida, revisão de saúde repetida |
+| 5 | Revisão (**feita**) | todos | API experimental decidida, revisão de saúde repetida |
 
 Cada etapa que mexe na engine é uma versão, e a seguinte só começa depois de conferida na
 tela, quando houver o que ver.
@@ -133,3 +133,20 @@ que a cripta custou, e não de querer todas iguais.
    qualquer um gera de novo.
 4. **O leitor mora na `cengine`,** como módulo novo. Recomendo: não tem nada gráfico, e a
    arena precisa dele nos testes, que rodam sem o casco.
+
+## O que ficou pronto (2026-12-29)
+
+| critério | resultado |
+|---|---|
+| a cripta inteira vem de arquivo | sim: o que se vê, as caixas, as luzes, os portões e a saída |
+| mudar uma parede sem recompilar | sim: rodar o `gerar_cripta.py` e abrir o jogo |
+| o que se vê e onde se bate concordam | o próprio script confere, e não grava se discordarem |
+| as regras jogam igual | idênticas, bit a bit, nas quatro fases |
+| arquivo errado diz o que está errado | sim, com a linha, e o jogo fecha |
+
+**As outras três fases valem a mudança?** Para a engine, não: usariam o que a cripta já usa,
+sem pedir nada novo. Para o jogo, é gosto. O preço de cada uma é um script como o da cripta,
+de umas 200 linhas, e jogar de novo. Fica para o dono decidir, fora do ADR 0004.
+
+O que se aprendeu está na [revisão do cenário](decisions/0004-evoluir-por-jogo-alvo.md) e na
+[quarta revisão de saúde](revisao-de-saude.md).

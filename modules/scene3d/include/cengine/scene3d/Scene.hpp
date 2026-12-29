@@ -28,9 +28,6 @@ namespace cengine::scene3d {
 
 using math3d::Vec3;
 
-/// EXPERIMENTAL (task 41), como tudo neste cabecalho: pode mudar ate a revisao do ciclo
-/// do cenario.
-///
 /// `material NOME [colorMap=...] [normalMap=...] [tint=r,g,b] [opacity=N]`
 struct Material
 {

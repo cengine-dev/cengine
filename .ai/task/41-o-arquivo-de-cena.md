@@ -1,6 +1,6 @@
 # 41 - O arquivo de cena
 
-- **Status:** in-progress — o módulo está pronto (0.26.0), e falta quem o use
+- **Status:** done (0.26.0), em uso no `diorama` e na arena; experimental até a 0.26.1
 - **Categoria:** Mecanismo 3D — etapa 1 do [roteiro do cenário](../roteiro-cenario.md)
 - **Aberta em:** 2026-12-28
 

@@ -172,3 +172,21 @@ nele mudou desde a 0.24.0. **Entrou** o `stepLag`, que faltava ao lado dele. **N
 **Uma amostra grande achou o que a suíte não via.** Na etapa 4, os testes passavam, e 8 de
 600 partidas de robô tinham inimigos presos perto da escada. O robô agora mora na arena, em
 `tools/robo.cpp`.
+
+## A revisão do cenário (2026-12-29)
+
+**Deixaram de ser experimentais** o `scene3d` e, no casco, a `CenaDeArquivo`. A arena usou os
+dois como nasceram. Nada na `cengine` nem no casco é experimental hoje. **Nada saiu.**
+
+**O defeito do ciclo estava no log, e ninguém o leu.** Os arqueiros saíram brancos porque o
+limite de materiais estourou. O log dizia isso; na tela, pareciam fantasmas de propósito, e
+quem jogou perguntou se era. Os testes e o robô não desenham, e não tinham como ver. O casco
+agora conta o que não carregou, e a arena escreve o número na tela.
+
+**Quem confere precisa saber o que procurar.** A colisão contra a pedra se confere no script,
+antes de gravar, porque é ali que se sabe das duas coisas. Foi assim também com a tangente que
+faltava (task 22 do casco, aberta desde o começo do 3D): quem recusa é o exportador.
+
+**Em aberto:** na cripta, um quadro isolado levou 160 ms numa partida e 86 ms em outra; a
+média é a da tela, 16,7 ms. O registro agora diz em que quadro foi e quantos passaram de
+25 ms.

@@ -277,3 +277,41 @@ repetida.
   0004 descreve.
 - **U2 é uma cópia de uma linha**, curta demais para qualquer detector: um número com o
   mesmo significado em dois arquivos. Só a leitura acha.
+
+---
+
+# Quarta revisão, ao fechar o ciclo do cenário (2026-12-29)
+
+Sobre a `cengine` 0.26.0, o casco 0.39.0, e a arena com a cripta de pedra.
+
+| | fim da terceira | agora |
+|---|---|---|
+| `cengine` | 3,2% | 2,8% |
+| casco | 9,5% | 9,3% |
+| arena, dentro dela mesma | 0,5% | 0% |
+
+O detector não achou nada novo que valha unir: os pares são tabelas de fase, casos de
+`switch` e declarações. Ele **não lê Python**, e foi lá que apareceu a repetição.
+
+| | o que se repetia | o que se fez |
+|---|---|---|
+| V1 | desenhar imagem, relevo, material e caixas por script, na bancada do `diorama` e na cripta | `desenho_de_cena.py`, no `diorama` (etapa 4) |
+| V2 | pôr um arquivo de cena na tela | `CenaDeArquivo`, no casco 0.39.0 (etapa 3) |
+| V3 | o script que chama a si mesmo dentro do Blender, três vezes | `rodar_por_dentro`. Sem uma das opções, um script que quebra termina com sucesso |
+
+V1 e V2 foram unidos **ao escrever a segunda cópia**, como manda a Emenda 1, e não na revisão.
+
+## Parecido, e fica separado
+
+- **`lerCena` do casco e `scene3d::readFile`.** Um lê pelo The-Forge, que sabe onde está a
+  pasta do jogo; o outro, pelo caminho, para os testes e o robô. O leitor é o mesmo.
+- **As malhas de caixas** do `gerar_modelos.py` e do `desenho_de_cena.py`: a primeira prende
+  cada caixa a um osso e a uma cor da paleta; a segunda estende a textura.
+
+## Visto, e deixado
+
+- **O mesmo relevo é carregado três vezes na cripta**, uma por material: 700 KB a mais, de
+  109 MB. Dividir texturas entre materiais só se paga com muito mais delas.
+- **Duas conversões da mesma malha não saem iguais:** o conversor do The-Forge grava
+  endereços de memória no cabeçalho, 18 a 36 bytes por arquivo. Quem comparar por hash vai
+  estranhar.
