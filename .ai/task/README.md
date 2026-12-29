@@ -135,6 +135,7 @@ Ler antes de executar as tarefas de arquitetura:
 | 44 | [Revisão do ciclo do som](44-revisao-do-som.md) | **done** (0.27.2) | Mecanismo 3D |
 | 45 | [Revisão do ciclo das camadas](45-revisao-das-camadas.md) | **done** (casco 0.44.1) | Mecanismo 3D |
 | 46 | [Revisão do ciclo da luz e cor](46-revisao-da-luz.md) | **done** (casco 0.47.1) | Mecanismo 3D |
+| 47 | [Por onde se anda](47-por-onde-se-anda.md) | **done** (0.28.0) | Mecanismo 3D |
 
 ## Candidatas e estado dos gates
 

@@ -86,8 +86,8 @@ passam a esconder um pouco menos. O robô não joga como uma pessoa; quem decide
 
 | # | etapa | onde | fecha quando |
 |---|---|---|---|
-| 1 | O canto redondo | `arena` | ninguém anda no lugar, e o dono jogou a cripta |
-| 2 | O mapa de por onde se anda | `cengine`, `diorama` | a cena pinta no chão onde cada corpo cabe, com as escadas achadas sozinhas |
+| 1 | O canto redondo (**feita**) | `arena` | ninguém anda no lugar, e o dono jogou a cripta |
+| 2 | O mapa de por onde se anda (**feita**, 0.28.0) | `cengine`, `diorama` | a cena pinta no chão onde cada corpo cabe, com as escadas achadas sozinhas |
 | 3 | O caminho | `cengine`, `diorama` | bonecos seguem um alvo por um labirinto de dois andares |
 | 4 | A arena usa | `arena` | as quatro fases sem declarar nada ao caminho |
 | 5 | Revisão | todos | experimental decidido, ficha de uso, revisão de saúde |

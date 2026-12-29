@@ -5,6 +5,17 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.28.0] - 2026-12-29
+
+Segunda etapa do roteiro da navegacao (task 47).
+
+### Added
+
+- **Modulo `cengine::navigation3d`** (EXPERIMENTAL): o `NavMap` diz por onde um corpo pode
+  andar, tirado so das caixas da colisao. Escada, beirada e passagem estreita aparecem
+  sozinhas. Liga-se com `CENGINE_BUILD_NAVIGATION3D`, ou `CengineNavigation3D` no MSBuild, e
+  traz a `collision3d`.
+
 ## [0.27.2] - 2026-12-29
 
 Revisao do ciclo do som (task 44).

@@ -160,6 +160,17 @@ if(CENGINE_BUILD_AUDIO3D)
 endif()
 
 # -------------------------------------------------------------
+# 3e-septies. Testes do módulo navigation3d — só quando o módulo está habilitado
+# -------------------------------------------------------------
+if(CENGINE_BUILD_NAVIGATION3D)
+  target_sources(cengine_tests
+    PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/navigation3d/NavMapTest.cpp"
+  )
+  target_link_libraries(cengine_tests PRIVATE cengine::navigation3d)
+endif()
+
+# -------------------------------------------------------------
 # 3f. Testes do módulo anim — só quando o módulo está habilitado
 # -------------------------------------------------------------
 if(CENGINE_BUILD_ANIM)
