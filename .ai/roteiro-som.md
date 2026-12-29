@@ -51,8 +51,8 @@ ouve e que música é de cada fase.
 |---|---|---|---|
 | 1 | De onde vem o som (**feita**, 0.27.0) | `cengine` | a conta de volume e lado, com testes |
 | 2 | Vozes que obedecem (**feita**, casco 0.42.0) | casco e `diorama` | uma cena nova em que o som dá a volta em quem ouve |
-| 3 | A luta no espaço | `arena` | golpe, flecha, fogo e gigante soam onde acontecem |
-| 4 | Tochas e música | `arena` | som contínuo que começa, segue e para com a fase |
+| 3 | A luta no espaço (**feita**, `cengine` 0.27.1) | `arena` | golpe, flecha, fogo e gigante soam onde acontecem |
+| 4 | Tochas e música (**feita**) | `arena` | som contínuo que começa, segue e para com a fase |
 | 5 | Revisão | todos | API experimental decidida, revisão de saúde repetida |
 
 Cada etapa que mexe na engine ou no casco é uma versão, e a seguinte só começa depois de
