@@ -6,6 +6,7 @@
 # -------------------------------------------------------------
 add_library(cengine_navigation3d STATIC
     src/NavMap.cpp
+    src/Path.cpp
 )
 add_library(cengine::navigation3d ALIAS cengine_navigation3d)
 

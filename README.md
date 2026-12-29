@@ -64,7 +64,7 @@ gated by CMake options:
 | `CENGINE_BUILD_COLLISION3D` | `ON` | Build `cengine::collision3d` (contacts, raycasts and wall sliding in 3D) |
 | `CENGINE_BUILD_SCENE3D` | `ON` | Build `cengine::scene3d` (reads a place from a text file; brings `collision3d` along) |
 | `CENGINE_BUILD_AUDIO3D` | `ON` | Build `cengine::audio3d` (how loud, and from which side, a sound arrives) |
-| `CENGINE_BUILD_NAVIGATION3D` | `ON` | Build `cengine::navigation3d` (where a body can walk, from the collision boxes alone; experimental; brings `collision3d` along) |
+| `CENGINE_BUILD_NAVIGATION3D` | `ON` | Build `cengine::navigation3d` (where a body can walk and how to get there, from the collision boxes alone; experimental; brings `collision3d` along) |
 | `CENGINE_BUILD_TESTS` | `ON` | Build the test suite |
 
 A consumer links only what it needs:

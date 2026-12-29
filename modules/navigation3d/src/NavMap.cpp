@@ -175,6 +175,10 @@ void NavMap::place(const std::span<const Aabb> solids)
                         Spot spot = { .position = at };
                         spot.neighbours.fill(kNone);
                         m_spots.push_back(spot);
+                        m_ledge.push_back(std::none_of(near.begin(), near.end(), [&](const Aabb& box) {
+                            return box.max.y <= at.y + m_walker.radius * 0.05f && box.max.y >= at.y - m_walker.stepHeight &&
+                                   at.x >= box.min.x && at.x <= box.max.x && at.z >= box.min.z && at.z <= box.max.z;
+                        }));
                     }
                     break;
                 }
@@ -257,7 +261,19 @@ void NavMap::colour()
     }
 }
 
-uint32_t NavMap::nearest(const Vec3& feet) const
+int NavMap::columnOf(const uint32_t spot) const
+{
+    return std::clamp(static_cast<int>((m_spots[spot].position.x - m_corner.x) / m_cell), 0, m_columns - 1);
+}
+
+int NavMap::rowOf(const uint32_t spot) const
+{
+    return std::clamp(static_cast<int>((m_spots[spot].position.z - m_corner.z) / m_cell), 0, m_rows - 1);
+}
+
+uint32_t NavMap::nearest(const Vec3& feet) const { return nearestIn(feet, kNone); }
+
+uint32_t NavMap::nearestIn(const Vec3& feet, const uint32_t island) const
 {
     const float x = std::floor((feet.x - m_corner.x) / m_cell);
     const float z = std::floor((feet.z - m_corner.z) / m_cell);
@@ -278,8 +294,10 @@ uint32_t NavMap::nearest(const Vec3& feet) const
             for (uint32_t i = m_first[cell(c, r)]; i < m_first[cell(c, r) + 1]; ++i)
             {
                 const Vec3  to = m_spots[i].position - feet;
-                const float far = dot(to, to);
-                if (std::fabs(to.y) <= m_walker.stepHeight + m_walker.radius * 0.05f && far < least)
+                const float far = to.x * to.x + to.z * to.z; // a altura so separa os andares
+                if (std::fabs(to.y) <= m_walker.stepHeight + m_walker.radius * 0.05f && far < least &&
+                    (island == kNone || (m_spots[i].island == island && far < m_walker.radius * m_walker.radius &&
+                                          std::fabs(to.y) < m_walker.stepHeight * 0.5f)))
                 {
                     least = far;
                     best = i;

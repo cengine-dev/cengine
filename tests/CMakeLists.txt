@@ -166,6 +166,7 @@ if(CENGINE_BUILD_NAVIGATION3D)
   target_sources(cengine_tests
     PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/navigation3d/NavMapTest.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/navigation3d/PathTest.cpp"
   )
   target_link_libraries(cengine_tests PRIVATE cengine::navigation3d)
 endif()

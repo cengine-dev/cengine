@@ -13,9 +13,9 @@
 // Por onde um corpo pode andar, tirado so das caixas da colisao:
 //
 //     const NavMap mapa{ caixas, { .radius = 0.4f, .height = 1.8f, .stepHeight = 0.35f } };
-//     const auto aqui = mapa.nearest(inimigo), ali = mapa.nearest(jogador);
-//     if (aqui != NavMap::kNone && ali != NavMap::kNone && mapa.spots()[aqui].island == mapa.spots()[ali].island)
-//         ... // da para ir andando de um ao outro
+//     const Path caminho = mapa.path(inimigo, jogador);
+//     for (const Vec3& ponto: caminho.points)
+//         ... // ande ate ele, e depois ao proximo
 //
 // Ninguem declara escada nem patamar. Quem diz onde se cabe e por onde se passa e o
 // `collision3d::walk`: ande com ele, e com as mesmas medidas, e o corpo passa onde o mapa diz.
@@ -40,6 +40,14 @@ struct Spot
     uint32_t                island = 0;      ///< dois lugares se alcancam se estao na mesma
 };
 
+struct Path
+{
+    /// Por onde ir, em linha reta de um ao outro, sem o ponto de partida. O ultimo e o
+    /// destino, ou o lugar mais perto dele aonde se chega. Vazio: quem parte esta fora do mapa.
+    std::vector<Vec3> points;
+    bool              reaches = false; ///< chega mesmo ao destino?
+};
+
 class NavMap
 {
 public:
@@ -61,6 +69,13 @@ public:
     /// no ar, dentro de uma caixa ou fora do mundo.
     [[nodiscard]] uint32_t nearest(const Vec3& feet) const;
 
+    /// Por onde ir de um ponto a outro. A mesma pergunta da sempre a mesma resposta.
+    ///
+    /// Siga os pontos com o `walk`, mirando de novo a cada passo, porque rente a uma quina o corpo
+    /// desliza. Para perseguir quem anda, pergunte outra vez umas cinco vezes por segundo: a cada
+    /// passo funciona, e custa muito mais.
+    [[nodiscard]] Path path(const Vec3& from, const Vec3& to) const;
+
 private:
     void place(std::span<const collision3d::Aabb> solids);
     void link(std::span<const collision3d::Aabb> solids);
@@ -68,6 +83,14 @@ private:
 
     /// Os lugares de uma celula: `m_first[c]` ate `m_first[c + 1]`.
     [[nodiscard]] std::size_t cell(int column, int row) const;
+    [[nodiscard]] int         columnOf(uint32_t spot) const;
+    [[nodiscard]] int         rowOf(uint32_t spot) const;
+
+    /// O mais perto que seja daquela ilha, a menos de um raio e de meio degrau: do outro
+    /// lado de uma parede sao dois raios, e o que nao se sobe e mais que um degrau. Ou de qualquer ilha, com `kNone`.
+    [[nodiscard]] uint32_t nearestIn(const Vec3& feet, uint32_t island) const;
+    /// Vai-se em linha reta ate `to`, de um ponto `feet` que fica na celula de `from`?
+    [[nodiscard]] bool sees(const Vec3& feet, uint32_t from, uint32_t to) const;
 
     Walker                m_walker;
     float                 m_cell = 0.0f;
@@ -77,6 +100,7 @@ private:
     uint32_t              m_islands = 0;
     std::vector<uint32_t> m_first;
     std::vector<Spot>     m_spots;
+    std::vector<bool>     m_ledge; ///< com o centro para fora do que o apoia, um para cada lugar
 };
 
 } // namespace cengine::navigation3d
