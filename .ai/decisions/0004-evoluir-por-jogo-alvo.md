@@ -238,3 +238,17 @@ aberta. Desde então, antes de publicar, o horário do registro se compara com o
 
 **Cada ferramenta ganha uma ficha de uso** no fim do ciclo em que nasce, na pasta `docs` do repositório
 dela. A primeira é a da luz e cor.
+
+## A revisão da navegação (2026-12-29)
+
+**Deixou de ser experimental** a `navigation3d`, que ganhou o `Follower` na revisão. **O veto ao caminho na engine
+saiu,** e o código de caminho da arena também: de 228 para 42 linhas.
+
+**Um defeito antigo tinha causa numa conta refeita.** A arena calculava com cantos quadrados o que a colisão faz com
+corpo redondo. Por isso o mapa novo não refaz nenhuma conta: ele pergunta ao `walk`.
+
+**Testar um de cada vez escondeu o defeito do grupo.** Todo teste passava com um perseguidor. Com vinte eles se
+travavam e caíam, e quem viu foi o dono. O que se usa em grupo se testa em grupo.
+
+**A régua do robô não bastou, e serviu.** Duas fases saíram dos 3 pontos. Trocar uma peça de cada vez mostrou que na
+muralha eram os arqueiros, que enxergam antes, e que na cripta boa parte era o próprio robô. O dono jogou e manteve.

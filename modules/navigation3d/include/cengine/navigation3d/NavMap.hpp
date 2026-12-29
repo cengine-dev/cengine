@@ -8,14 +8,14 @@
 #include <span>
 #include <vector>
 
-// EXPERIMENTAL: pode mudar entre versoes 0.x.
-//
 // Por onde um corpo pode andar, tirado so das caixas da colisao:
 //
 //     const NavMap mapa{ caixas, { .radius = 0.4f, .height = 1.8f, .stepHeight = 0.35f } };
 //     const Path caminho = mapa.path(inimigo, jogador);
 //     for (const Vec3& ponto: caminho.points)
 //         ... // ande ate ele, e depois ao proximo
+//
+// Para perseguir quem anda, use o `Follower`.
 //
 // Ninguem declara escada nem patamar. Quem diz onde se cabe e por onde se passa e o
 // `collision3d::walk`: ande com ele, e com as mesmas medidas, e o corpo passa onde o mapa diz.
@@ -54,7 +54,7 @@ public:
     static constexpr uint32_t kNone = 0xffffffffu;
 
     /// Olha um ponto a cada `cellSize`, nos dois lados. Meio raio do corpo e um bom comeco:
-    /// menor acha passagens mais justas, e custa com o quadrado.
+    /// menor custa com o quadrado, e maior que o raio pode perder uma passagem justa.
     ///
     /// Copia o que precisa: as caixas podem ir embora depois. Se elas mudarem, monte outro.
     ///
@@ -72,8 +72,8 @@ public:
     /// Por onde ir de um ponto a outro. A mesma pergunta da sempre a mesma resposta.
     ///
     /// Siga os pontos com o `walk`, mirando de novo a cada passo, porque rente a uma quina o corpo
-    /// desliza. Para perseguir quem anda, pergunte outra vez umas cinco vezes por segundo: a cada
-    /// passo funciona, e custa muito mais.
+    /// desliza. Atras de quem anda, pergunte outra vez umas cinco vezes por segundo, como faz o
+    /// `Follower`: a cada passo custa muito mais, e as vezes o corpo fica indo e vindo.
     [[nodiscard]] Path path(const Vec3& from, const Vec3& to) const;
 
 private:
@@ -86,8 +86,9 @@ private:
     [[nodiscard]] int         columnOf(uint32_t spot) const;
     [[nodiscard]] int         rowOf(uint32_t spot) const;
 
-    /// O mais perto que seja daquela ilha, a menos de um raio e de meio degrau: do outro
-    /// lado de uma parede sao dois raios, e o que nao se sobe e mais que um degrau. Ou de qualquer ilha, com `kNone`.
+    /// O mais perto que seja daquela ilha, a menos de um raio e de meio degrau: do outro lado
+    /// de uma parede sao dois raios, e o que nao se sobe e mais que um degrau. Ou de qualquer
+    /// ilha, com `kNone`.
     [[nodiscard]] uint32_t nearestIn(const Vec3& feet, uint32_t island) const;
     /// Vai-se em linha reta ate `to`, de um ponto `feet` que fica na celula de `from`?
     [[nodiscard]] bool sees(const Vec3& feet, uint32_t from, uint32_t to) const;

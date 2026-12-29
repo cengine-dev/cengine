@@ -20,10 +20,10 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 
 | repo | papel | estado |
 |---|---|---|
-| `cengine` | a engine, sem nada gráfico | 0.27.2, 12 módulos, 279 testes |
+| `cengine` | a engine, sem nada gráfico | 0.30.0, 13 módulos, 298 testes |
 | `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.47.1, 75 testes |
-| `diorama` | a bancada: uma cena por recurso | 16 cenas, 46 testes |
-| `arena` | o jogo-alvo | quatro fases, 69 testes, e um robô que joga todas |
+| `diorama` | a bancada: uma cena por recurso | 17 cenas, 53 testes |
+| `arena` | o jogo-alvo | quatro fases, 71 testes, e um robô que joga todas |
 | `The-Forge` | a biblioteca gráfica, de terceiro | só leitura |
 
 **Parados:** `vigil`, `fold` (o 14º jogo, sem terminar), `creative-lab` e
@@ -43,10 +43,12 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 | [som](roteiro-som.md) | `audio3d`: com que volume e de que lado (0.27.0 a 0.27.2) | medir os quadros lentos; som com lugar, e som que se repete (0.41.0 a 0.42.1) | cena 14, a luta, as tochas e as músicas da arena |
 | [animação em camadas](roteiro-camadas.md) | nada, como previsto | um osso e o que sai dele tocam outra animação; o tronco se vira sobre as pernas (0.43.0 a 0.44.1) | cena 15, e o guerreiro que luta andando |
 | [luz e cor](roteiro-luz.md) | nada, como previsto | luz forte sem corte, halo, céu e chão, e o tempo da placa de vídeo (0.45.0 a 0.47.1) | cena 16, e a luz de cada fase da arena |
+| [navegação](roteiro-navegacao.md) | `navigation3d`: por onde se anda, por onde ir, e perseguir (0.28.0 a 0.30.0) | nada, como previsto | cena 17, e os inimigos da arena |
 
 ## Fichas de uso
 
-Uma por ferramenta, a partir do ciclo da luz: [luz e cor](../../platform-theforge-common/docs/luz-e-cor.md).
+Uma por ferramenta, a partir do ciclo da luz: [luz e cor](../../platform-theforge-common/docs/luz-e-cor.md)
+e [navegação](../docs/navegacao.md).
 As ferramentas mais antigas ainda não têm.
 
 ## O que está aberto

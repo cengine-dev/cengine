@@ -400,3 +400,28 @@ do The-Forge pede as mesmas linhas em toda ponte.
 - **Criar o mapa de sombra e criar a imagem da cena:** uma guarda distância e a outra, cor. Só o tamanho e a
   contagem de camadas coincidem.
 - **Preencher os descritores,** na malha, na curva e no halo: cada shader tem a sua lista.
+
+---
+
+# Oitava revisão, ao fechar o ciclo da navegação (2026-12-29)
+
+Sobre a `cengine` 0.29.0, a arena com o caminho da engine e o `diorama` com 17 cenas. O casco não mudou neste ciclo.
+
+| | fim da sétima | agora |
+|---|---|---|
+| `cengine` | 2,7% | 2,2% |
+| casco | 9,2% | 9,2% |
+| arena, dentro dela mesma | 0,6% | 0,7% |
+
+| | o que se repetia | o que se fez |
+|---|---|---|
+| Z1 | perguntar o caminho de tempos em tempos e seguir os pontos, na arena e na cena 17 | `Follower`, na `cengine` (0.30.0) |
+
+**A ferramenta não apontou a Z1.** As duas cópias faziam o mesmo com nomes e ordem diferentes, e ela compara texto.
+Quem achou foi a leitura das duas lado a lado. **Ao fim de cada ciclo, ler também quem usa a peça nova.**
+
+## Parecido, e fica separado
+
+- **Afastar os corpos,** na arena e na cena 17: na arena o jogador não cede e há quem esteja caído; na cena, quem se
+  cruza se contorna. Um terceiro uso pede uma função na engine.
+- **A escada de caixas,** nas cenas 12 e 17: oito linhas, com medidas de cada lugar.

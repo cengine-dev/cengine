@@ -5,6 +5,7 @@
 # aparecem sozinhas. Quem persegue quem é do jogo.
 # -------------------------------------------------------------
 add_library(cengine_navigation3d STATIC
+    src/Follower.cpp
     src/NavMap.cpp
     src/Path.cpp
 )
