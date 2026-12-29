@@ -50,7 +50,7 @@ ouve e que música é de cada fase.
 | # | etapa | onde | fecha quando |
 |---|---|---|---|
 | 1 | De onde vem o som (**feita**, 0.27.0) | `cengine` | a conta de volume e lado, com testes |
-| 2 | Vozes que obedecem | casco e `diorama` | uma cena nova em que o som dá a volta em quem ouve |
+| 2 | Vozes que obedecem (**feita**, casco 0.42.0) | casco e `diorama` | uma cena nova em que o som dá a volta em quem ouve |
 | 3 | A luta no espaço | `arena` | golpe, flecha, fogo e gigante soam onde acontecem |
 | 4 | Tochas e música | `arena` | som contínuo que começa, segue e para com a fase |
 | 5 | Revisão | todos | API experimental decidida, revisão de saúde repetida |
@@ -118,7 +118,7 @@ uma coisa só?**
 - **Som demais ao mesmo tempo.** Muitas ondas somadas passam do limite e distorcem. A etapa 3
   confere com a luta mais cheia.
 - **Trocar de saída de áudio com o jogo aberto,** como tirar o fone. O comportamento atual não
-  foi testado; a etapa 2 confere.
+  foi testado: na etapa 2 o dono não tinha fone.
 
 ## Decidido pelo dono em 2026-12-29
 
