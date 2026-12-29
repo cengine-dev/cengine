@@ -63,6 +63,7 @@ gated by CMake options:
 | `CENGINE_BUILD_MATH3D` | `ON` | Build `cengine::math3d` (3D types + object pose; comes along with any 3D module) |
 | `CENGINE_BUILD_COLLISION3D` | `ON` | Build `cengine::collision3d` (contacts, raycasts and wall sliding in 3D) |
 | `CENGINE_BUILD_SCENE3D` | `ON` | Build `cengine::scene3d` (reads a place from a text file; brings `collision3d` along) |
+| `CENGINE_BUILD_AUDIO3D` | `ON` | Build `cengine::audio3d` (how loud, and from which side, a sound arrives) |
 | `CENGINE_BUILD_TESTS` | `ON` | Build the test suite |
 
 A consumer links only what it needs:
@@ -80,6 +81,7 @@ target_link_libraries(my_game PRIVATE
     cengine::math3d       # optional
     cengine::collision3d  # optional
     cengine::scene3d      # optional
+    cengine::audio3d      # optional
 )
 ```
 
@@ -282,7 +284,7 @@ No mass, no impulses, no rotated boxes.
 ### `cengine::scene3d` — what is there, never what it means
 
 A place written in a text file: materials, objects to draw, boxes, lights and points, each with a
-name. *Experimental.*
+name.
 
 ```
 scene 1
@@ -305,6 +307,21 @@ if (!reading)
 
 Names may repeat, except for materials, and the file order is kept. The game decides that a `gate` lets
 enemies in. A mistake in the file is always an error, never half a place.
+
+### `cengine::audio3d` — how it is heard, never how it is played
+
+How loud, and from which side, a sound over there arrives over here. *Experimental.*
+
+```cpp
+#include <cengine/audio3d/Hearing.hpp>
+
+const cengine::audio3d::Listener hero{ .position = position }; // right is +X unless told otherwise
+const auto heard = cengine::audio3d::hear(hero, { .position = torch, .range = 6.0f });
+play(Sound::Crackle, heard.volume, heard.pan); // the platform's mixer
+```
+
+It keeps no state: ask again each frame for a sound that goes on. No echo, no walls in between, no
+pitch shift.
 
 ## Usage
 

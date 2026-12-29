@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.23)
 
-project(cengine VERSION 0.26.1 LANGUAGES CXX)
+project(cengine VERSION 0.27.0 LANGUAGES CXX)
 
 # Define padrão do projeto
 set(CMAKE_CXX_STANDARD 23)
@@ -29,6 +29,7 @@ option(CENGINE_BUILD_CAMERA3D    "Build the optional 3D camera mechanism module 
 option(CENGINE_BUILD_MATH3D      "Build the optional 3D math and transform module (cengine::math3d)" ON)
 option(CENGINE_BUILD_COLLISION3D "Build the optional 3D collision module (cengine::collision3d)" ON)
 option(CENGINE_BUILD_SCENE3D     "Build the optional 3D scene file module (cengine::scene3d)" ON)
+option(CENGINE_BUILD_AUDIO3D     "Build the optional 3D hearing module (cengine::audio3d)" ON)
 option(CENGINE_BUILD_TESTS       "Build the test suite" ON)
 
 # -------------------------------------------------------------
@@ -65,7 +66,8 @@ if(CENGINE_BUILD_GRID2D)
 endif()
 
 # A base 3D: quem depende dela a traz junto, sem o consumidor precisar ligá-la.
-if(CENGINE_BUILD_MATH3D OR CENGINE_BUILD_CAMERA3D OR CENGINE_BUILD_COLLISION3D OR CENGINE_BUILD_SCENE3D)
+if(CENGINE_BUILD_MATH3D OR CENGINE_BUILD_CAMERA3D OR CENGINE_BUILD_COLLISION3D OR CENGINE_BUILD_SCENE3D
+        OR CENGINE_BUILD_AUDIO3D)
     add_subdirectory(modules/math3d)
 endif()
 
@@ -79,6 +81,10 @@ endif()
 
 if(CENGINE_BUILD_SCENE3D)
     add_subdirectory(modules/scene3d)
+endif()
+
+if(CENGINE_BUILD_AUDIO3D)
+    add_subdirectory(modules/audio3d)
 endif()
 
 if(CENGINE_BUILD_TESTS)

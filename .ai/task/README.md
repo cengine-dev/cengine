@@ -131,6 +131,7 @@ Ler antes de executar as tarefas de arquitetura:
 | 40 | [Revisão do ciclo da altura](40-revisao-da-altura.md) | **done** (0.25.0) | Mecanismo 3D |
 | 41 | [O arquivo de cena](41-o-arquivo-de-cena.md) | **done** (0.26.0) | Mecanismo 3D |
 | 42 | [Revisão do ciclo do cenário](42-revisao-do-cenario.md) | **done** (0.26.1) | Mecanismo 3D |
+| 43 | [De onde vem o som](43-de-onde-vem-o-som.md) | **in-progress** — a conta está pronta (0.27.0) | Mecanismo 3D |
 
 ## Candidatas e estado dos gates
 

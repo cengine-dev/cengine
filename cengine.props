@@ -25,7 +25,7 @@
   <!-- Quem traz quem. -->
   <PropertyGroup>
     <CengineCollision3D Condition="'$(CengineScene3D)' == 'true'">true</CengineCollision3D>
-    <CengineMath3D Condition="'$(CengineCamera3D)' == 'true' Or '$(CengineCollision3D)' == 'true'">true</CengineMath3D>
+    <CengineMath3D Condition="'$(CengineCamera3D)' == 'true' Or '$(CengineCollision3D)' == 'true' Or '$(CengineAudio3D)' == 'true'">true</CengineMath3D>
     <CengineCollision2D Condition="'$(CengineCamera2D)' == 'true'">true</CengineCollision2D>
   </PropertyGroup>
 
@@ -41,6 +41,7 @@
     <ClCompile Include="$(CengineDir)modules\camera3d\src\*.cpp"    Condition="'$(CengineCamera3D)' == 'true'" />
     <ClCompile Include="$(CengineDir)modules\collision3d\src\*.cpp" Condition="'$(CengineCollision3D)' == 'true'" />
     <ClCompile Include="$(CengineDir)modules\scene3d\src\*.cpp"     Condition="'$(CengineScene3D)' == 'true'" />
+    <ClCompile Include="$(CengineDir)modules\audio3d\src\*.cpp"     Condition="'$(CengineAudio3D)' == 'true'" />
   </ItemGroup>
 
   <!-- `audio` é só cabeçalho: não tem linha acima. -->
@@ -57,6 +58,7 @@
     <CengineIncludes Condition="'$(CengineCamera3D)' == 'true'">$(CengineIncludes);$(CengineDir)modules\camera3d\include</CengineIncludes>
     <CengineIncludes Condition="'$(CengineCollision3D)' == 'true'">$(CengineIncludes);$(CengineDir)modules\collision3d\include</CengineIncludes>
     <CengineIncludes Condition="'$(CengineScene3D)' == 'true'">$(CengineIncludes);$(CengineDir)modules\scene3d\include</CengineIncludes>
+    <CengineIncludes Condition="'$(CengineAudio3D)' == 'true'">$(CengineIncludes);$(CengineDir)modules\audio3d\include</CengineIncludes>
   </PropertyGroup>
   <ItemDefinitionGroup>
     <ClCompile>

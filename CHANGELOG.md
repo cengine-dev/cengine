@@ -5,6 +5,20 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.27.0] - 2026-12-29
+
+Primeira etapa do roteiro do som (task 43).
+
+### Added
+
+- **Modulo `cengine::audio3d`** (EXPERIMENTAL): `hear` diz com que volume e de que lado chega
+  um som, dado quem ouve. Liga-se com `CENGINE_BUILD_AUDIO3D`, ou `CengineAudio3D` no MSBuild,
+  e traz a `math3d`. A porta `audio::Player` nao mudou.
+
+### Fixed
+
+- O README ainda chamava o `scene3d` de experimental.
+
 ## [0.26.1] - 2026-12-29
 
 Revisao do ciclo do cenario (task 42).

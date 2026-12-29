@@ -49,7 +49,7 @@ ouve e que música é de cada fase.
 
 | # | etapa | onde | fecha quando |
 |---|---|---|---|
-| 1 | De onde vem o som | `cengine` | a conta de volume e lado, com testes |
+| 1 | De onde vem o som (**feita**, 0.27.0) | `cengine` | a conta de volume e lado, com testes |
 | 2 | Vozes que obedecem | casco e `diorama` | uma cena nova em que o som dá a volta em quem ouve |
 | 3 | A luta no espaço | `arena` | golpe, flecha, fogo e gigante soam onde acontecem |
 | 4 | Tochas e música | `arena` | som contínuo que começa, segue e para com a fase |
