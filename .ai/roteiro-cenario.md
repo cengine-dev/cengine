@@ -50,9 +50,9 @@ C++**: isso é regra, e o Blender não é lugar para ela.
 | # | etapa | onde | fecha quando |
 |---|---|---|---|
 | 1 | O arquivo de cena (**feita**, 0.26.0) | `cengine` | lê objetos, caixas, luzes e pontos, e recusa o que estiver errado |
-| 2 | Do Blender ao arquivo | ferramenta e `diorama` | uma cena de teste aparece igual ao Blender, com as caixas por cima (cena nova) |
-| 3 | A cripta vem do arquivo | `arena` | a cripta de hoje, ainda de cubos, igual para o olho e para o robô |
-| 4 | A cripta vestida | `arena` | pedra, relevo e tochas no lugar dos cubos |
+| 2 | Do Blender ao arquivo (**feita**) | ferramenta e `diorama` | uma cena de teste aparece igual ao Blender, com as caixas por cima (cena nova) |
+| 3 | A cripta vem do arquivo (**feita**) | `arena` e casco (0.39.0) | a cripta de hoje, ainda de cubos, igual para o olho e para o robô |
+| 4 | A cripta vestida (**feita**) | `arena` | pedra, relevo e tochas no lugar dos cubos |
 | 5 | Revisão | todos | API experimental decidida, revisão de saúde repetida |
 
 Cada etapa que mexe na engine é uma versão, e a seguinte só começa depois de conferida na
