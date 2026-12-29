@@ -221,6 +221,8 @@ manual pelo meio.
   fazer por preguica: os dois DECIDIRAM que perseguicao gulosa era o
   comportamento certo — no Delve, encalhar e ate ferramenta do jogador. Nao e
   "ainda nao ha dois": e "o segundo caso existe e escolheu o contrario".
+  **Veto retirado pelo dono em 2026-12-29**: a arena escolheu usar caminho.
+  Veja o [roteiro da navegacao](roteiro-navegacao.md).
 - **Interpolacao / tween** (revisao do Counter): a arte do 12o jogo pediu mover
   algo visual gradualmente ate um alvo, e o `cengine::anim` nao serve (ele e
   clipe de QUADROS). Vetada pelo mesmo formato do pathfinding — **o segundo caso
