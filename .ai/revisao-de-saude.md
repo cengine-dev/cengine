@@ -372,3 +372,31 @@ uma segunda conta: ela é a camada com força zero.
   contrário. A cena as mistura com as teclas de comparar. Um terceiro uso pede uma função no casco.
 - **O ângulo de uma direção,** `atan2(x, z)`: oito vezes, entre o `diorama` e a arena. É uma linha, e
   trocar a ordem se vê na hora. Se aparecer num módulo da `cengine`, vira função da `math3d`.
+
+---
+
+# Sétima revisão, ao fechar o ciclo da luz (2026-12-29)
+
+Sobre a `cengine` 0.27.2, o casco 0.47.0, a arena com uma luz por fase e o `diorama` com 16 cenas.
+
+| | fim da sexta | ao começar esta | agora |
+|---|---|---|---|
+| `cengine` | 2,7% | 2,7% | 2,7% |
+| casco | 8,5% | 9,8% | 9,2% |
+| arena, dentro dela mesma | 0,0% | 0,6% | 0,6% |
+
+| | o que se repetia | o que se fez |
+|---|---|---|
+| Y1 | a mistura de cor "por cima", no vidro, nas partículas e no halo | `ForgeMistura.h` (0.47.1). A terceira cópia nasceu neste ciclo, e só a ferramenta a apontou |
+| Y2 | mudar o uso de uma imagem: a da sombra, a da cena e as do halo | `levarPara` (0.46.0), unido ao escrever |
+| Y3 | desenhar um triângulo que cobre a tela | `criarPipelineDeTelaCheia` (0.46.0), unido ao escrever |
+
+**O casco subiu 0,7 ponto, e não voltou.** São as passadas de imagem do halo: criar, ligar e soltar recursos
+do The-Forge pede as mesmas linhas em toda ponte.
+
+## Parecido, e fica separado
+
+- **A mistura das pontes 2D,** no `ForgeLote.h`: ela também escreve o alfa da imagem.
+- **Criar o mapa de sombra e criar a imagem da cena:** uma guarda distância e a outra, cor. Só o tamanho e a
+  contagem de camadas coincidem.
+- **Preencher os descritores,** na malha, na curva e no halo: cada shader tem a sua lista.

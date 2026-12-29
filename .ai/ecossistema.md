@@ -6,7 +6,7 @@ Onde estamos, somando todos os repositórios.
 > de saúde (ADR 0004, Emenda 1), aqui e no `ecossistema.html`, que mostra o mesmo.
 > A parte "Os 13 jogos 2D" é histórico e não muda mais.
 
-**Última atualização:** 2026-12-29, ao fechar o ciclo da animação em camadas.
+**Última atualização:** 2026-12-29, ao fechar o ciclo da luz e cor.
 
 ---
 
@@ -21,8 +21,8 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 | repo | papel | estado |
 |---|---|---|
 | `cengine` | a engine, sem nada gráfico | 0.27.2, 12 módulos, 279 testes |
-| `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.44.1, 66 testes |
-| `diorama` | a bancada: uma cena por recurso | 15 cenas, 46 testes |
+| `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.47.1, 75 testes |
+| `diorama` | a bancada: uma cena por recurso | 16 cenas, 46 testes |
 | `arena` | o jogo-alvo | quatro fases, 69 testes, e um robô que joga todas |
 | `The-Forge` | a biblioteca gráfica, de terceiro | só leitura |
 
@@ -42,6 +42,12 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 | [cenário](roteiro-cenario.md) | `scene3d`: ler um lugar de um arquivo (0.26.0) | `CenaDeArquivo`, e contar o que não carregou (0.39.0 e 0.40.0) | cena 13, e a cripta de pedra |
 | [som](roteiro-som.md) | `audio3d`: com que volume e de que lado (0.27.0 a 0.27.2) | medir os quadros lentos; som com lugar, e som que se repete (0.41.0 a 0.42.1) | cena 14, a luta, as tochas e as músicas da arena |
 | [animação em camadas](roteiro-camadas.md) | nada, como previsto | um osso e o que sai dele tocam outra animação; o tronco se vira sobre as pernas (0.43.0 a 0.44.1) | cena 15, e o guerreiro que luta andando |
+| [luz e cor](roteiro-luz.md) | nada, como previsto | luz forte sem corte, halo, céu e chão, e o tempo da placa de vídeo (0.45.0 a 0.47.1) | cena 16, e a luz de cada fase da arena |
+
+## Fichas de uso
+
+Uma por ferramenta, a partir do ciclo da luz: [luz e cor](../../platform-theforge-common/docs/luz-e-cor.md).
+As ferramentas mais antigas ainda não têm.
 
 ## O que está aberto
 

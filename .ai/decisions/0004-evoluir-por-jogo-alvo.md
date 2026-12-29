@@ -224,3 +224,17 @@ zero, e o robô mediu a mudança antes de ela aparecer na tela.
 **O robô mede, e quem decide é o dono.** Ele vence perto do dobro golpeando andando. Diminuir a
 velocidade não devolvia a dificuldade, e a primeira ideia do roteiro era essa. O dono jogou e
 manteve como está.
+
+## A revisão da luz e cor (2026-12-29)
+
+**Deixaram de ser experimentais**, no casco, a luz sem corte, o halo e a ambiente de duas cores. O
+`setTone` continua: nenhum jogo mudou o padrão dele. **Nada saiu**, e a `cengine` não mudou.
+
+**Medir antes de fazer rendeu.** O maior risco do roteiro era pesar demais na placa integrada. O tempo dela
+passou a ser medido na primeira etapa, e o ciclo inteiro custou cerca de 0,8 ms dos 16,7.
+
+**O teste do dono também se confere.** Na etapa 2, o registro mostrou que a versão nova ainda não tinha sido
+aberta. Desde então, antes de publicar, o horário do registro se compara com o do programa.
+
+**Cada ferramenta ganha uma ficha de uso** no fim do ciclo em que nasce, na pasta `docs` do repositório
+dela. A primeira é a da luz e cor.
