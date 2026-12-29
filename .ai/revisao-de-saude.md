@@ -345,3 +345,30 @@ Sobre a `cengine` 0.27.1, o casco 0.42.0, a arena com música e o `diorama` com 
   diferentes.
 - **As duas chamadas de `hear` na arena:** a da luta pergunta uma vez, quando o golpe acontece; a
   das tochas, a cada passo.
+
+---
+
+# Sexta revisão, ao fechar o ciclo das camadas (2026-12-29)
+
+Sobre a `cengine` 0.27.2, o casco 0.44.0, a arena em que se luta andando e o `diorama` com 15 cenas.
+
+| | fim da quinta | agora |
+|---|---|---|
+| `cengine` | 2,7% | 2,7% |
+| casco | 8,7% | 8,5% |
+| arena, dentro dela mesma | 0,0% | 0,0% |
+
+| | o que se repetia | o que se fez |
+|---|---|---|
+| X1 | o corpo, os ossos e as animações do boneco de caixas, na arena e na cena 15 | `boneco_de_caixas.py`, no `diorama` (etapa 1) |
+| X2 | onde o corpo está e para onde aponta: ao desenhar e ao achar a mão | `corpoDe`, na arena (etapa 4). Separados, o fogo sairia de fora da mão |
+
+Os dois foram unidos **ao escrever a segunda cópia**. A transição do corpo inteiro também não virou
+uma segunda conta: ela é a camada com força zero.
+
+## Parecido, e fica separado
+
+- **As linhas que ligam o `PassoDoCorpo` ao ator,** na cena 15 e na arena: torcer, e tocar o passo ao
+  contrário. A cena as mistura com as teclas de comparar. Um terceiro uso pede uma função no casco.
+- **O ângulo de uma direção,** `atan2(x, z)`: oito vezes, entre o `diorama` e a arena. É uma linha, e
+  trocar a ordem se vê na hora. Se aparecer num módulo da `cengine`, vira função da `math3d`.

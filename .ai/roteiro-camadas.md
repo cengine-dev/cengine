@@ -1,7 +1,7 @@
 # Roteiro da animação em camadas
 
 - **Escrito em:** 2026-12-29
-- **Estado:** aprovado em 2026-12-29, com as quatro recomendações do fim
+- **Estado:** fechado em 2026-12-29
 - **Regra que o governa:** [ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md), com a Emenda 1
 - **Vale para:** `platform-theforge-common` (o casco), `diorama` e `arena`
 - **Vem depois do:** [roteiro do som](roteiro-som.md), fechado

@@ -209,3 +209,18 @@ as duas vezes.
 ([task 44](../task/44-revisao-do-som.md)).
 
 **Em aberto:** trocar de fone com o jogo aberto nunca foi testado.
+
+## A revisão das camadas (2026-12-29)
+
+**Deixaram de ser experimentais**, no casco, a camada de animação e o `PassoDoCorpo`. Nada na `cengine`
+nem no casco é experimental hoje. **Nada saiu**, e a `cengine` não mudou neste ciclo.
+
+**O recurso novo era quase todo do The-Forge,** que já misturava com um peso por osso. O que faltava
+era a conta de quanto cada animação pesa e de para onde vão as pernas. Ela tem testes sem janela.
+
+**Separar a regra do desenho rendeu.** Na etapa 3 o jogo ficou idêntico, bit a bit, com o número em
+zero, e o robô mediu a mudança antes de ela aparecer na tela.
+
+**O robô mede, e quem decide é o dono.** Ele vence perto do dobro golpeando andando. Diminuir a
+velocidade não devolvia a dificuldade, e a primeira ideia do roteiro era essa. O dono jogou e
+manteve como está.
