@@ -32,7 +32,7 @@ struct Source
     float range = 0.0f; ///< daqui em diante, silencio
     /// Ate aqui, volume cheio. Tambem e o tamanho do som para os lados: passar por dentro
     /// dele muda de lado aos poucos. Maior que `range`, vale `range`.
-    float near = 1.0f;
+    float nearRange = 1.0f; // nao `near`: o Windows tem uma macro com esse nome
 };
 
 struct Heard
@@ -41,7 +41,7 @@ struct Heard
     float pan = 0.0f;    ///< de -1, so a esquerda, a 1, so a direita
 };
 
-/// O volume cai do cheio, em `near`, ate zero, em `range`, sem degrau em nenhum dos dois:
+/// O volume cai do cheio, em `nearRange`, ate zero, em `range`, sem degrau em nenhum dos dois:
 /// na metade do caminho sobra um quarto. A altura conta como distancia, e nao tem lado: um
 /// som bem acima vem do meio.
 ///

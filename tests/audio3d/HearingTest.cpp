@@ -3,7 +3,12 @@
 #include <cmath>
 #include <limits>
 
+// O windows.h define estas duas, vazias: um campo com um destes nomes some no jogo, e so nele.
+#define near
+#define far
 #include <cengine/audio3d/Hearing.hpp>
+#undef near
+#undef far
 
 using namespace cengine::audio3d;
 
@@ -14,7 +19,7 @@ constexpr float kInf = std::numeric_limits<float>::infinity();
 
 Heard ouvir(const Vec3& onde, const float alcance = 10.0f, const float perto = 1.0f)
 {
-    return hear({}, { .position = onde, .range = alcance, .near = perto });
+    return hear({}, { .position = onde, .range = alcance, .nearRange = perto });
 }
 
 } // namespace
