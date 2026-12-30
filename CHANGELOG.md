@@ -5,6 +5,19 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.41.1] - 2026-12-30
+
+Achado no vale da arena (task 62).
+
+### Fixed
+
+- `walk` no `Terrain`: rente a uma face ingreme os pes paravam alguns milimetros acima do chao, e a pergunta sem
+  gravidade respondia que nao havia chao. Quem a usa para nao cair de beiradas ficava preso ali.
+
+### Changed
+
+- `NavMap`: um bloco enterrado, como um piso de seguranca, nao pesa mais. Num vale de 40 x 40 m, metade do tempo.
+
 ## [0.41.0] - 2026-12-30
 
 Quarta etapa do roteiro do terreno (task 61).

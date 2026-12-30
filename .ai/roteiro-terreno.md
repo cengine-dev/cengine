@@ -73,7 +73,7 @@ em volta delas, e não é deste ciclo:
 | 2 | Andar nele (**feita**, 0.39.0) | `cengine`, `diorama` | anda, cai, escorrega e passa do morro para um bloco sem tranco (cena 20) |
 | 3 | O caminho (**feita**, 0.40.0) | `cengine`, `diorama` | vinte perseguidores num morro, sem tranco (cena 17) |
 | 4 | O terreno do arquivo (**feita**, 0.41.0) | `cengine`, `diorama` | um morro feito por script no Blender abre na cena, com a colisão igual ao desenho |
-| 5 | O vale | `arena` | a lista do jogo-alvo está cumprida |
+| 5 | O vale (**feita**, 0.41.1) | `arena` | a lista do jogo-alvo está cumprida |
 | 6 | Revisão | todos | experimental decidido, fichas de uso, revisão de saúde |
 
 ### 1. O terreno e os tiros

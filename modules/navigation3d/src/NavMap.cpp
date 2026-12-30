@@ -113,6 +113,10 @@ public:
         {
             m_worldBounds.push_back(around(box));
         }
+        if (!world.terrain.empty())
+        {
+            m_buried = world.terrain.origin.y + *std::ranges::min_element(world.terrain.heights) - w.stepHeight - w.radius;
+        }
     }
 
     void gather(const Vec3& at, const float reach) { gather(Aabb{ at, at }, reach); }
@@ -123,19 +127,24 @@ public:
             return at.max.x > box.min.x - reach && at.min.x < box.max.x + reach && at.max.z > box.min.z - reach &&
                    at.min.z < box.max.z + reach;
         };
+        // Um bloco todo debaixo do terreno ninguem alcanca, e ele tiraria o atalho do terreno aberto.
+        const Aabb hills = around(m_world.terrain);
+        const bool covered = !m_world.terrain.empty() && at.min.x - reach >= hills.min.x && at.max.x + reach <= hills.max.x &&
+                             at.min.z - reach >= hills.min.z && at.max.z + reach <= hills.max.z;
+        const auto matters = [&](const Aabb& box) { return close(box) && !(covered && box.max.y < m_buried); };
         boxes.clear();
         turned.clear();
         bounds.clear();
         for (const Aabb& box: m_world.boxes)
         {
-            if (close(box))
+            if (matters(box))
             {
                 boxes.push_back(box);
             }
         }
         for (std::size_t i = 0; i < m_worldBounds.size(); ++i)
         {
-            if (close(m_worldBounds[i]))
+            if (matters(m_worldBounds[i]))
             {
                 turned.push_back(m_world.turned[i]);
                 bounds.push_back(m_worldBounds[i]);
@@ -158,6 +167,7 @@ public:
 private:
     Solids            m_world;
     std::vector<Aabb> m_worldBounds;
+    float             m_buried = 0.0f; ///< o que acaba abaixo disto, no terreno, esta enterrado
 };
 
 /// Quanto uma rampa sobe por metro, no maximo. Zero se nao pode haver uma.

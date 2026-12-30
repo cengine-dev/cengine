@@ -354,8 +354,10 @@ struct Standing
         {
             return false;
         }
-        // Uma parede la em cima pode empurrar para o lado, e ali o chao e outro.
-        for (int i = 0; i < 3; ++i)
+        // Uma parede la em cima pode empurrar para o lado, e ali o chao e outro. Rente a uma face
+        // ingreme do terreno, cada empurrao o acha um pouco mais baixo: leva mais vezes.
+        const int tries = terrain ? 16 : 3;
+        for (int i = 0; i < tries; ++i)
         {
             const auto g = ground(next, feet(at) - step - skin(), highest);
             if (!g)

@@ -84,6 +84,28 @@ TEST(TerrainNavTest, NoMorroAbertoTudoSeLiga)
     EXPECT_EQ(path.points.size(), 1u); // nada no caminho: em linha reta, morro acima e abaixo
 }
 
+TEST(TerrainNavTest, OPisoEnterradoSoContaForaDoTerreno)
+{
+    Place place(8.0f, 1.0f, [](const float x, const float z) { return 0.6f * std::sin(x) * std::cos(z); });
+    place.boxes = { { { -3.0f, -3.0f, -3.0f }, { 3.0f, -2.9f, 3.0f } } };
+    const NavMap com(place.solids(), kBody);
+    place.boxes.clear();
+    const NavMap sem(place.solids(), kBody);
+    ASSERT_EQ(com.spots().size(), sem.spots().size());
+    for (std::size_t i = 0; i < com.spots().size(); ++i)
+    {
+        ASSERT_EQ(length(com.spots()[i].position - sem.spots()[i].position), 0.0f) << i;
+        ASSERT_EQ(com.spots()[i].neighbours, sem.spots()[i].neighbours) << i;
+    }
+
+    place.boxes = { { { -8.0f, -3.0f, -8.0f }, { 8.0f, -2.9f, 8.0f } } }; // passa dele: ali se pisa no piso
+    const NavMap largo(place.solids(), kBody);
+    const auto   fora = largo.nearest({ 6.0f, -2.9f, 0.0f });
+    ASSERT_NE(fora, NavMap::kNone);
+    EXPECT_NEAR(largo.spots()[fora].position.y, -2.9f, 1e-3f);
+    EXPECT_NE(largo.spots()[fora].neighbours, (decltype(largo.spots()[fora].neighbours){}));
+}
+
 TEST(TerrainNavTest, OParedaoSeContorna)
 {
     // Um degrau de 2 m atravessa o lugar, menos de um lado, onde ha uma ladeira.

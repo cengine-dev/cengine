@@ -335,6 +335,39 @@ TEST(TerrainWalkTest, DoMorroParaAPonteAEscadaEDeVolta)
     }
 }
 
+// O vale da arena, na ponta do penhasco, onde a pedra acaba na grama com 45,4 graus. O corpo andava ao
+// longo dela e parava 5 mm no ar; perguntado sem gravidade, dizia que nao havia chao.
+TEST(TerrainWalkTest, RenteAUmaFaceIngremeOsPesTerminamNoChao)
+{
+    constexpr float kAlturas[7][7] = {
+        { 2.6f, 2.05f, 1.5f, 0.95f, 0.4f, -0.026f, 0.095f },          { 2.6f, 2.05f, 1.5f, 0.95f, 0.4f, -0.026f, 0.095f },
+        { 2.6f, 2.05f, 1.5f, 0.95f, 0.4f, -0.02f, 0.074f },           { 2.6f, 2.05f, 1.5f, 0.95f, 0.4f, 0.002f, 0.024f },
+        { -0.064f, -0.014f, 0.052f, 0.096f, 0.094f, 0.048f, -0.017f }, { -0.123f, -0.021f, 0.116f, 0.22f, 0.237f, 0.156f, 0.025f },
+        { -0.118f, 0.001f, 0.18f, 0.353f, 0.443f, 0.395f, 0.23f },
+    };
+    const Chao chao(6.0f, 1.0f, [&](const float x, const float z) {
+        return kAlturas[std::lround(z + 3.0f)][std::lround(x + 3.0f)];
+    });
+    int andou = 0;
+    for (int k = 0; k < 48; ++k)
+    {
+        const float a = 7.5f * kGrau * static_cast<float>(k);
+        Corpo       c{ .pes = { 0.0808f, 0.2549f, 0.9613f } };
+        for (int i = 0; i < 20; ++i)
+        {
+            const Walk w = walk(c.forma(), Vec3{ std::sin(a), 0.0f, std::cos(a) } * 0.0333f, 1.0f, chao.so(), kDegrau);
+            if (!w.grounded)
+            {
+                break;
+            }
+            c.pes = c.pes + w.displacement;
+            ++andou;
+            ASSERT_TRUE(walk(c.forma(), {}, 0.0f, chao.so(), kDegrau).grounded) << "rumo " << k << ", passo " << i;
+        }
+    }
+    EXPECT_GT(andou, 900);
+}
+
 TEST(TerrainWalkTest, OElevadorSaiDoMorroELevaEAPortaEmpurraNele)
 {
     // Uma encosta suave. O elevador nasce dentro dela, com o topo rente ao chao no meio.
