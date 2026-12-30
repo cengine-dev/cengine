@@ -5,6 +5,19 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.37.0] - 2026-12-30
+
+Revisao do ciclo do chao que se move (task 57).
+
+### Added
+
+- **`carryOrStop`**: o `carry` para todos os corpos de uma vez, com blocos que param diante de quem
+  nao tem para onde ir. O laco estava escrito tres vezes, na `arena` e em duas cenas do `diorama`.
+
+### Changed
+
+- O `carry` e o `NavMap::refresh` deixam de ser experimentais: a `arena` os usa.
+
 ## [0.36.0] - 2026-12-30
 
 Terceira etapa do roteiro do chao que se move (task 56).

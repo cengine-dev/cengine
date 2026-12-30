@@ -368,6 +368,38 @@ float dentro(const Lugar& l)
     return tudo.invasao();
 }
 
+// Uma prensa que aperta o segundo corpo contra a parede, com o primeiro em cima dela, e um elevador
+// que nao tem nada com isso. Ela para, o primeiro deixa de ser levado, e o elevador segue.
+TEST(CarryTest, OBlocoQueEspremeParaPorTodosEOsOutrosSeguem)
+{
+    const std::vector<Aabb> retas = {
+        { { -10.0f, -1.0f, -10.0f }, { 10.0f, 0.0f, 10.0f } },
+        { { 3.0f, 0.0f, -10.0f }, { 4.0f, 3.0f, 10.0f } }, // a parede
+        { { -1.0f, 0.0f, -2.0f }, { 2.1f, 2.5f, 2.0f } },  // a prensa, a 10 cm do segundo
+        { { -9.0f, 0.0f, -1.0f }, { -7.0f, 0.5f, 1.0f } }, // o elevador
+    };
+    const std::vector<Capsule> corpos = {
+        standing({ 0.0f, 2.5f, 0.0f }, kAltura, kRaio),
+        standing({ 2.55f, 0.0f, 0.0f }, kAltura, kRaio),
+        standing({ -8.0f, 0.5f, 0.0f }, kAltura, kRaio),
+    };
+    std::vector<Mover> anda = { { .box = 2, .by = { 0.3f, 0.0f, 0.0f } }, { .box = 3, .by = { 0.0f, 0.2f, 0.0f } } };
+    ASSERT_EQ(carry(corpos[1], retas, anda).squeezedBy, 0u);
+    ASSERT_NEAR(carry(corpos[0], retas, anda).displacement.x, 0.3f, 1e-4f);
+
+    const auto levados = carryOrStop(corpos, retas, anda);
+    ASSERT_EQ(levados.size(), 3u);
+    EXPECT_EQ(length(anda[0].by), 0.0f);
+    EXPECT_EQ(anda[1].by.y, 0.2f);
+    for (const Ride& r: levados)
+    {
+        EXPECT_FALSE(r.squeezedBy);
+    }
+    EXPECT_NEAR(length(levados[0].displacement), 0.0f, 1e-4f); // o que ja tinha respondido
+    EXPECT_NEAR(levados[2].displacement.y, 0.2f, 1e-4f);
+    EXPECT_TRUE(carryOrStop({}, retas, anda).empty());
+}
+
 } // namespace
 
 TEST(CarryTest, APortaEmpurraEEspremeSoQuandoNaoCabeMais)

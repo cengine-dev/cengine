@@ -36,7 +36,24 @@ carregar, e nunca no meio do jogo.** Se várias partidas usam o mesmo lugar, div
 **Com rampas e muros tortos:** passe `Solids{ caixas, giradas }`. Cada bloco girado soma de 5 a 50 ms, conforme o
 tamanho. A ladeira da `arena`, com seis blocos e dois tamanhos de corpo, leva uns 250 ms.
 
-**Cuidado.** O mapa não muda depois de pronto. Se uma porta abrir, monte outro.
+### Quando uma porta abre ou uma ponte some: `refresh`
+
+```cpp
+mapa.refresh(semAPonte, ponte);                // quando ela começa a sair. `ponte`: a caixa que ela ocupava
+mapa.refresh(comAPonte, ponte);                // quando ela volta ao lugar
+```
+
+Refaz só o pedaço em volta, e o mapa fica **igual ao montado do zero**. O primeiro argumento é o mundo **inteiro** de
+agora, sem os blocos que estão no meio do caminho: por ali não se passa.
+
+**Quanto custa,** num pedaço de 4 x 2 m, por tamanho de corpo: 1 ms no plano, até 5 perto de escada, e até 27 perto de
+rampa íngreme. Um quadro tem 16,7. **Refaça quando o bloco sai e quando chega, e nunca a cada passo.**
+
+**Cuidado**
+
+- **O mapa não cresce.** Monte-o com o mundo do tamanho que ele vai ter.
+- **Se várias partidas dividem o mapa,** refaça uma cópia. Copiar leva bem menos que refazer.
+- **Um caminho pedido antes** pode passar por onde já não dá. O `Follower` pergunta de novo sozinho, em 0,2 s.
 
 ## 2. O caminho: `NavMap::path`
 

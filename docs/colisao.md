@@ -1,8 +1,8 @@
 # Ficha de uso: colisão
 
-Andar sem atravessar parede, subir escada e rampa, cair, e saber o que um tiro acerta (`cengine::collision3d`). Para ver
-funcionando, no `diorama`: a cena da altura (`=`), a dos blocos tortos (`.`) e a dos caminhos (`;`). Num jogo: tudo o
-que anda e voa na `arena`.
+Andar sem atravessar parede, subir escada e rampa, cair, ser levado por um elevador, e saber o que um tiro acerta
+(`cengine::collision3d`). Para ver funcionando, no `diorama`: a cena da altura (`=`), a dos blocos tortos (`.`), a dos
+caminhos (`;`) e a do chão que se move (`,`). Num jogo: tudo o que anda e voa na `arena`.
 
 São perguntas soltas: cada uma recebe as formas e responde. Nada fica guardado, e **nada se mexe sozinho**. Quem muda a
 posição é o jogo.
@@ -16,6 +16,7 @@ posição é o jogo.
 |---|---|
 | um personagem com chão, escada, rampa e queda | `walk` |
 | algo que flutua, ou um jogo num plano só | `slide` |
+| elevador, plataforma, porta de correr | `carryOrStop`, ou `carry` |
 | um tiro com espessura: flecha, bola de fogo | `sweep` |
 | ver o que está na mira, ou achar o chão embaixo | `raycast` |
 | saber se dois corpos se tocam, e como separá-los | `contact` |
@@ -125,6 +126,46 @@ A `normal` aponta para fora da **segunda** forma: é para onde a primeira tem de
 
 **Encostar conta, em todas as perguntas.** O contato sai com `depth` zero.
 
+## 6. O chão que se move: `carryOrStop` e `carry`
+
+Elevador, plataforma, ponte que recolhe, porta de correr, prensa. Os blocos são do jogo: ele diz quanto cada um quer
+andar, e a engine diz para onde vão os corpos. **A ordem importa:**
+
+```cpp
+Mover anda[] = { { .box = 7, .by = velocidade * dt } };             // qual da lista, e quanto NESTE passo
+
+const auto levados = carryOrStop(corpos, lugar, anda);              // 1. leva e empurra os corpos
+for (size_t i = 0; i < levados.size(); ++i)
+    pes[i] = pes[i] + levados[i].displacement;
+retas[7] = { retas[7].min + anda[0].by, retas[7].max + anda[0].by }; // 2. os blocos andam, com o `by` que voltou
+walk(...);                                                          // 3. os corpos andam, como sempre
+```
+
+Fora dessa ordem, quem está em cima fica um passo atrás do chão, e treme.
+
+- **`carryOrStop`:** o bloco para diante de quem não tem para onde ir. O `by` dele volta zerado.
+- **`carry`:** um corpo só, e quem decide é você: `squeezedBy` diz qual bloco o espreme. Para ferir, ou matar.
+
+| o que volta, por corpo | o que quer dizer |
+|---|---|
+| `displacement` | quanto ele foi levado e empurrado. Some à posição |
+| `on` | qual dos `movers` é o chão dele |
+| `squeezedBy` | qual o espreme. No `carryOrStop`, nunca vem |
+
+**Quanto custa:** quem é levado paga cerca de meio `walk`. Quem está longe, 0,05
+milésimo de milissegundo por bloco que anda.
+
+**Cuidado**
+
+- **Some posições, e não passos.** Guarde onde o bloco está entre as duas pontas, e calcule a caixa dali. Somando `by` por
+  uma hora, ele sai do lugar.
+- **Quem está em cima vai junto, também quando a ponte recolhe.** Para derrubá-lo, algo tem de segurar o corpo: a ponte da
+  `arena` entra por baixo de uma parede.
+- **Um elevador que é um pilar** subindo do chão não tem embaixo, e não espreme ninguém ao descer.
+- **Quem pula não leva a velocidade do chão.** Se o jogo quiser, ela é `displacement / dt`.
+- **O bloco só anda, e não gira.** Porta de dobradiça e ponte levadiça ainda não.
+- **Os inimigos:** o mapa deles precisa saber que o bloco saiu. Veja o `refresh`, na [navegação](navegacao.md).
+
 ## Quanto custa
 
 Um corpo, no computador em que a `arena` é feita, em milésimos de milissegundo:
@@ -142,6 +183,6 @@ Um corpo, no computador em que a `arena` é feita, em milésimos de milissegundo
 ## O que ela não faz
 
 - **Não empurra nada.** Sem massa, sem impulso, sem pilha de caixas que cai.
-- **Não carrega ninguém.** Quem está em cima de uma plataforma que anda não vai junto: some o movimento dela ao corpo.
+- **O `walk` não sabe que um bloco andou.** Quem leva e empurra é o `carry`, antes dele.
 - **Não tem terreno nem malha.** Só caixas e corpos redondos.
 - **O corpo do `walk` fica sempre em pé.** Deitado ou girado, só no `contact` e no `slide`.

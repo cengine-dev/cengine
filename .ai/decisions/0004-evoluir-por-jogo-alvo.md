@@ -266,3 +266,18 @@ então, antes de confiar num teste, ele roda contra a versão com o defeito.
 
 **O que se vai testar aparece primeiro.** O dono procurou a rampa e não a achou, porque ela estava atrás de uma tecla.
 As portas do pátio nasceram do mesmo pedido, e foram ideia do dono.
+
+## A revisão do chão que se move (2026-12-30)
+
+**Deixaram de ser experimentais** o `carry` e o `NavMap::refresh`. **Entrou o `carryOrStop`,** que nasceu do uso: três
+lugares escreveram o mesmo laço em volta do `carry`. **O casco não mudou,** como previsto, e só o `setTone` segue
+experimental.
+
+**O que se move ficou fora do `walk`.** É uma pergunta a mais, feita antes dele. Quem não tem bloco que anda não paga nada,
+e as cinco fases antigas saíram idênticas.
+
+**A régua do pedaço de mapa é o mapa inteiro.** Refazer um pedaço tem de dar o mesmo que montar do zero, lugar por lugar.
+Com uma régua dessas, três defeitos plantados de propósito foram pegos na hora.
+
+**Quem usa mostra o que falta.** Sozinho, o `carry` parecia pronto. Foi o segundo e o terceiro uso que mostraram o laço
+repetido.

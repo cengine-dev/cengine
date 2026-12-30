@@ -6,7 +6,7 @@ Onde estamos, somando todos os repositórios.
 > de saúde (ADR 0004, Emenda 1), aqui e no `ecossistema.html`, que mostra o mesmo.
 > A parte "Os 13 jogos 2D" é histórico e não muda mais.
 
-**Última atualização:** 2026-12-29, ao fechar o ciclo da rampa.
+**Última atualização:** 2026-12-30, ao fechar o ciclo do chão que se move.
 
 ---
 
@@ -20,10 +20,10 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 
 | repo | papel | estado |
 |---|---|---|
-| `cengine` | a engine, sem nada gráfico | 0.33.1, 13 módulos, 319 testes |
+| `cengine` | a engine, sem nada gráfico | 0.37.0, 13 módulos, 340 testes |
 | `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.47.1, 75 testes |
-| `diorama` | a bancada: uma cena por recurso | 18 cenas, 63 testes |
-| `arena` | o jogo-alvo | cinco fases, 81 testes, e um robô que joga todas |
+| `diorama` | a bancada: uma cena por recurso | 19 cenas, 72 testes |
+| `arena` | o jogo-alvo | seis fases, 91 testes, e um robô que joga todas |
 | `The-Forge` | a biblioteca gráfica, de terceiro | só leitura |
 
 **Parados:** `vigil`, `fold` (o 14º jogo, sem terminar), `creative-lab` e
@@ -45,6 +45,7 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 | [luz e cor](roteiro-luz.md) | nada, como previsto | luz forte sem corte, halo, céu e chão, e o tempo da placa de vídeo (0.45.0 a 0.47.1) | cena 16, e a luz de cada fase da arena |
 | [navegação](roteiro-navegacao.md) | `navigation3d`: por onde se anda, por onde ir, e perseguir (0.28.0 a 0.30.0) | nada, como previsto | cena 17, e os inimigos da arena |
 | [rampa](roteiro-rampa.md) | bloco girado, rampa no `walk` e no mapa, e no arquivo de cena (0.31.0 a 0.33.1) | nada, como previsto | cenas 17 e 18, e a ladeira da arena |
+| [chão que se move](roteiro-chao-que-se-move.md) | `carry`, `carryOrStop`: levar e empurrar; `NavMap::refresh` (0.34.0 a 0.37.0) | nada, como previsto | cenas 17 e 19, e o fosso da arena |
 
 ## Fichas de uso
 
@@ -57,7 +58,8 @@ As ferramentas mais antigas ainda não têm.
 - **`cengine` 31 e 32:** a borda da `collision2d` e o vocabulário das portas. Têm
   proposta escrita. A **22** é da época dos jogos 2D.
 - **Casco 19, 21 e 23:** o modo de conferência, os globais e o que o `.props` exige. A 21 é a maior reforma, e nada depende dela.
-- **O próximo ciclo:** a escolher. Nenhum recurso 3D está à espera de uso em jogo.
+- **O próximo ciclo:** terreno, na ordem que o dono escolheu. Depois, pés na ladeira e inimigos em grupo. Nenhum recurso
+  3D está à espera de uso em jogo.
 
 ---
 

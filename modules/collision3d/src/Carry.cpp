@@ -308,4 +308,23 @@ Ride carry(const Capsule& capsule, const Solids& solids, const std::span<const M
     return ride;
 }
 
+std::vector<Ride> carryOrStop(const std::span<const Capsule> capsules, const Solids& solids, const std::span<Mover> movers,
+                              const float maxSlope)
+{
+    std::vector<Ride> rides;
+    rides.reserve(capsules.size());
+    // Quem para pode mudar a resposta dos que ja responderam: recomeca. A culpa e sempre de um que
+    // anda, e por isso acaba: a cada volta ha um a menos.
+    while (rides.size() < capsules.size())
+    {
+        const Ride& ride = rides.emplace_back(carry(capsules[rides.size()], solids, movers, maxSlope));
+        if (ride.squeezedBy)
+        {
+            movers[*ride.squeezedBy].by = {};
+            rides.clear();
+        }
+    }
+    return rides;
+}
+
 } // namespace cengine::collision3d

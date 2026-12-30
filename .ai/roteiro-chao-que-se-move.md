@@ -1,7 +1,7 @@
 # Roteiro do chão que se move
 
 - **Escrito em:** 2026-12-30
-- **Estado:** aprovado pelo dono em 2026-12-30, com as quatro recomendações
+- **Estado:** fechado em 2026-12-30 (cengine 0.34.0 a 0.37.0)
 - **Regra que o governa:** [ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md), com a Emenda 1
 - **Vale para:** `cengine`, `diorama` e `arena`
 - **Vem depois do:** [roteiro da rampa](roteiro-rampa.md), fechado
@@ -59,8 +59,8 @@ Montar só um pedaço de 5 por 5 m levou 1,4 ms no rascunho, e cerca de 7 ms com
 | 1 | Ir junto (**feita**, 0.34.0) | `cengine`, `diorama` | elevador e plataforma levam o corpo, parado e andando (cena 19, nova) |
 | 2 | Empurrar e esmagar (**feita**, 0.35.0) | `cengine`, `diorama` | a porta empurra, e quem não tem saída é avisado (cena 19) |
 | 3 | O caminho que muda (**feita**, 0.36.0) | `cengine`, `diorama` | perseguidores mudam de rota quando a ponte some, sem tranco (cena 17) |
-| 4 | O fosso | `arena` | a lista do jogo-alvo está cumprida |
-| 5 | Revisão | todos | experimental decidido, fichas de uso, revisão de saúde |
+| 4 | O fosso (**feita**) | `arena` | a lista do jogo-alvo está cumprida |
+| 5 | Revisão (**feita**, 0.37.0) | todos | experimental decidido, fichas de uso, revisão de saúde |
 
 ### 1. Ir junto
 

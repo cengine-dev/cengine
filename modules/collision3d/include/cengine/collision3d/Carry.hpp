@@ -5,8 +5,9 @@
 #include <cstddef>
 #include <optional>
 #include <span>
+#include <vector>
 
-// O que se move: elevador, plataforma, porta de correr, prensa. EXPERIMENTAL.
+// O que se move: elevador, plataforma, porta de correr, prensa.
 //
 // A cada passo, nesta ordem:
 //
@@ -20,9 +21,9 @@
 //
 // Fora da ordem, quem esta em cima fica um passo para tras do chao, e treme.
 //
-// **Quem fica espremido** o jogo resolve antes de o bloco andar. Ou o bloco para: `by` vira zero, e
-// pergunta-se de novo, por todos os corpos. Ou o corpo sai dali, porque morreu. Andando os dois, o
-// bloco entra no corpo, e o `walk` o cospe para qualquer lado.
+// **Quem fica espremido** o jogo resolve antes de o bloco andar. Ou o bloco para, e e o que faz o
+// `carryOrStop`. Ou o corpo sai dali, porque morreu. Andando os dois, o bloco entra no corpo, e o
+// `walk` o cospe para qualquer lado.
 
 namespace cengine::collision3d {
 
@@ -58,5 +59,13 @@ struct Ride
 /// `displacement / dt`.
 [[nodiscard]] Ride carry(const Capsule& capsule, const Solids& solids, std::span<const Mover> movers,
                          float maxSlope = 0.785398f);
+
+/// O mesmo, para todos os corpos de uma vez, e com blocos que **param** diante de quem nao tem para
+/// onde ir. O `by` do que parou volta zerado: ande os blocos com o que ficou em `movers`.
+///
+/// Uma resposta para cada corpo, na ordem deles, e nenhuma com `squeezedBy`. Deixe de fora quem nao
+/// deve segurar um bloco, como um corpo caido, e pergunte por ele depois, com o `carry`.
+[[nodiscard]] std::vector<Ride> carryOrStop(std::span<const Capsule> capsules, const Solids& solids, std::span<Mover> movers,
+                                            float maxSlope = 0.785398f);
 
 } // namespace cengine::collision3d

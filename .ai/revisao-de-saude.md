@@ -452,3 +452,29 @@ Sobre a `cengine` 0.33.1, a arena com cinco fases e o `diorama` com 18 cenas. O 
 - **`Aabb` e `Obb` nas mesmas perguntas:** a girada chama a reta por dentro. O que se repete é a chamada.
 - **A caixa reta em volta da girada,** no `NavMap`, lembra a montagem da matriz na `math3d`: são três giros iguais, com
   contas diferentes depois.
+
+---
+
+# Décima revisão, ao fechar o ciclo do chão que se move (2026-12-30)
+
+Sobre a `cengine` 0.37.0, a arena com seis fases e o `diorama` com 19 cenas. O casco não mudou neste ciclo.
+
+| | fim da nona | agora |
+|---|---|---|
+| `cengine` | 2,8% | 2,5% |
+| casco | 9,2% | 9,2% |
+| arena | 0,6% dentro dela mesma | 0,6% |
+
+| | o que se repetia | o que se fez |
+|---|---|---|
+| M1 | levar todos os corpos, parar o bloco que espreme e perguntar de novo, na arena e nas cenas 17 e 19 | `carryOrStop`, na `cengine` (0.37.0) |
+| M2 | as paredes altas e a moldura do portão, nos scripts da cripta, da ladeira e do fosso | `cercar_alto` e `moldura`, no `cantaria.py`, unidos ao escrever |
+
+**A ferramenta não apontou a M1,** como na oitava revisão: cada cópia tinha outra forma. Quem achou foi ler os três usos
+da peça nova lado a lado.
+
+## Parecido, e fica separado
+
+- **Refazer o mapa sem os blocos que estão no meio do caminho,** na arena e na cena 17: a cena tem uma ponte só, e a arena
+  tem vários blocos e um mapa dividido entre partidas. Um terceiro uso pede uma função.
+- **O bloco entre duas pontas,** na arena e na cena 19: num, um gatilho manda; no outro, o relógio.

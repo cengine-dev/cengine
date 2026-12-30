@@ -65,7 +65,6 @@ public:
 
     /// O mundo mudou, mas so dentro de `where`: uma porta fechou, uma ponte sumiu. Refaz so esse
     /// pedaco, e o mapa fica **igual ao montado do zero** com `solids`, que e o mundo todo de agora.
-    /// EXPERIMENTAL.
     ///
     ///     mapa.refresh(semAPonte, ponte);  // quando ela comeca a sair
     ///     mapa.refresh(comAPonte, ponte);  // quando ela volta ao lugar
