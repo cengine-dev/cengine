@@ -19,6 +19,10 @@
 //     block  rampa   at=0,1,2 size=3,0.5,6 rotation=0.13,0,0,0.991
 //     light  tocha   at=-3,1.85,-4 color=1,0.55,0.15 intensity=14 range=5
 //     point  portao  at=-6,0,-7 yaw=180
+//     # um morro: uma `row` para cada fileira de alturas, de -Z para +Z
+//     terrain morro  at=-1,0,-1 cell=1
+//     row 0,0.5,0
+//     row 0.2,1.5,0.1
 //
 // O nome vem logo depois do tipo, e **pode se repetir**, menos o de um material: quatro
 // portoes sao quatro `point portao`. A engine nao sabe o que ele quer dizer; quem sabe e o jogo.
@@ -81,6 +85,22 @@ struct Point
     float       yaw = 0.0f;
 };
 
+/// `terrain NOME cell=N [at=x,y,z]`, e logo abaixo duas ou mais `row`, todas com a mesma quantidade de
+/// alturas, duas ou mais. `at` e o canto de menor X e Z, e o que se soma as alturas. Um so por arquivo.
+struct Terrain
+{
+    std::string        name;
+    std::vector<float> heights;
+    int                columns = 0;
+    int                rows = 0;
+    float              cell = 0.0f;
+    Vec3               origin = {};
+
+    [[nodiscard]] bool empty() const { return heights.empty(); }
+    /// Para os `Solids`. As alturas continuam aqui: ele so vale enquanto este existir, sem mudar.
+    [[nodiscard]] collision3d::Terrain shape() const { return { heights, columns, rows, cell, origin }; }
+};
+
 struct Scene
 {
     std::vector<Material> materials;
@@ -89,6 +109,7 @@ struct Scene
     std::vector<Block>    blocks;
     std::vector<Light>    lights;
     std::vector<Point>    points;
+    Terrain               terrain; ///< vazio, se o arquivo nao tem
 };
 
 struct Reading
@@ -103,7 +124,8 @@ struct Reading
 ///
 /// E erro, e nunca um aviso: tipo ou campo desconhecido, campo repetido ou faltando, numero
 /// invalido, caixa sem volume, escala zero, `rotation` que nao tenha tamanho 1, dois materiais
-/// com o mesmo nome, objeto com um material que nao esta no arquivo.
+/// com o mesmo nome, objeto com um material que nao esta no arquivo, dois terrenos, fileiras de tamanhos
+/// diferentes ou longe do terreno delas.
 [[nodiscard]] Reading read(std::string_view text);
 
 /// O mesmo, de um arquivo. O erro comeca com o caminho dele.

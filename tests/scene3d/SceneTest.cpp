@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include <cengine/collision3d/Terrain.hpp>
 #include <cengine/scene3d/Scene.hpp>
 
 using namespace cengine::scene3d;
@@ -221,4 +222,48 @@ TEST(SceneTest, TextoEstragadoNuncaDerruba)
         erros += !read(texto);
     }
     EXPECT_GT(erros, 5000);
+}
+
+TEST(SceneTest, LeUmTerreno)
+{
+    const Reading r = read("scene 1\n"
+                           "terrain morro at=-1,0.5,-2 cell=0.5\n"
+                           "# de -Z para +Z\n"
+                           "row 0,1,-2.5\n"
+                           "\n"
+                           "row 3,4,5\n"
+                           "point nasce at=0,0,0\n");
+    ASSERT_TRUE(r) << r.error;
+    const Terrain& t = r.scene.terrain;
+    EXPECT_EQ(t.name, "morro");
+    EXPECT_EQ(t.heights, (std::vector<float>{ 0.0f, 1.0f, -2.5f, 3.0f, 4.0f, 5.0f }));
+    EXPECT_EQ(t.columns, 3);
+    EXPECT_EQ(t.rows, 2);
+    EXPECT_EQ(r.scene.points.size(), 1u);
+    // Na colisao, cada altura no lugar dela.
+    EXPECT_FLOAT_EQ(*cengine::collision3d::heightAt(t.shape(), -1.0f, -1.5f), 3.5f);
+    EXPECT_FLOAT_EQ(*cengine::collision3d::heightAt(t.shape(), 0.0f, -2.0f), -2.0f);
+
+    EXPECT_TRUE(read("scene 1\n").scene.terrain.empty());
+}
+
+TEST(SceneTest, OTerrenoErradoERecusado)
+{
+    const std::string t = "terrain m cell=1\n";
+    EXPECT_EQ(erroDe("terrain m\nrow 0,0\nrow 0,0"), "line 2: missing field 'cell'");
+    EXPECT_EQ(erroDe("terrain m cell=0\nrow 0,0\nrow 0,0"), "line 2: 'cell' must be above zero");
+    EXPECT_EQ(erroDe(t), "line 2: a terrain needs 2 or more rows below it");
+    EXPECT_EQ(erroDe(t + "row 0,0\npoint p at=0,0,0"), "line 2: a terrain needs 2 or more rows below it");
+    EXPECT_EQ(erroDe("row 0,0"), "line 2: 'row' must come right below its terrain");
+    EXPECT_EQ(erroDe(t + "row 0,0\nrow 0,0\npoint p at=0,0,0\nrow 0,0"), "line 6: 'row' must come right below its terrain");
+    EXPECT_EQ(erroDe(t + "row 0,0\nrow 0,0,0"), "line 4: 'row' has 3 heights, and the first one has 2");
+    EXPECT_EQ(erroDe(t + "row 0"), "line 3: 'row' needs 2 or more heights");
+    EXPECT_EQ(erroDe(t + "row"), "line 3: 'row' needs 2 or more heights");
+    for (const char* ruim: { "0,,0", "0,0,", ",0,0", "0,a", "0,nan", "0,1e99" })
+    {
+        EXPECT_EQ(erroDe(t + "row " + ruim), "line 3: 'row' needs numbers separated by commas") << ruim;
+    }
+    EXPECT_EQ(erroDe(t + "row 0, 0"), "line 3: 'row' needs numbers separated by commas");
+    EXPECT_EQ(erroDe(t + "row 0,0 1"), "line 3: 'row' needs numbers separated by commas, without spaces");
+    EXPECT_EQ(erroDe(t + "row 0,0\nrow 0,0\n" + t + "row 0,0\nrow 0,0"), "line 5: only one terrain per file");
 }

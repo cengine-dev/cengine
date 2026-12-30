@@ -149,6 +149,7 @@ Ler antes de executar as tarefas de arquitetura:
 | 58 | [O terreno e os tiros](58-o-terreno-e-os-tiros.md) | **done** (0.38.0) | Mecanismo 3D |
 | 59 | [Andar no terreno](59-andar-no-terreno.md) | **done** (0.39.0) | Mecanismo 3D |
 | 60 | [O caminho no terreno](60-o-caminho-no-terreno.md) | **done** (0.40.0) | Mecanismo 3D |
+| 61 | [O terreno do arquivo](61-o-terreno-do-arquivo.md) | **done** (0.41.0) | Mecanismo 3D |
 
 ## Candidatas e estado dos gates
 

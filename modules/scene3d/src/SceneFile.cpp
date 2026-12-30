@@ -258,6 +258,47 @@ void readPoint(Fields& fields, Point& point)
     point.yaw = static_cast<float>(degrees * std::numbers::pi / 180.0);
 }
 
+void readTerrain(Fields& fields, Terrain& terrain)
+{
+    fields.vector("at", terrain.origin, false);
+    fields.number("cell", terrain.cell, true);
+    fields.require(terrain.cell > 0.0f, "'cell' must be above zero");
+}
+
+/// As alturas de uma fileira, separadas por virgula.
+std::string readRow(std::string_view rest, Terrain& terrain)
+{
+    std::string_view  numbers = nextWord(rest);
+    const std::size_t before = terrain.heights.size();
+    while (!numbers.empty())
+    {
+        const std::size_t comma = numbers.find(',');
+        const auto        height = parseNumbers<1>(numbers.substr(0, comma));
+        if (!height || comma + 1 == numbers.size())
+        {
+            return "'row' needs numbers separated by commas";
+        }
+        terrain.heights.push_back((*height)[0]);
+        numbers.remove_prefix(comma == std::string_view::npos ? numbers.size() : comma + 1);
+    }
+    if (!nextWord(rest).empty())
+    {
+        return "'row' needs numbers separated by commas, without spaces";
+    }
+    const auto columns = static_cast<int>(terrain.heights.size() - before);
+    if (columns < 2)
+    {
+        return "'row' needs 2 or more heights";
+    }
+    if (terrain.rows > 0 && columns != terrain.columns)
+    {
+        return "'row' has " + std::to_string(columns) + " heights, and the first one has " + std::to_string(terrain.columns);
+    }
+    terrain.columns = columns;
+    ++terrain.rows;
+    return {};
+}
+
 template<typename Item>
 std::string readItem(std::string_view rest, std::vector<Item>& into, void (*const readFields)(Fields&, Item&))
 {
@@ -314,6 +355,16 @@ std::string readLine(const std::string_view kind, const std::string_view rest, S
     {
         return readItem(rest, scene.points, readPoint);
     }
+    if (kind == "terrain")
+    {
+        std::vector<Terrain> read;
+        std::string          error = !scene.terrain.name.empty() ? "only one terrain per file" : readItem(rest, read, readTerrain);
+        if (error.empty())
+        {
+            scene.terrain = std::move(read.front());
+        }
+        return error;
+    }
     return "unknown kind " + inQuotes(kind);
 }
 
@@ -329,6 +380,11 @@ Reading read(std::string_view text)
     Reading          result;
     std::vector<int> objectLines; // para dizer onde esta um material que nao existe
     bool             started = false;
+    int              terrainLine = 0;     // onde ele esta, enquanto podem vir fileiras
+    const auto       fewRows = [&] {
+        return terrainLine > 0 && result.scene.terrain.rows < 2 ? "line " + std::to_string(terrainLine) + ": a terrain needs 2 or more rows below it"
+                                                                : std::string{};
+    };
     for (int number = 1; !text.empty(); ++number)
     {
         std::string_view line = text.substr(0, text.find('\n'));
@@ -346,9 +402,18 @@ Reading read(std::string_view text)
             started = kind == "scene" && nextWord(line) == "1" && nextWord(line).empty();
             error = started ? "" : "expected 'scene 1' first";
         }
+        else if (kind == "row")
+        {
+            error = terrainLine > 0 ? readRow(line, result.scene.terrain) : "'row' must come right below its terrain";
+        }
         else
         {
+            if (std::string missing = fewRows(); !missing.empty())
+            {
+                return { {}, std::move(missing) };
+            }
             error = readLine(kind, line, result.scene);
+            terrainLine = kind == "terrain" ? number : 0;
             objectLines.resize(result.scene.objects.size(), number);
         }
         if (!error.empty())
@@ -359,6 +424,10 @@ Reading read(std::string_view text)
     if (!started)
     {
         return { {}, "empty: expected 'scene 1' first" };
+    }
+    if (std::string missing = fewRows(); !missing.empty())
+    {
+        return { {}, std::move(missing) };
     }
     // So agora: o material pode vir depois do objeto.
     for (std::size_t i = 0; i < objectLines.size(); ++i)
