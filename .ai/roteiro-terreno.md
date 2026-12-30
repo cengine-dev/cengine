@@ -1,7 +1,7 @@
 # Roteiro do terreno
 
 - **Escrito em:** 2026-12-30
-- **Estado:** aprovado pelo dono em 2026-12-30, com as quatro recomendações
+- **Estado:** fechado em 2026-12-30 (cengine 0.38.0 a 0.41.2)
 - **Regra que o governa:** [ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md), com a Emenda 1
 - **Vale para:** `cengine`, `diorama` e `arena`
 - **Vem depois do:** [roteiro do chão que se move](roteiro-chao-que-se-move.md), fechado
@@ -74,7 +74,7 @@ em volta delas, e não é deste ciclo:
 | 3 | O caminho (**feita**, 0.40.0) | `cengine`, `diorama` | vinte perseguidores num morro, sem tranco (cena 17) |
 | 4 | O terreno do arquivo (**feita**, 0.41.0) | `cengine`, `diorama` | um morro feito por script no Blender abre na cena, com a colisão igual ao desenho |
 | 5 | O vale (**feita**, 0.41.1) | `arena` | a lista do jogo-alvo está cumprida |
-| 6 | Revisão | todos | experimental decidido, fichas de uso, revisão de saúde |
+| 6 | Revisão (**feita**, 0.41.2) | todos | experimental decidido, fichas de uso, revisão de saúde |
 
 ### 1. O terreno e os tiros
 

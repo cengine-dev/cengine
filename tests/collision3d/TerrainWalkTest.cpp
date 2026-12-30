@@ -368,6 +368,37 @@ TEST(TerrainWalkTest, RenteAUmaFaceIngremeOsPesTerminamNoChao)
     EXPECT_GT(andou, 900);
 }
 
+// O alto do penhasco do vale. Escorregando por ele, o corpo entrava 2,7 cm na quina por um passo: tocava a
+// aresta a menos de um milimetro do ponto, e nem ela nem ele respondiam.
+TEST(TerrainWalkTest, JuntoAPontaDeUmaArestaAlguemResponde)
+{
+    const std::vector<float> alturas = {
+        0.019f,  -0.01f, -0.029f, 0.2f, 0.2f, 0.2f, 0.2f, //
+        -0.004f, 0.046f, 0.079f,  0.8f, 0.8f, 0.8f, 0.8f, //
+        -0.002f, 0.093f, 0.156f,  1.4f, 1.4f, 1.4f, 1.4f, //
+        0.048f,  0.123f, 0.173f,  2.0f, 2.0f, 2.0f, 2.0f, //
+        0.157f,  0.141f, 0.132f,  2.6f, 2.6f, 2.6f, 2.6f, //
+        0.317f,  0.164f, 0.066f,  2.6f, 2.6f, 2.6f, 2.6f, //
+        0.508f,  0.211f, 0.02f,   2.6f, 2.6f, 2.6f, 2.6f,
+    };
+    const Terrain penhasco = { alturas, 7, 7, 1.0f, { 3.0f, 0.0f, -16.0f } };
+    const Solids  lugar{ std::vector<Aabb>{}, {}, penhasco };
+    struct Caso
+    {
+        Vec3 pes;
+        Vec3 vai;
+    };
+    for (const auto& [pes, vai]: { Caso{ { 5.653965f, 2.400000f, -12.022798f }, { -0.1744f, -3.0000f, 0.4348f } },
+                                   Caso{ { 5.713092f, 1.845293f, -13.132961f }, { 1.3438f, -1.0000f, 0.3350f } },
+                                   Caso{ { 5.661324f, 2.399885f, -12.073677f }, { 1.4945f, -2.0000f, 0.9009f } },
+                                   Caso{ { 5.749789f, 1.874771f, -13.148635f }, { 0.2608f, -0.6667f, -0.6083f } } })
+    {
+        const Walk w = walk(standing(pes, kAltura, kRaio), vai, kDt, lugar, kDegrau);
+        const auto dentro = contact(standing(pes + w.displacement, kAltura, kRaio), penhasco);
+        EXPECT_LT(dentro ? dentro->depth : 0.0f, 2e-3f) << pes.x << ", " << pes.z;
+    }
+}
+
 TEST(TerrainWalkTest, OElevadorSaiDoMorroELevaEAPortaEmpurraNele)
 {
     // Uma encosta suave. O elevador nasce dentro dela, com o topo rente ao chao no meio.

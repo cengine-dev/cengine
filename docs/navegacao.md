@@ -34,7 +34,8 @@ do raio, uma passagem justa pode sumir.
 carregar, e nunca no meio do jogo.** Se várias partidas usam o mesmo lugar, divida o mesmo mapa.
 
 **Num morro:** passe `Solids{ caixas, giradas, terreno }`. Em 40 x 40 m, com casas de 1 m, leva 112 ms aberto, 165 ms com
-um paredão no meio e 345 ms com 40 pedras. Com casas de meio metro, quase o dobro. Uma passagem mais estreita que o corpo,
+um paredão no meio e 345 ms com 40 pedras. O vale da `arena`, com muros, pedras e tochas, leva 540. Com casas de meio
+metro, quase o dobro. Uma passagem mais estreita que o corpo,
 entre uma parede e uma face íngreme, pode ficar fora do mapa mesmo que ele se esprema por ela.
 
 **Com rampas e muros tortos:** passe `Solids{ caixas, giradas }`. Cada bloco girado soma de 5 a 50 ms, conforme o

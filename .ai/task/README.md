@@ -151,6 +151,7 @@ Ler antes de executar as tarefas de arquitetura:
 | 60 | [O caminho no terreno](60-o-caminho-no-terreno.md) | **done** (0.40.0) | Mecanismo 3D |
 | 61 | [O terreno do arquivo](61-o-terreno-do-arquivo.md) | **done** (0.41.0) | Mecanismo 3D |
 | 62 | [Rente a uma face íngreme](62-rente-a-face-ingreme.md) | **done** (0.41.1) | Mecanismo 3D |
+| 63 | [Revisão do ciclo do terreno](63-revisao-do-terreno.md) | **done** (0.41.2) | Revisão |
 
 ## Candidatas e estado dos gates
 

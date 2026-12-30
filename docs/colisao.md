@@ -2,7 +2,7 @@
 
 Andar sem atravessar parede, subir escada e rampa, cair, ser levado por um elevador, e saber o que um tiro acerta
 (`cengine::collision3d`). Para ver funcionando, no `diorama`: a cena da altura (`=`), a dos blocos tortos (`.`), a dos
-caminhos (`;`) e a do chão que se move (`,`). Num jogo: tudo o que anda e voa na `arena`.
+caminhos (`;`), a do chão que se move (`,`) e a do terreno (`/`). Num jogo: tudo o que anda e voa na `arena`.
 
 São perguntas soltas: cada uma recebe as formas e responde. Nada fica guardado, e **nada se mexe sozinho**. Quem muda a
 posição é o jogo.
@@ -38,7 +38,8 @@ const Capsule corpo = standing(pes, 1.8f, 0.4f);                     // altura e
 
 - **`Aabb`:** caixa reta. Chão, parede, degrau. É a mais barata: use sempre que der.
 - **`Obb`:** caixa em qualquer posição. `half` é **metade** do tamanho.
-- **`Solids`:** as duas listas juntas. Ele só aponta para elas, então **as listas precisam continuar vivas**. Quem só tem
+- **`Terrain`:** um morro, um vale. Uma altura por ponto, numa grade. Veja [o terreno](#7-o-terreno).
+- **`Solids`:** as duas listas e o terreno juntos. Ele só aponta para eles, então **tudo precisa continuar vivo**. Quem só tem
   caixas retas passa a lista direto.
 - **`Capsule`:** o corpo. `a` e `b` são os centros das pontas redondas. Com os dois iguais, é uma esfera.
 
@@ -166,6 +167,37 @@ milésimo de milissegundo por bloco que anda.
 - **O bloco só anda, e não gira.** Porta de dobradiça e ponte levadiça ainda não.
 - **Os inimigos:** o mapa deles precisa saber que o bloco saiu. Veja o `refresh`, na [navegação](navegacao.md).
 
+## 7. O terreno
+
+Todas as perguntas acima o aceitam, dentro do `Solids`. Blocos, escadas e elevadores funcionam em cima dele.
+
+```cpp
+std::vector<float> alturas(41 * 41);                                // linha a linha: 41 pontos em X, por 41 em Z
+const Terrain morro{ .heights = alturas, .columns = 41, .rows = 41, .cell = 1.0f, .origin = { -20, 0, -20 } };
+const Solids  lugar{ retas, giradas, morro };
+
+if (const auto y = heightAt(morro, x, z))                           // para pousar uma árvore, ou alguém que nasce
+    plantarEm({ x, *y, z });
+```
+
+**Num arquivo de cena,** é a linha `terrain`, e `cena.terrain.shape()` dá o `Terrain` pronto. No Blender, uma malha na
+coleção `terreno` vira essa linha: a função `terreno`, no `tools/desenho_de_cena.py` do `diorama`, faz uma a partir das
+alturas.
+
+**Que casa usar** (`cell`). 1 m serve para morros. Com 0,5 m o `walk` custa quase o dobro, e com 0,25 m, quatro vezes.
+**O tamanho do terreno não pesa no andar:** 20 ou 160 m custam o mesmo.
+
+**Cuidado**
+
+- **A malha que se vê tem de cortar cada casa igual:** do canto de menor X e Z ao oposto. Senão pisa-se um pouco acima ou
+  um pouco dentro do que se vê. A função `terreno` já corta assim.
+- **A beirada não tem parede,** e fora da grade não há chão. Feche-a com blocos.
+- **O que passa de `maxSlope` barra, mesmo por pouco,** e não dá para ver. Pinte de outra cor: a função `terreno` já
+  separa as duas partes.
+- **`stepHeight` é só de blocos.** Uma face íngreme do terreno barra, por mais baixa que seja.
+- **Não tem caverna nem beiral:** é uma altura só por ponto. Se um lugar pedir, faça com blocos por cima.
+- **Ele não muda durante o jogo** sem refazer o mapa dos inimigos.
+
 ## Quanto custa
 
 Um corpo, no computador em que a `arena` é feita, em milésimos de milissegundo:
@@ -178,11 +210,12 @@ Um corpo, no computador em que a `arena` é feita, em milésimos de milissegundo
 
 - **Cada pergunta olha todas as caixas.** Vinte corpos entre 100 caixas levam uns 0,2 ms por quadro. Com muitas centenas,
   passe só as que estão perto.
+- **O terreno,** com casas de 1 m: 1,5 a 2 no `walk`, 0,1 num passo de tiro, e de 0,7 a 2 num raio de 30 m.
 - **Blocos girados:** com um terço deles, o `walk` custou o mesmo, e as outras perguntas, até 70% mais.
 
 ## O que ela não faz
 
 - **Não empurra nada.** Sem massa, sem impulso, sem pilha de caixas que cai.
 - **O `walk` não sabe que um bloco andou.** Quem leva e empurra é o `carry`, antes dele.
-- **Não tem terreno nem malha.** Só caixas e corpos redondos.
+- **Não bate em malha qualquer.** Só em caixas, terreno e corpos redondos.
 - **O corpo do `walk` fica sempre em pé.** Deitado ou girado, só no `contact` e no `slide`.

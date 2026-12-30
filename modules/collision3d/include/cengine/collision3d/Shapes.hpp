@@ -32,7 +32,7 @@ struct Obb
     math3d::Quat rotation = {};
 };
 
-/// Um terreno: uma grade de pontos vista de cima, cada um com a sua altura. **EXPERIMENTAL**.
+/// Um terreno: uma grade de pontos vista de cima, cada um com a sua altura.
 ///
 /// O ponto (coluna, linha) fica em `origin + { coluna * cell, altura, linha * cell }`, e as
 /// alturas vem linha a linha. Cada casa sao dois triangulos, cortados do ponto (0, 0) ao (1, 1)

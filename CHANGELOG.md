@@ -5,6 +5,18 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.41.2] - 2026-12-30
+
+Revisao do ciclo do terreno (task 63).
+
+### Fixed
+
+- `walk` no `Terrain`: quem escorregava por um penhasco podia entrar ate 4 cm na quina dele por um passo.
+
+### Changed
+
+- **Deixa de ser EXPERIMENTAL** o `Terrain`: a arena o usa, como nasceu na 0.38.0. Nada mais e experimental.
+
 ## [0.41.1] - 2026-12-30
 
 Achado no vale da arena (task 62).

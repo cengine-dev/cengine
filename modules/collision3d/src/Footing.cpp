@@ -195,7 +195,9 @@ std::optional<Contact> steepest(const Terrain& terrain, const Capsule& body, con
         Vec3 s;
         Vec3 g;
         closestPoints(body.a, body.b, p, q, s, g);
-        const float end2 = kTiny * dot(q - p, q - p);
+        // So a ponta mesmo: um pouco para dentro da aresta o ponto ja nao se diz de verdade, e ninguem
+        // responderia.
+        const float end2 = 1e-10f * dot(q - p, q - p);
         if (dot(g - p, g - p) > end2 && dot(g - q, g - q) > end2) // nas pontas, quem responde e o ponto
         {
             touch(s, g, real);
