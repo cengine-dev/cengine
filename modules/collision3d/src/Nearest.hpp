@@ -15,7 +15,7 @@ inline void keepNearest(std::optional<RayHit>& nearest, const std::optional<RayH
     }
 }
 
-/// `ask(ray, box)` para cada caixa, encurtando o raio a cada toque: o que esta
+/// `ask(ray, box)` para cada caixa e para o terreno, encurtando o raio a cada toque: o que esta
 /// atras do que ja se achou sai barato.
 template <typename Ask>
 std::optional<RayHit> nearestOf(Ray ray, const Solids& solids, const Ask& ask)
@@ -33,6 +33,10 @@ std::optional<RayHit> nearestOf(Ray ray, const Solids& solids, const Ask& ask)
     };
     look(solids.boxes);
     look(solids.turned);
+    if (!solids.terrain.empty())
+    {
+        keepNearest(nearest, ask(ray, solids.terrain));
+    }
     return nearest;
 }
 

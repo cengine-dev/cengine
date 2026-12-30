@@ -28,8 +28,9 @@ namespace cengine::collision3d {
 [[nodiscard]] std::optional<RayHit> sweep(const Ray& path, float radius, const Capsule& capsule);
 [[nodiscard]] std::optional<RayHit> sweep(const Ray& path, float radius, const Aabb& box);
 [[nodiscard]] std::optional<RayHit> sweep(const Ray& path, float radius, const Obb& box);
+[[nodiscard]] std::optional<RayHit> sweep(const Ray& path, float radius, const Terrain& terrain);
 
-/// A caixa mais proxima. **No empate vale a primeira da lista**, e as retas antes das giradas.
+/// O mais proximo. **No empate vale a primeira da lista**: as retas, as giradas, o terreno.
 [[nodiscard]] std::optional<RayHit> sweep(const Ray& path, float radius, const Solids& solids);
 
 } // namespace cengine::collision3d

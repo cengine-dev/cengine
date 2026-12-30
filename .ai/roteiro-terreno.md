@@ -52,11 +52,24 @@ corpo, olham-se só as poucas casas em volta dele. Por isso o tamanho do lugar n
 
 Ele entra ao lado das duas listas de hoje, as caixas retas e as giradas. Quem não tem terreno não paga nada.
 
+## E a primeira pessoa?
+
+O dono perguntou se isto serve também para um jogo em primeira pessoa. **Serve:** nada na `collision3d` nem na
+`navigation3d` sabe onde está a câmera, e neste roteiro nada pode passar a saber. O que falta para a primeira pessoa fica
+em volta delas, e não é deste ciclo:
+
+| falta | onde |
+|---|---|
+| uma câmera no lugar do corpo, que gira por onde se olha. A de hoje, `Orbit`, gira em volta de um alvo | `cengine`, `camera3d` |
+| o mouse preso à janela, dizendo quanto andou. Hoje ele diz só onde está | casco e `cengine`, `input` |
+| a sombra perto e longe. Hoje ela cobre um círculo, e de cima basta | casco |
+| não desenhar o que está fora da tela. De cima quase tudo está nela | casco |
+
 ## As etapas
 
 | # | etapa | onde | fecha quando |
 |---|---|---|---|
-| 1 | O terreno e os tiros | `cengine`, `diorama` | raio, tiro e contato batem no morro que se vê (cena 20, nova) |
+| 1 | O terreno e os tiros (**feita**, 0.38.0) | `cengine`, `diorama` | raio, tiro e contato batem no morro que se vê (cena 20, nova) |
 | 2 | Andar nele | `cengine`, `diorama` | anda, cai, escorrega e passa do morro para um bloco sem tranco (cena 20) |
 | 3 | O caminho | `cengine`, `diorama` | vinte perseguidores num morro, sem tranco (cena 17) |
 | 4 | O terreno do arquivo | `cengine`, `diorama` | um morro feito por script no Blender abre na cena, com a colisão igual ao desenho |

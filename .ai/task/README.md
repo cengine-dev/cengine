@@ -146,6 +146,7 @@ Ler antes de executar as tarefas de arquitetura:
 | 55 | [Empurrar e espremer](55-empurrar-e-espremer.md) | **done** (0.35.0) | Mecanismo 3D |
 | 56 | [O caminho que muda](56-o-caminho-que-muda.md) | **done** (0.36.0) | Mecanismo 3D |
 | 57 | [Revisão do ciclo do chão que se move](57-revisao-do-chao-que-se-move.md) | **done** (0.37.0) | Revisão |
+| 58 | [O terreno e os tiros](58-o-terreno-e-os-tiros.md) | **done** (0.38.0) | Mecanismo 3D |
 
 ## Candidatas e estado dos gates
 

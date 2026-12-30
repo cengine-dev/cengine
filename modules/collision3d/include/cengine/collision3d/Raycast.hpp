@@ -23,8 +23,9 @@ struct RayHit
 [[nodiscard]] std::optional<RayHit> raycast(const Ray& ray, const Capsule& capsule);
 [[nodiscard]] std::optional<RayHit> raycast(const Ray& ray, const Aabb& box);
 [[nodiscard]] std::optional<RayHit> raycast(const Ray& ray, const Obb& box);
+[[nodiscard]] std::optional<RayHit> raycast(const Ray& ray, const Terrain& terrain);
 
-/// A caixa mais proxima. **No empate vale a primeira da lista**, e as retas antes das giradas.
+/// O mais proximo. **No empate vale a primeira da lista**: as retas, as giradas, o terreno.
 [[nodiscard]] std::optional<RayHit> raycast(const Ray& ray, const Solids& solids);
 
 } // namespace cengine::collision3d

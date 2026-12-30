@@ -19,18 +19,19 @@ Capsule moved(const Capsule& c, const Vec3& by) { return { c.a + by, c.b + by, c
 std::optional<Contact> deepest(const Capsule& capsule, const Solids& solids)
 {
     std::optional<Contact> worst;
-    const auto             look = [&](const auto& boxes) {
-        for (const auto& box: boxes)
+    const auto             keep = [&](const auto& solid) {
+        const auto c = contact(capsule, solid);
+        if (c && (!worst || c->depth > worst->depth))
         {
-            const auto c = contact(capsule, box);
-            if (c && (!worst || c->depth > worst->depth))
-            {
-                worst = c;
-            }
+            worst = c;
         }
     };
-    look(solids.boxes);
-    look(solids.turned);
+    std::ranges::for_each(solids.boxes, keep);
+    std::ranges::for_each(solids.turned, keep);
+    if (!solids.terrain.empty())
+    {
+        keep(solids.terrain);
+    }
     return worst;
 }
 

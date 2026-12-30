@@ -33,5 +33,7 @@ struct Contact
 [[nodiscard]] std::optional<Contact> contact(const Capsule& a, const Capsule& b);
 [[nodiscard]] std::optional<Contact> contact(const Capsule& a, const Aabb& b);
 [[nodiscard]] std::optional<Contact> contact(const Capsule& a, const Obb& b);
+/// Com o eixo da capsula ja embaixo da superficie, a saida e para cima.
+[[nodiscard]] std::optional<Contact> contact(const Capsule& a, const Terrain& b);
 
 } // namespace cengine::collision3d

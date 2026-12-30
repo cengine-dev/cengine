@@ -3,6 +3,7 @@
 #include <cengine/math3d/Math.hpp>
 
 #include <concepts>
+#include <cstddef>
 #include <limits>
 #include <span>
 
@@ -31,6 +32,32 @@ struct Obb
     math3d::Quat rotation = {};
 };
 
+/// Um terreno: uma grade de pontos vista de cima, cada um com a sua altura. **EXPERIMENTAL**, e o
+/// `walk`, o `carry` e o `NavMap` ainda nao sabem dele.
+///
+/// O ponto (coluna, linha) fica em `origin + { coluna * cell, altura, linha * cell }`, e as
+/// alturas vem linha a linha. Cada casa sao dois triangulos, cortados do ponto (0, 0) ao (1, 1)
+/// dela: **a malha que se ve tem de cortar igual.**
+///
+/// Tudo o que esta embaixo e solido, sem fundo. Fora da grade nao ha nada, e a beirada nao tem
+/// parede: feche-a com blocos. Uma grade sem ao menos 2 x 2 pontos nao existe.
+///
+/// So **aponta** para as alturas. O custo e o das casas em volta, e nao o do terreno inteiro.
+struct Terrain
+{
+    std::span<const float> heights;
+    int                    columns = 0; ///< pontos ao longo de X
+    int                    rows = 0;    ///< pontos ao longo de Z
+    float                  cell = 1.0f; ///< a distancia entre dois pontos vizinhos
+    Vec3                   origin = {}; ///< o canto de menor X e Z. O `y` soma a todas as alturas
+
+    [[nodiscard]] constexpr bool empty() const
+    {
+        return columns < 2 || rows < 2 || !(cell > 0.0f) ||
+               heights.size() < static_cast<std::size_t>(columns) * static_cast<std::size_t>(rows);
+    }
+};
+
 /// Tudo o que e solido num lugar. So **aponta** para as listas, que sao de quem chama.
 ///
 /// Uma lista de `Aabb` vira isto sozinha: quem nao tem bloco girado nao precisa saber que
@@ -39,12 +66,14 @@ struct Solids
 {
     std::span<const Aabb> boxes;
     std::span<const Obb>  turned;
+    Terrain               terrain; ///< vazio, nao custa nada
 
     Solids() = default;
 
     template <class Boxes>
         requires std::convertible_to<const Boxes&, std::span<const Aabb>>
-    Solids(const Boxes& straight, const std::span<const Obb> leaning = {}) : boxes(straight), turned(leaning)
+    Solids(const Boxes& straight, const std::span<const Obb> leaning = {}, const Terrain& ground = {})
+        : boxes(straight), turned(leaning), terrain(ground)
     {
     }
 };
