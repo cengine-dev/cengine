@@ -20,8 +20,8 @@ struct Aabb
     Vec3 max = {};
 };
 
-/// **EXPERIMENTAL.** Uma caixa em qualquer posicao: rampa, muro na diagonal, bloco tombado. `half` e metade
-/// do tamanho em cada eixo **dela**, e `rotation` tem de ser unitaria.
+/// Uma caixa em qualquer posicao: rampa, muro na diagonal, bloco tombado. `half` e metade do
+/// tamanho em cada eixo **dela**, e `rotation` tem de ser unitaria.
 ///
 /// Custa quase tres vezes a `Aabb`. O que estiver reto continua melhor como `Aabb`.
 struct Obb
@@ -31,7 +31,7 @@ struct Obb
     math3d::Quat rotation = {};
 };
 
-/// **EXPERIMENTAL.** Tudo o que e solido num lugar. So **aponta** para as listas, que sao de quem chama.
+/// Tudo o que e solido num lugar. So **aponta** para as listas, que sao de quem chama.
 ///
 /// Uma lista de `Aabb` vira isto sozinha: quem nao tem bloco girado nao precisa saber que
 /// ele existe, nem paga por ele.

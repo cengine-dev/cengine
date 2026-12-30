@@ -56,8 +56,8 @@ reta.
 | 1 | O bloco girado (**feita**, 0.31.0) | `cengine`, `diorama` | tiros batem e corpos deslizam em blocos tortos (cena 18, nova) |
 | 2 | Andar na rampa (**feita**, 0.32.0) | `cengine`, `diorama` | sobe e desce sem tremer, e não sobe a íngreme (cena 18) |
 | 3 | O caminho e o arquivo (**feita**, 0.33.0) | `cengine`, `diorama` | vinte perseguidores numa ladeira, num lugar vindo do Blender |
-| 4 | A ladeira | `arena` | a lista do jogo-alvo está cumprida |
-| 5 | Revisão | todos | experimental decidido, ficha da colisão, revisão de saúde |
+| 4 | A ladeira (**feita**) | `arena` | a lista do jogo-alvo está cumprida |
+| 5 | Revisão (**feita**, 0.33.1) | todos | experimental decidido, ficha da colisão, revisão de saúde |
 
 ### Antes de tudo: o pátio com várias portas
 

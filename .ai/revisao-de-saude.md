@@ -425,3 +425,30 @@ Quem achou foi a leitura das duas lado a lado. **Ao fim de cada ciclo, ler tamb�
 - **Afastar os corpos,** na arena e na cena 17: na arena o jogador não cede e há quem esteja caído; na cena, quem se
   cruza se contorna. Um terceiro uso pede uma função na engine.
 - **A escada de caixas,** nas cenas 12 e 17: oito linhas, com medidas de cada lugar.
+
+---
+
+# Nona revisão, ao fechar o ciclo da rampa (2026-12-29)
+
+Sobre a `cengine` 0.33.1, a arena com cinco fases e o `diorama` com 18 cenas. O casco não mudou neste ciclo.
+
+| | fim da oitava | agora |
+|---|---|---|
+| `cengine` | 2,2% | 2,8% |
+| casco | 9,2% | 9,2% |
+| arena | 0,7% dentro dela mesma | 0,6% |
+
+| | o que se repetia | o que se fez |
+|---|---|---|
+| R1 | desenhar pedra por script no Blender, na cripta e na ladeira | `tools/cantaria.py`, na arena, unido ao escrever |
+| R2 | ler as caixas e os pontos de uma fase de arquivo, na cripta e na ladeira | `doArquivo`, no `Fase.cpp`, unido ao escrever |
+| R3 | "esta caixa está no caminho?", duas vezes no `NavMap` | uma pergunta só |
+
+## Parecido, e fica separado
+
+- **Guardar as duas listas de caixas, as retas e as giradas,** na arena e em duas cenas: três linhas em cada. Uma forma
+  que fosse dona das listas pesaria em quem só tem uma.
+- **Passar o arquivo de cena para essas listas,** na arena e na cena 17: a arena confere nomes e ordem, e a cena, não.
+- **`Aabb` e `Obb` nas mesmas perguntas:** a girada chama a reta por dentro. O que se repete é a chamada.
+- **A caixa reta em volta da girada,** no `NavMap`, lembra a montagem da matriz na `math3d`: são três giros iguais, com
+  contas diferentes depois.

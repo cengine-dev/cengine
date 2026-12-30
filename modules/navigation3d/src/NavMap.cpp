@@ -123,42 +123,53 @@ bool arrives(const Walker& w, const Vec3& from, const Vec3& to, const Near& near
     return aside(at, to) < slack && std::fabs(at.y - to.y) <= w.stepHeight + slack;
 }
 
-/// Os dois na mesma caixa, e nenhuma outra no caminho: passa, e nao e preciso andar. E o caso
-/// de quase todo o chao.
-bool clear(const Walker& w, const Vec3& a, const Vec3& b, const Near& near)
+struct Rest
 {
-    const Vec3 low = { std::min(a.x, b.x), a.y, std::min(a.z, b.z) };
-    const Vec3 high = { std::max(a.x, b.x), a.y, std::max(a.z, b.z) };
-    // Perto de um bloco girado que chegue a altura dele, quem responde e o `walk`.
-    for (const Aabb& box: near.bounds)
-    {
-        if (box.max.y > a.y + w.radius * 0.001f && box.min.y < a.y + w.height && box.min.x < high.x + w.radius &&
-            box.max.x > low.x - w.radius && box.min.z < high.z + w.radius && box.max.z > low.z - w.radius)
-        {
-            return false;
-        }
-    }
-    bool held = false;
-    for (const Aabb& box: near.boxes)
-    {
-        const bool under = box.max.y <= a.y + w.radius * 0.001f;
-        held = held || (under && box.max.y >= a.y - w.radius * 0.001f && box.min.x <= low.x && box.max.x >= high.x &&
-                        box.min.z <= low.z && box.max.z >= high.z);
-        if (!under && box.min.y < a.y + w.height && box.min.x < high.x + w.radius && box.max.x > low.x - w.radius &&
-            box.min.z < high.z + w.radius && box.max.z > low.z - w.radius)
-        {
-            return false;
-        }
-    }
-    return held && std::fabs(a.y - b.y) < w.radius * 0.001f;
-}
+    float feet;
+    Vec3  normal; ///< do bloco, onde a ponta redonda se apoia
+};
 
-/// Onde ficariam os pes de quem descesse em cima do bloco, com o centro em `at`.
-std::optional<float> restsOn(const Walker& w, const Vec3& at, const Obb& box, const Aabb& bounds)
+/// Onde ficaria quem descesse em cima do bloco, com o centro em `at`.
+std::optional<Rest> restsOn(const Walker& w, const Vec3& at, const Obb& box, const Aabb& bounds)
 {
     const float above = bounds.max.y + w.radius * 2.0f;
     const auto  hit = sweep({ { at.x, above, at.z }, { 0.0f, -1.0f, 0.0f }, above - bounds.min.y }, w.radius, box);
-    return hit ? std::optional(above - hit->distance - w.radius) : std::nullopt;
+    return hit ? std::optional(Rest{ above - hit->distance - w.radius, hit->normal }) : std::nullopt;
+}
+
+/// Os dois na mesma face do bloco, e ela e chao?
+bool onOneFace(const Walker& w, const Vec3& a, const Vec3& b, const Obb& box, const Aabb& bounds)
+{
+    const auto from = restsOn(w, a, box, bounds);
+    const auto to = restsOn(w, b, box, bounds);
+    return from && to && std::fabs(from->feet - a.y) < w.radius * 0.01f && std::fabs(to->feet - b.y) < w.radius * 0.01f &&
+           from->normal.y >= std::cos(w.maxSlope) && dot(from->normal, to->normal) > 0.99999f;
+}
+
+/// Os dois no mesmo piso, reto ou de rampa, e nada mais no caminho: passa, e nao e preciso
+/// andar. E o caso de quase todo o chao.
+bool clear(const Walker& w, const Vec3& a, const Vec3& b, const Near& near)
+{
+    const float skin = w.radius * 0.001f;
+    const Vec3  low = { std::min(a.x, b.x), std::min(a.y, b.y), std::min(a.z, b.z) };
+    const Vec3  high = { std::max(a.x, b.x), std::max(a.y, b.y), std::max(a.z, b.z) };
+    const auto  inTheWay = [&](const Aabb& box, const float above) {
+        return box.max.y > above && box.min.y < high.y + w.height && box.min.x < high.x + w.radius &&
+               box.max.x > low.x - w.radius && box.min.z < high.z + w.radius && box.max.z > low.z - w.radius;
+    };
+    const auto solid = [&](const Aabb& box) { return inTheWay(box, low.y - skin); };
+    if (const auto ramp = std::ranges::find_if(near.bounds, solid); ramp != near.bounds.end())
+    {
+        const auto which = static_cast<std::size_t>(ramp - near.bounds.begin());
+        return std::none_of(ramp + 1, near.bounds.end(), solid) && std::ranges::none_of(near.boxes, solid) &&
+               onOneFace(w, a, b, near.turned[which], *ramp);
+    }
+    const auto holds = [&](const Aabb& box) {
+        return std::fabs(box.max.y - a.y) <= skin && box.min.x <= low.x && box.max.x >= high.x && box.min.z <= low.z &&
+               box.max.z >= high.z;
+    };
+    return std::fabs(a.y - b.y) < skin && std::ranges::any_of(near.boxes, holds) &&
+           std::ranges::none_of(near.boxes, [&](const Aabb& box) { return inTheWay(box, a.y + skin); });
 }
 
 /// Ha piso sob o centro do corpo, a menos de um degrau?
@@ -246,7 +257,7 @@ void NavMap::place(const Solids& solids)
             {
                 if (const auto rest = restsOn(m_walker, centre, near.turned[i], near.bounds[i]))
                 {
-                    tops.push_back(*rest);
+                    tops.push_back(rest->feet);
                 }
             }
             std::sort(tops.begin(), tops.end());

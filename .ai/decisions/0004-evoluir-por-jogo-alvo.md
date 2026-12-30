@@ -252,3 +252,17 @@ travavam e caíam, e quem viu foi o dono. O que se usa em grupo se testa em grup
 
 **A régua do robô não bastou, e serviu.** Duas fases saíram dos 3 pontos. Trocar uma peça de cada vez mostrou que na
 muralha eram os arqueiros, que enxergam antes, e que na cripta boa parte era o próprio robô. O dono jogou e manteve.
+
+## A revisão da rampa (2026-12-29)
+
+**Deixaram de ser experimentais** o bloco girado, o `Solids`, a rampa do `walk` e a do mapa, e a linha `block` do
+arquivo de cena. **Nada saiu.** Na `cengine` nada mais é experimental, e no casco só o `setTone`.
+
+**Quem não usa não paga nem muda.** Foi a regra do ciclo: caixa reta seguiu pelo caminho antigo, e as quatro fases da
+arena saíram idênticas em toda etapa. Um defeito antigo do `walk` só existia com bloco girado por perto.
+
+**Um teste novo precisa falhar no código velho.** Um deles passou duas vezes sem pegar o defeito que descrevia. Desde
+então, antes de confiar num teste, ele roda contra a versão com o defeito.
+
+**O que se vai testar aparece primeiro.** O dono procurou a rampa e não a achou, porque ela estava atrás de uma tecla.
+As portas do pátio nasceram do mesmo pedido, e foram ideia do dono.

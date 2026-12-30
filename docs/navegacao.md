@@ -33,7 +33,8 @@ do raio, uma passagem justa pode sumir.
 **Quanto custa.** Montar leva de 12 a 39 ms numa fase da `arena`, e 175 ms em 40 x 40 m com 200 caixas. **Monte ao
 carregar, e nunca no meio do jogo.** Se várias partidas usam o mesmo lugar, divida o mesmo mapa.
 
-**Com rampas:** passe `Solids{ caixas, giradas }`. Cada rampa de 3 x 4 m soma uns 30 ms.
+**Com rampas e muros tortos:** passe `Solids{ caixas, giradas }`. Cada bloco girado soma de 5 a 50 ms, conforme o
+tamanho. A ladeira da `arena`, com seis blocos e dois tamanhos de corpo, leva uns 250 ms.
 
 **Cuidado.** O mapa não muda depois de pronto. Se uma porta abrir, monte outro.
 

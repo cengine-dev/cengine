@@ -61,7 +61,7 @@ gated by CMake options:
 | `CENGINE_BUILD_ANIM` | `ON` | Build `cengine::anim` (the time-driven **clip machine**; clip selection stays in the game) |
 | `CENGINE_BUILD_CAMERA3D` | `ON` | Build `cengine::camera3d` (view/projection matrices + pixel→world) |
 | `CENGINE_BUILD_MATH3D` | `ON` | Build `cengine::math3d` (3D types + object pose; comes along with any 3D module) |
-| `CENGINE_BUILD_COLLISION3D` | `ON` | Build `cengine::collision3d` (contacts, raycasts and wall sliding in 3D) |
+| `CENGINE_BUILD_COLLISION3D` | `ON` | Build `cengine::collision3d` (contacts, raycasts, stairs, ramps and wall sliding in 3D; see [the usage sheet](docs/colisao.md)) |
 | `CENGINE_BUILD_SCENE3D` | `ON` | Build `cengine::scene3d` (reads a place from a text file; brings `collision3d` along) |
 | `CENGINE_BUILD_AUDIO3D` | `ON` | Build `cengine::audio3d` (how loud, and from which side, a sound arrives) |
 | `CENGINE_BUILD_NAVIGATION3D` | `ON` | Build `cengine::navigation3d` (where a body can walk and how to get there, from the collision boxes alone; see [the usage sheet](docs/navegacao.md); brings `collision3d` along) |
@@ -280,7 +280,9 @@ game's.
 
 A fast projectile asks `sweep` instead: where does a moving sphere touch first, looking at the whole step and not just at its end? Both `raycast` and `sweep` also take a list of boxes and answer with the nearest one.
 
-No mass, no impulses, no rotated boxes.
+Ramps and crooked walls are turned boxes (`Obb`). `Solids` holds both lists, and every question above takes it.
+
+No mass, no impulses. How to use each one, with its numbers and its cost: [the usage sheet](docs/colisao.md).
 
 ### `cengine::scene3d` — what is there, never what it means
 

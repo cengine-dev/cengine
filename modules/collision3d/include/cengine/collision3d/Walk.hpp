@@ -36,7 +36,7 @@ struct Walk
 /// A altura muda depressa a cada degrau. Isso e exato, e quem suaviza e o desenho: veja
 /// `stepLag`.
 ///
-/// **Rampa** (EXPERIMENTAL): bloco girado com ate `maxSlope` radianos de inclinacao e chao.
+/// **Rampa:** bloco girado com ate `maxSlope` radianos de inclinacao e chao.
 /// Visto de cima, sobe-se e desce-se na mesma velocidade do plano, e parado se fica parado.
 /// Mais inclinado que isso e parede, e quem cai nele escorrega. Os pes ficam onde a ponta
 /// redonda se apoia, um pouco acima da rampa: a 30 graus, 15% do raio.

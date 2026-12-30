@@ -244,13 +244,13 @@
   <header class="masthead">
     <div class="eyebrow">cengine · platform-theforge-common · diorama · arena</div>
     <h1>Retrato do ecossistema</h1>
-    <div class="stamp">Atualizado em <b>2026-12-29</b>, ao fechar o <b>ciclo da navegação</b>.</div>
+    <div class="stamp">Atualizado em <b>2026-12-29</b>, ao fechar o <b>ciclo da rampa</b>.</div>
   </header>
 
   <div class="kpis">
     <div class="kpi"><div class="n">13</div><div class="l">módulos na engine</div></div>
-    <div class="kpi"><div class="n">17</div><div class="l">cenas no diorama, uma por recurso</div></div>
-    <div class="kpi"><div class="n">497</div><div class="l">testes nos quatro repositórios em uso</div></div>
+    <div class="kpi"><div class="n">18</div><div class="l">cenas no diorama, uma por recurso</div></div>
+    <div class="kpi"><div class="n">538</div><div class="l">testes nos quatro repositórios em uso</div></div>
     <div class="kpi"><div class="n">9,2<small>% (era 13,6%)</small></div><div class="l">código do casco parecido com outro trecho</div></div>
   </div>
 
@@ -261,10 +261,10 @@
       <table>
         <thead><tr><th>repositório</th><th>papel</th><th>estado</th><th>testes</th></tr></thead>
         <tbody>
-          <tr><td class="name">cengine</td><td>a engine, sem nada gráfico</td><td class="mono">0.30.0</td><td class="num">298</td></tr>
+          <tr><td class="name">cengine</td><td>a engine, sem nada gráfico</td><td class="mono">0.33.1</td><td class="num">319</td></tr>
           <tr><td class="name">platform-theforge-common</td><td>o casco: janela, desenho 2D e 3D, animação, som</td><td class="mono">0.47.1</td><td class="num">75</td></tr>
-          <tr><td class="name">diorama</td><td>a bancada: uma cena por recurso</td><td class="mono">17 cenas</td><td class="num">53</td></tr>
-          <tr><td class="name">arena</td><td>o jogo-alvo</td><td class="mono">quatro fases</td><td class="num">71</td></tr>
+          <tr><td class="name">diorama</td><td>a bancada: uma cena por recurso</td><td class="mono">18 cenas</td><td class="num">63</td></tr>
+          <tr><td class="name">arena</td><td>o jogo-alvo</td><td class="mono">cinco fases</td><td class="num">81</td></tr>
         </tbody>
       </table>
     </div>
@@ -371,6 +371,15 @@
           <span class="from">provado em</span>
           <span class="chip">diorama 17</span><span class="chip">arena</span>
           <span class="note"><code>navigation3d</code> na engine (0.28.0 a 0.30.0). Ninguém declara escada, e o código de caminho da arena caiu de 228 para 42 linhas.</span>
+        </div>
+      </div>
+      <div class="rel">
+        <div class="v">rampa</div>
+        <div class="body">
+          <span class="mod">rampas e muros tortos: anda-se, bate-se e persegue-se neles</span>
+          <span class="from">provado em</span>
+          <span class="chip">diorama 17 e 18</span><span class="chip">arena</span>
+          <span class="note">Bloco girado, <code>walk</code>, <code>NavMap</code> e o arquivo de cena, na engine (0.31.0 a 0.33.1). O casco não precisou mudar, e as quatro fases antigas saíram idênticas.</span>
         </div>
       </div>
     </div>

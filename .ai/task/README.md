@@ -141,6 +141,7 @@ Ler antes de executar as tarefas de arquitetura:
 | 50 | [O bloco girado](50-o-bloco-girado.md) | **done** (0.31.0) | Mecanismo 3D |
 | 51 | [Andar na rampa](51-andar-na-rampa.md) | **done** (0.32.0) | Mecanismo 3D |
 | 52 | [O caminho e o arquivo](52-o-caminho-e-o-arquivo.md) | **done** (0.33.0) | Mecanismo 3D |
+| 53 | [Revisão do ciclo da rampa](53-revisao-da-rampa.md) | **done** (0.33.1) | Revisão |
 
 ## Candidatas e estado dos gates
 
