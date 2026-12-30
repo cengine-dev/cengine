@@ -59,8 +59,8 @@ As ferramentas mais antigas ainda não têm.
 - **`cengine` 31 e 32:** a borda da `collision2d` e o vocabulário das portas. Têm
   proposta escrita. A **22** é da época dos jogos 2D.
 - **Casco 19, 21 e 23:** o modo de conferência, os globais e o que o `.props` exige. A 21 é a maior reforma, e nada depende dela.
-- **O próximo ciclo:** pés na ladeira, na ordem que o dono escolheu, e inimigos em grupo por último. Falta decidir se a
-  primeira pessoa entra antes: o que falta para ela está no [roteiro do terreno](roteiro-terreno.md). Nenhum recurso 3D da
+- **O próximo ciclo:** [primeira pessoa](roteiro-primeira-pessoa.md). Depois, pés na ladeira, e inimigos em grupo por
+  último. Nenhum recurso 3D da
   `cengine` está à espera de uso em jogo.
 
 ---
