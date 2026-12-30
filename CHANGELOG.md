@@ -5,6 +5,20 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.40.0] - 2026-12-30
+
+Terceira etapa do roteiro do terreno (task 60).
+
+### Added
+
+- O **`NavMap`** conhece o `Terrain`, sozinho ou com blocos: acha por onde se sobe, da a volta no que passa
+  de 45 graus, e o `refresh` tambem vale nele.
+
+### Changed
+
+- De um encaixe estreito demais para ficar em pe, o `path` procura a saida mais perto. Antes dizia que nao havia.
+- `walk` e `contact` no `Terrain` ficaram ate um terco mais rapidos, com a mesma resposta.
+
 ## [0.39.0] - 2026-12-30
 
 Segunda etapa do roteiro do terreno (task 59).

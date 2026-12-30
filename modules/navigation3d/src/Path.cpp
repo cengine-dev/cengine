@@ -94,6 +94,11 @@ Path NavMap::path(const Vec3& from, const Vec3& to) const
         {
             start = other;
         }
+        else if (const uint32_t out = lost(start) ? wayOut(from, m_spots[goal].island) : kNone; out != kNone)
+        {
+            start = out;
+            goal = m_spots[goal].island == m_spots[start].island ? goal : nearestIn(to, m_spots[start].island);
+        }
         else
         {
             goal = nearestIn(to, m_spots[start].island);

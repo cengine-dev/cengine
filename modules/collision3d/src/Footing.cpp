@@ -29,18 +29,24 @@ public:
     }
 
     /// `face(Triangle)`, `corner(ponto, real)` e `edge(de, ate, real)`, em que `real(n)` diz se um
-    /// toque ali com a normal `n` e de verdade.
+    /// toque ali com a normal `n` e de verdade. Se `face` diz falso para todas, nenhuma se alcanca, e
+    /// acaba ali.
     template <class Face, class Corner, class Edge>
     void visit(const Face& face, const Corner& corner, const Edge& edge) const
     {
         const auto [i0, i1, j0, j1] = m_cells;
+        bool any = false;
         for (int j = j0; j <= j1; ++j)
         {
             for (int i = i0; i <= i1; ++i)
             {
-                face(m_grid.triangle(i, j, true));
-                face(m_grid.triangle(i, j, false));
+                any |= face(m_grid.triangle(i, j, true));
+                any |= face(m_grid.triangle(i, j, false));
             }
+        }
+        if (!any)
+        {
+            return;
         }
         constexpr std::array<Step, 6> kLinked = { { { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 } } };
         // Para onde cada aresta vai, e as outras pontas dos dois triangulos dela.
@@ -96,6 +102,7 @@ std::optional<float> restingFeet(const Terrain& terrain, const float x, const fl
         {
             keep(t.a.y - ((touch.x - t.a.x) * t.normal.x + (touch.z - t.a.z) * t.normal.z) / t.normal.y + t.normal.y * radius);
         }
+        return true;
     };
     const auto corner = [&](const Vec3& p, const auto& real) {
         const float dx = x - p.x;
@@ -112,10 +119,17 @@ std::optional<float> restingFeet(const Terrain& terrain, const float x, const fl
         }
     };
     const auto edge = [&](const Vec3& p, const Vec3& q, const auto& real) {
-        const float size = length(q - p);
-        const Vec3  e = (q - p) * (1.0f / size);
         const float dx = x - p.x;
         const float dz = z - p.z;
+        const float ex = q.x - p.x;
+        const float ez = q.z - p.z;
+        const float off = dx * ez - dz * ex;
+        if (off * off > radius * radius * (ex * ex + ez * ez))
+        {
+            return; // vista de cima, a reta passa longe
+        }
+        const float size = length(q - p);
+        const Vec3  e = (q - p) * (1.0f / size);
         // A que altura sobre `p` o centro encosta na reta: `flat * y^2 - 2 * half * y + ... = 0`.
         const float k = dx * e.x + dz * e.z;
         const float flat = 1.0f - e.y * e.y;
@@ -153,6 +167,7 @@ std::optional<Contact> steepest(const Terrain& terrain, const Capsule& body, con
         {
             worst = Contact{ t.normal, r - above };
         }
+        return above <= r;
     };
     const auto touch = [&](const Vec3& onAxis, const Vec3& onGround, const auto& real) {
         const Vec3  d = onAxis - onGround;
@@ -170,7 +185,10 @@ std::optional<Contact> steepest(const Terrain& terrain, const Capsule& body, con
     };
     const auto corner = [&](const Vec3& p, const auto& real) { touch({ foot.x, std::clamp(p.y, foot.y, head), foot.z }, p, real); };
     const auto edge = [&](const Vec3& p, const Vec3& q, const auto& real) {
-        if (std::max(p.y, q.y) < foot.y - r)
+        const float ex = q.x - p.x;
+        const float ez = q.z - p.z;
+        const float off = (foot.x - p.x) * ez - (foot.z - p.z) * ex;
+        if (std::max(p.y, q.y) < foot.y - r || off * off > r * r * (ex * ex + ez * ez))
         {
             return;
         }

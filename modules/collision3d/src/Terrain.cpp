@@ -280,8 +280,12 @@ std::optional<Contact> contact(const Capsule& capsule, const Terrain& terrain)
             }
             for (const Triangle& t: { Triangle(a, c, b), Triangle(a, d, c) })
             {
-                under = under || lowestOver(capsule, t) <= 0.0f;
                 const float gap = std::min(t.above(capsule.a), t.above(capsule.b));
+                if (gap > r)
+                {
+                    continue; // nem o plano dele se alcanca: e o caso da maioria
+                }
+                under = under || lowestOver(capsule, t) <= 0.0f;
                 lift = std::max(lift, std::min((r - gap) / t.normal.y, t.top() + r - low));
                 for (const Vec3& end: { capsule.a, capsule.b })
                 {
@@ -291,13 +295,14 @@ std::optional<Contact> contact(const Capsule& capsule, const Terrain& terrain)
                         keep(end, foot);
                     }
                 }
+                for (const auto& [p, q]: { std::pair{ t.a, t.b }, std::pair{ t.b, t.c }, std::pair{ t.c, t.a } })
+                {
+                    Vec3 s;
+                    Vec3 g;
+                    closestPoints(capsule.a, capsule.b, p, q, s, g);
+                    keep(s, g);
+                }
             }
-            edgesOf(a, b, c, d, i == i1, j == j1, [&](const Vec3& p, const Vec3& q) {
-                Vec3 s;
-                Vec3 g;
-                closestPoints(capsule.a, capsule.b, p, q, s, g);
-                keep(s, g);
-            });
         }
     }
     if (under)

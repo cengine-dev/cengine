@@ -59,7 +59,7 @@ public:
     ///
     /// Copia o que precisa: as caixas podem ir embora depois. Se elas mudarem, veja `refresh`.
     ///
-    /// Fica vazio sem caixas, com raio, altura ou celula que nao sejam positivos, ou com
+    /// Fica vazio sem caixas nem terreno, com raio, altura ou celula que nao sejam positivos, ou com
     /// mais de 4 milhoes de pontos a olhar.
     NavMap(const collision3d::Solids& solids, const Walker& walker, float cellSize = 0.2f);
 
@@ -123,6 +123,11 @@ private:
     /// de uma parede sao dois raios, e o que nao se sobe e mais que um degrau. Ou de qualquer
     /// ilha, com `kNone`.
     [[nodiscard]] uint32_t nearestIn(const Vec3& feet, uint32_t island) const;
+    /// Sem vizinha nenhuma: um encaixe, entre uma parede e uma face ingreme, por onde o corpo so passa.
+    [[nodiscard]] bool lost(uint32_t spot) const;
+    /// Para onde sair de um encaixe: o lugar com vizinhas mais perto, a ate um corpo de distancia e nao
+    /// acima dos pes. Da ilha `island`, se houver. Ou `kNone`.
+    [[nodiscard]] uint32_t wayOut(const Vec3& feet, uint32_t island) const;
     /// Vai-se em linha reta ate `to`, de um ponto `feet` que fica na celula de `from`?
     [[nodiscard]] bool sees(const Vec3& feet, uint32_t from, uint32_t to) const;
 
