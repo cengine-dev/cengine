@@ -52,7 +52,7 @@ A colisão, o terreno e a navegação não mudam: nenhuma sabe onde está a câm
 
 | # | etapa | onde | fecha quando |
 |---|---|---|---|
-| 1 | O registro da trava | casco, `diorama`, `arena` | uma queda simulada deixa no registro o último desenho feito |
+| 1 | O registro da trava (**feita**, casco 0.48.0) | casco, `diorama`, `arena` | uma queda simulada deixa no registro o último desenho feito |
 | 2 | Olhar em volta | `cengine`, casco, `diorama` | anda-se pelo morro com WASD e mouse (cena 21, nova) |
 | 3 | A sombra perto e longe | casco, `diorama` | nítida ao pé e presente a 40 m (cena 21) |
 | 4 | Só o que se vê | `cengine`, casco, `diorama` | a mesma imagem com menos desenhos (cena 21) |
@@ -61,8 +61,9 @@ A colisão, o terreno e a navegação não mudam: nenhuma sabe onde está a câm
 
 ### 1. O registro da trava
 
-O Windows tem um recurso para isto, o DRED: a placa anota cada comando que termina, e depois da queda dá para ler onde ela
-parou. A The-Forge só o liga em modo de depuração, e não mostra o que leu. O casco pode ligá-lo por fora, sem mexer nela.
+A placa anota cada desenho que começa e que termina, numa memória que sobrevive à queda dela. O recurso do Windows para
+isto, o DRED, foi testado e só entrega o histórico numa trava de verdade: não haveria como conferi-lo antes. Dele fica o
+aviso de memória já solta.
 
 O que ele responde, e o que se conclui:
 
