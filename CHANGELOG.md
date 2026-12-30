@@ -5,6 +5,15 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.36.0] - 2026-12-30
+
+Terceira etapa do roteiro do chao que se move (task 56).
+
+### Added
+
+- **`NavMap::refresh`** (EXPERIMENTAL): refaz so o pedaco do mapa em que o mundo mudou, e ele fica
+  igual ao montado do zero.
+
 ## [0.35.0] - 2026-12-30
 
 Segunda etapa do roteiro do chao que se move (task 55).

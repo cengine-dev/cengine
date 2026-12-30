@@ -144,6 +144,7 @@ Ler antes de executar as tarefas de arquitetura:
 | 53 | [Revisão do ciclo da rampa](53-revisao-da-rampa.md) | **done** (0.33.1) | Revisão |
 | 54 | [Ir junto com o chão](54-ir-junto.md) | **done** (0.34.0) | Mecanismo 3D |
 | 55 | [Empurrar e espremer](55-empurrar-e-espremer.md) | **done** (0.35.0) | Mecanismo 3D |
+| 56 | [O caminho que muda](56-o-caminho-que-muda.md) | **done** (0.36.0) | Mecanismo 3D |
 
 ## Candidatas e estado dos gates
 

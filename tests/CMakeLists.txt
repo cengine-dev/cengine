@@ -172,6 +172,7 @@ if(CENGINE_BUILD_NAVIGATION3D)
     "${CMAKE_CURRENT_SOURCE_DIR}/navigation3d/NavMapTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/navigation3d/PathTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/navigation3d/RampNavTest.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/navigation3d/RefreshTest.cpp"
   )
   target_link_libraries(cengine_tests PRIVATE cengine::navigation3d)
 endif()

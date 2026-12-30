@@ -58,7 +58,7 @@ Montar só um pedaço de 5 por 5 m levou 1,4 ms no rascunho, e cerca de 7 ms com
 |---|---|---|---|
 | 1 | Ir junto (**feita**, 0.34.0) | `cengine`, `diorama` | elevador e plataforma levam o corpo, parado e andando (cena 19, nova) |
 | 2 | Empurrar e esmagar (**feita**, 0.35.0) | `cengine`, `diorama` | a porta empurra, e quem não tem saída é avisado (cena 19) |
-| 3 | O caminho que muda | `cengine`, `diorama` | perseguidores mudam de rota quando a ponte some, sem tranco (cena 17) |
+| 3 | O caminho que muda (**feita**, 0.36.0) | `cengine`, `diorama` | perseguidores mudam de rota quando a ponte some, sem tranco (cena 17) |
 | 4 | O fosso | `arena` | a lista do jogo-alvo está cumprida |
 | 5 | Revisão | todos | experimental decidido, fichas de uso, revisão de saúde |
 

@@ -57,11 +57,25 @@ public:
     /// Olha um ponto a cada `cellSize`, nos dois lados. Meio raio do corpo e um bom comeco:
     /// menor custa com o quadrado, e maior que o raio pode perder uma passagem justa.
     ///
-    /// Copia o que precisa: as caixas podem ir embora depois. Se elas mudarem, monte outro.
+    /// Copia o que precisa: as caixas podem ir embora depois. Se elas mudarem, veja `refresh`.
     ///
     /// Fica vazio sem caixas, com raio, altura ou celula que nao sejam positivos, ou com
     /// mais de 4 milhoes de pontos a olhar.
     NavMap(const collision3d::Solids& solids, const Walker& walker, float cellSize = 0.2f);
+
+    /// O mundo mudou, mas so dentro de `where`: uma porta fechou, uma ponte sumiu. Refaz so esse
+    /// pedaco, e o mapa fica **igual ao montado do zero** com `solids`, que e o mundo todo de agora.
+    /// EXPERIMENTAL.
+    ///
+    ///     mapa.refresh(semAPonte, ponte);  // quando ela comeca a sair
+    ///     mapa.refresh(comAPonte, ponte);  // quando ela volta ao lugar
+    ///
+    /// `where` cobre o que saiu e o que entrou. Um bloco que vai longe pede duas chamadas, uma para
+    /// cada ponta. Enquanto ele anda, deixe-o fora do mapa: por ali nao se passa.
+    ///
+    /// O mapa nao cresce: monte-o com o mundo do tamanho que ele vai ter. Os numeros dos lugares e
+    /// das ilhas mudam. Um `Path` pedido antes continua valendo, mas pode passar por onde ja nao da.
+    void refresh(const collision3d::Solids& solids, const collision3d::Aabb& where);
 
     [[nodiscard]] std::span<const Spot> spots() const { return m_spots; }
     [[nodiscard]] uint32_t              islands() const { return m_islands; }
@@ -78,8 +92,27 @@ public:
     [[nodiscard]] Path path(const Vec3& from, const Vec3& to) const;
 
 private:
-    void place(const collision3d::Solids& solids);
-    void link(const collision3d::Solids& solids);
+    /// As celulas de uma coluna e de uma linha ate antes de outras.
+    struct Cells
+    {
+        int firstColumn;
+        int firstRow;
+        int endColumn;
+        int endRow;
+
+        [[nodiscard]] bool has(const int column, const int row) const
+        {
+            return column >= firstColumn && column < endColumn && row >= firstRow && row < endRow;
+        }
+    };
+    /// As que tem o centro a ate `reach` de `where`, ou uma a mais.
+    [[nodiscard]] Cells cellsNear(const collision3d::Aabb& where, float reach) const;
+
+    /// Acha os lugares daquelas celulas. Os outros ficam, com as suas ligacoes.
+    void place(const collision3d::Solids& solids, const Cells& cells);
+    /// Refaz as ligacoes que saem delas para +X e +Z. As outras sao da vizinha.
+    void link(const collision3d::Solids& solids, const Cells& cells);
+    void unlink(uint32_t spot, std::size_t way);
     void colour();
 
     /// Os lugares de uma celula: `m_first[c]` ate `m_first[c + 1]`.

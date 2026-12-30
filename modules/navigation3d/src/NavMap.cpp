@@ -8,6 +8,7 @@
 #include <cmath>
 #include <limits>
 #include <optional>
+#include <utility>
 
 namespace cengine::navigation3d {
 namespace {
@@ -45,10 +46,13 @@ public:
         }
     }
 
-    void gather(const Vec3& at, const float reach)
+    void gather(const Vec3& at, const float reach) { gather(Aabb{ at, at }, reach); }
+
+    void gather(const Aabb& at, const float reach)
     {
         const auto close = [&](const Aabb& box) {
-            return at.x > box.min.x - reach && at.x < box.max.x + reach && at.z > box.min.z - reach && at.z < box.max.z + reach;
+            return at.max.x > box.min.x - reach && at.min.x < box.max.x + reach && at.max.z > box.min.z - reach &&
+                   at.min.z < box.max.z + reach;
         };
         boxes.clear();
         turned.clear();
@@ -80,6 +84,12 @@ private:
     Solids            m_world;
     std::vector<Aabb> m_worldBounds;
 };
+
+/// Quanto uma rampa sobe por metro, no maximo. Zero se nao pode haver uma.
+float climbOf(const Walker& w, const Solids& solids)
+{
+    return solids.turned.empty() ? 0.0f : std::tan(std::min(w.maxSlope, 1.4f));
+}
 
 /// O `walk` com as medidas do corpo.
 Walk go(const Walker& w, const Vec3& feet, const Vec3& by, const Near& near)
@@ -208,8 +218,8 @@ NavMap::NavMap(const Solids& solids, const Walker& walker, const float cellSize)
     for (const Obb& box: solids.turned)
     {
         hold(around(box));
-        m_climb = std::tan(std::min(walker.maxSlope, 1.4f));
     }
+    m_climb = climbOf(walker, solids);
     // Na beirada do mundo o corpo ainda fica em pe com o centro meio raio para fora.
     const Vec3 out = { walker.radius * 0.5f, 0.0f, walker.radius * 0.5f };
     world = { world.min - out, world.max + out };
@@ -223,9 +233,43 @@ NavMap::NavMap(const Solids& solids, const Walker& walker, const float cellSize)
     m_columns = static_cast<int>(columns);
     m_rows = static_cast<int>(rows);
 
-    place(solids);
-    link(solids);
+    m_first.assign(cell(0, m_rows) + 1, 0);
+    const Cells all = { 0, 0, m_columns, m_rows };
+    place(solids, all);
+    link(solids, all);
     colour();
+}
+
+void NavMap::refresh(const Solids& solids, const Aabb& where)
+{
+    if (m_first.empty())
+    {
+        return;
+    }
+    // Ate onde um solido muda a resposta: o que o `place` e o `link` olham em volta de uma celula.
+    // O lugar pode estar a meia celula do centro dela.
+    const Cells placed = cellsNear(where, m_walker.radius + m_cell);
+    const Cells linked = cellsNear(where, m_walker.radius + m_cell * 3.5f);
+    if (linked.firstColumn >= linked.endColumn || linked.firstRow >= linked.endRow)
+    {
+        return;
+    }
+    // So o que essas celulas alcancam. O resto do mundo nao entra na conta.
+    Near nearby(solids);
+    nearby.gather(where, (m_walker.radius + m_cell * 5.0f) * 2.0f);
+    m_climb = climbOf(m_walker, solids);
+    place(nearby.solids(), placed);
+    link(nearby.solids(), linked);
+    colour();
+}
+
+NavMap::Cells NavMap::cellsNear(const Aabb& where, const float reach) const
+{
+    const auto at = [this](const float along, const float corner, const int most) {
+        return static_cast<int>(std::clamp(std::floor((along - corner) / m_cell), 0.0f, static_cast<float>(most)));
+    };
+    return { at(where.min.x - reach, m_corner.x, m_columns), at(where.min.z - reach, m_corner.z, m_rows),
+             at(where.max.x + reach + m_cell, m_corner.x, m_columns), at(where.max.z + reach + m_cell, m_corner.z, m_rows) };
 }
 
 std::size_t NavMap::cell(const int column, const int row) const
@@ -233,17 +277,36 @@ std::size_t NavMap::cell(const int column, const int row) const
     return static_cast<std::size_t>(row) * static_cast<std::size_t>(m_columns) + static_cast<std::size_t>(column);
 }
 
-void NavMap::place(const Solids& solids)
+void NavMap::place(const Solids& solids, const Cells& cells)
 {
+    // Os lugares ficam na ordem das celulas. Os que ja havia mudam de numero, e as ligacoes tambem.
+    const auto            oldFirst = std::exchange(m_first, {});
+    const auto            oldSpots = std::exchange(m_spots, {});
+    const auto            oldExact = std::exchange(m_exact, {});
+    const auto            oldLedge = std::exchange(m_ledge, {});
+    std::vector<uint32_t> renumbered(oldSpots.size(), kNone);
+
     Near               near(solids);
     std::vector<float> tops;
-    m_first.reserve(cell(0, m_rows) + 1);
+    m_first.reserve(oldFirst.size());
+    m_spots.reserve(oldSpots.size());
     for (int row = 0; row < m_rows; ++row)
     {
         for (int column = 0; column < m_columns; ++column)
         {
             const std::size_t first = m_spots.size();
             m_first.push_back(static_cast<uint32_t>(first));
+            if (!cells.has(column, row))
+            {
+                for (uint32_t i = oldFirst[cell(column, row)]; i < oldFirst[cell(column, row) + 1]; ++i)
+                {
+                    renumbered[i] = static_cast<uint32_t>(m_spots.size());
+                    m_spots.push_back(oldSpots[i]);
+                    m_exact.push_back(oldExact[i]);
+                    m_ledge.push_back(oldLedge[i]);
+                }
+                continue;
+            }
 
             const Vec3 centre = m_corner + Vec3{ (static_cast<float>(column) + 0.5f) * m_cell, 0.0f,
                                                  (static_cast<float>(row) + 0.5f) * m_cell };
@@ -288,6 +351,7 @@ void NavMap::place(const Solids& solids)
                         Spot spot = { .position = at };
                         spot.neighbours.fill(kNone);
                         m_spots.push_back(spot);
+                        m_exact.push_back(0);
                         m_ledge.push_back(!supported(m_walker, at, near));
                     }
                     break;
@@ -296,17 +360,34 @@ void NavMap::place(const Solids& solids)
         }
     }
     m_first.push_back(static_cast<uint32_t>(m_spots.size()));
+    for (Spot& spot: m_spots)
+    {
+        for (uint32_t& next: spot.neighbours)
+        {
+            next = next == kNone ? kNone : renumbered[next]; // quem sumiu nao tem numero
+        }
+    }
 }
 
-void NavMap::link(const Solids& solids)
+void NavMap::unlink(const uint32_t spot, const std::size_t way)
+{
+    const uint32_t other = std::exchange(m_spots[spot].neighbours[way], kNone);
+    m_exact[spot] &= static_cast<uint8_t>(~(1u << way));
+    if (other != kNone)
+    {
+        m_spots[other].neighbours[way ^ 1] = kNone;
+        m_exact[other] &= static_cast<uint8_t>(~(1u << (way ^ 1)));
+    }
+}
+
+void NavMap::link(const Solids& solids, const Cells& cells)
 {
     Near near(solids);
-    m_exact.assign(m_spots.size(), 0);
     Walker careful = m_walker;
     careful.stepHeight = std::max(0.0f, m_walker.stepHeight - m_walker.radius * 0.125f * m_climb);
-    for (int row = 0; row < m_rows; ++row)
+    for (int row = cells.firstRow; row < cells.endRow; ++row)
     {
-        for (int column = 0; column < m_columns; ++column)
+        for (int column = cells.firstColumn; column < cells.endColumn; ++column)
         {
             const std::size_t here = cell(column, row);
             if (m_first[here] == m_first[here + 1])
@@ -317,6 +398,10 @@ void NavMap::link(const Solids& solids)
             near.gather(m_spots[m_first[here]].position, m_walker.radius + m_cell * 3.0f);
             for (std::size_t way = 0; way < 8; way += 2) // a outra metade e a volta
             {
+                for (uint32_t a = m_first[here]; a < m_first[here + 1]; ++a)
+                {
+                    unlink(a, way);
+                }
                 const int c = column + kAround[way][0];
                 const int r = row + kAround[way][1];
                 if (c < 0 || c >= m_columns || r < 0 || r >= m_rows)
@@ -360,6 +445,7 @@ void NavMap::link(const Solids& solids)
 
 void NavMap::colour()
 {
+    m_islands = 0;
     std::vector<bool>     seen(m_spots.size(), false);
     std::vector<uint32_t> pending;
     for (uint32_t start = 0; start < m_spots.size(); ++start)
