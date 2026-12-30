@@ -328,3 +328,253 @@ TEST(CarryTest, LevadoPorQualquerLugarNuncaEntraNoQueEParado)
     }
     EXPECT_EQ(levados, 60 * 300);
 }
+
+// ---- Empurrar e espremer
+
+namespace {
+
+/// Uma sala com chao, e uma porta de 0,4 m que corre para +X, a partir de `x`.
+Lugar comPorta(const float x, const float velocidade)
+{
+    return { .retas = { { { x - 0.4f, 0, -1 }, { x, 3, 1 } }, { { -30, -1, -30 }, { 30, 0, 30 } } },
+             .anda = { { .by = { velocidade * kDt, 0, 0 } } } };
+}
+
+/// Um passo em que o bloco que espremer alguem fica parado. Devolve se algum ficou.
+bool passoQuePara(Lugar& l, const Vec3& v = {})
+{
+    const auto pedido = l.anda;
+    bool       parou = false;
+    for (std::size_t vez = 0; vez <= pedido.size(); ++vez)
+    {
+        const Ride r = carry(standing(l.pes, kAltura, kRaio), l.solidos(), l.anda);
+        if (!r.squeezedBy)
+        {
+            break;
+        }
+        l.anda[*r.squeezedBy].by = {};
+        parou = true;
+    }
+    l.passo(v);
+    l.anda = pedido;
+    return parou;
+}
+
+/// Quanto o corpo esta dentro de qualquer coisa, ande ela ou nao.
+float dentro(const Lugar& l)
+{
+    Lugar tudo = l;
+    tudo.anda.clear();
+    return tudo.invasao();
+}
+
+} // namespace
+
+TEST(CarryTest, APortaEmpurraEEspremeSoQuandoNaoCabeMais)
+{
+    for (const float v: { 0.5f, 1.5f, 6.0f, 30.0f, 200.0f })
+    {
+        Lugar l = comPorta(-3.0f, v);
+        l.retas.push_back({ { 3, 0, -2 }, { 4, 3, 2 } });
+        l.pes = { 0.5f, 0, 0.2f };
+        bool espremeu = false;
+        for (int i = 0; i < 2000 && !espremeu; ++i)
+        {
+            const float porta = l.retas[0].max.x;
+            espremeu = passoQuePara(l);
+            ASSERT_LT(dentro(l), 5e-3f) << v;
+            ASSERT_GE(l.pes.x, l.retas[0].max.x + kRaio - 5e-3f) << v; // nunca do outro lado
+            if (espremeu)
+            {
+                // Este passo nao cabia, e parou antes dele: sobra menos que um passo.
+                EXPECT_GE(3.0f - porta, 2 * kRaio - 5e-3f) << v;
+                EXPECT_LT(3.0f - porta - v * kDt, 2 * kRaio + 5e-3f) << v;
+                EXPECT_EQ(l.retas[0].max.x, porta) << v;
+            }
+        }
+        EXPECT_TRUE(espremeu) << v;
+        EXPECT_NEAR(l.pes.z, 0.2f, 1e-2f); // reto, sem escorregar de lado
+    }
+}
+
+TEST(CarryTest, ContraUmaParedeTortaOCorpoEscorrega)
+{
+    for (const float graus: { 25.0f, 45.0f, 70.0f })
+    {
+        for (const float v: { 1.0f, 8.0f })
+        {
+            // A parede foge da porta, e o corpo sai pela ponta larga.
+            Lugar l = comPorta(-3.0f, v);
+            l.retas[0] = { { -3.4f, 0, -20 }, { -3, 3, 20 } };
+            l.giradas = { { { 2, 1.5f, 0 }, { 0.2f, 1.5f, 40 }, fromAxisAngle({ 0, 1, 0 }, graus * kGrau) } };
+            l.pes = { -1, 0, 0 };
+            const float antes = l.pes.z;
+            while (l.retas[0].max.x < 2.0f)
+            {
+                ASSERT_FALSE(passoQuePara(l)) << graus << " graus, a " << v << ", porta em " << l.retas[0].max.x;
+                ASSERT_LT(dentro(l), 5e-3f);
+            }
+            EXPECT_GT(std::fabs(l.pes.z - antes), 0.5f) << graus;
+        }
+    }
+}
+
+TEST(CarryTest, APortaContraOCorpoDeLadoEDeQuina)
+{
+    // Pela beirada da porta, o corpo sai de lado e ela passa.
+    Lugar l = comPorta(-2.0f, 2.0f);
+    l.pes = { 0, 0, 1.3f }; // a porta acaba em z = 1
+    for (int i = 0; i < 240; ++i)
+    {
+        ASSERT_FALSE(passoQuePara(l));
+        ASSERT_LT(dentro(l), 5e-3f);
+    }
+    EXPECT_GT(l.retas[0].min.x, l.pes.x + 1.0f);
+    EXPECT_GE(l.pes.z, 1.0f + kRaio - 5e-3f);
+    EXPECT_LT(l.pes.z, 1.0f + kRaio + 0.05f);
+
+    // Quem se afasta, ou passa ao lado sem encostar, nao empurra ninguem.
+    Lugar longe = comPorta(-0.5f, -3.0f);
+    longe.passo();
+    EXPECT_EQ(length(longe.levado.displacement), 0.0f);
+    Lugar aoLado = comPorta(-0.5f, 60.0f);
+    aoLado.pes = { 0.5f, 0, 1.6f };
+    aoLado.passo();
+    EXPECT_EQ(length(aoLado.levado.displacement), 0.0f);
+}
+
+TEST(CarryTest, AndarContraAPortaNaoAAtravessa)
+{
+    for (const float corre: { 4.0f, 60.0f })
+    {
+        Lugar l = comPorta(-3.0f, 3.0f);
+        l.retas.push_back({ { 3, 0, -9 }, { 4, 3, 9 } });
+        l.retas[0].min.z = -9;
+        l.retas[0].max.z = 9;
+        int espremido = 0;
+        for (int i = 0; i < 400; ++i)
+        {
+            espremido += passoQuePara(l, { -corre, 0, 0.5f });
+            ASSERT_LT(dentro(l), 5e-3f);
+            ASSERT_GE(l.pes.x, l.retas[0].max.x + kRaio - 5e-3f);
+        }
+        EXPECT_GT(espremido, 100);
+    }
+}
+
+TEST(CarryTest, OTetoQueDesceEOElevadorQueSobe)
+{
+    // Bem embaixo, espreme na altura do corpo.
+    const std::vector<Aabb> sala = { { { -1, 2.5f, -1 }, { 1, 3, 1 } }, { { -9, -1, -9 }, { 9, 0, 9 } } };
+    for (const float v: { 0.5f, 8.0f })
+    {
+        Lugar l{ .retas = sala, .anda = { { .by = { 0, -v * kDt, 0 } } }, .pes = { 0.2f, 0, 0 } };
+        int   espremido = 0;
+        for (int i = 0; i < 300; ++i)
+        {
+            espremido += passoQuePara(l);
+            ASSERT_LT(dentro(l), 5e-3f);
+        }
+        EXPECT_GT(espremido, 50);
+        EXPECT_GE(l.retas[0].min.y, kAltura - 5e-3f);
+        EXPECT_LT(l.retas[0].min.y, kAltura + v * kDt + 5e-3f);
+        EXPECT_NEAR(l.pes.x, 0.2f, 1e-2f);
+    }
+    // So com a cabeca na beirada, ela escorrega para fora e o teto passa.
+    Lugar beirada{ .retas = sala, .anda = { { .by = { 0, -kDt, 0 } } }, .pes = { 1.25f, 0, 0 } };
+    while (beirada.retas[0].min.y > 0.5f)
+    {
+        ASSERT_FALSE(passoQuePara(beirada));
+        ASSERT_LT(dentro(beirada), 5e-3f);
+    }
+    EXPECT_NEAR(beirada.pes.x, 1.0f + kRaio, 1e-2f);
+
+    // Quem sobe num elevador e espremido por ele, e nao pelo teto parado.
+    Lugar sobe{ .retas = { { { -1, -0.2f, -1 }, { 1, 0, 1 } }, { { -1, 4, -1 }, { 1, 5, 1 } } },
+                .anda = { { .by = { 0, 2.0f * kDt, 0 } } } };
+    int   espremido = 0;
+    for (int i = 0; i < 120; ++i)
+    {
+        espremido += passoQuePara(sobe);
+        ASSERT_LT(dentro(sobe), 5e-3f);
+        ASSERT_TRUE(sobe.noChao);
+    }
+    EXPECT_GT(espremido, 30);
+    EXPECT_NEAR(sobe.pes.y, 4.0f - kAltura, 2.0f * kDt + 5e-3f);
+}
+
+TEST(CarryTest, EmpurradoNoArENoMeioDeDois)
+{
+    Lugar l = comPorta(-0.5f, 5.0f);
+    l.pes = { 0, 1, 0 };
+    l.passo();
+    EXPECT_FALSE(l.levado.on);
+    EXPECT_GE(l.pes.x, l.retas[0].max.x + kRaio - 5e-3f);
+
+    // Duas portas que se fecham: quem esta no meio e espremido por uma delas.
+    Lugar duas = comPorta(-2.0f, 1.0f);
+    duas.retas.push_back({ { 2, 0, -1 }, { 2.4f, 3, 1 } });
+    duas.anda.push_back({ .box = 2, .by = { -kDt, 0, 0 } });
+    int espremido = 0;
+    for (int i = 0; i < 200; ++i)
+    {
+        espremido += passoQuePara(duas);
+        ASSERT_LT(dentro(duas), 5e-3f);
+    }
+    EXPECT_GT(espremido, 20);
+    EXPECT_NEAR(duas.retas[2].min.x - duas.retas[0].max.x, 2 * kRaio, 2 * kDt + 5e-3f);
+}
+
+// A regra da etapa: ou o corpo esta livre, ou o jogo foi avisado.
+TEST(CarryTest, EmLugaresSorteadosOuEstaLivreOuFoiAvisado)
+{
+    std::mt19937 sorte(23);
+    const auto   entre = [&](const float a, const float b) { return std::uniform_real_distribution<float>(a, b)(sorte); };
+    int          espremidos = 0;
+    int          empurrados = 0;
+    for (int mundo = 0; mundo < 150; ++mundo)
+    {
+        Lugar l{ .retas = { { { -900, -1, -900 }, { 900, 0, 900 } } } };
+        for (int i = 0; i < 12; ++i)
+        {
+            const float a = entre(0, 6.28f);
+            const Vec3  onde = Vec3{ std::cos(a), 0, std::sin(a) } * entre(2, 6) + Vec3{ 0, 1.5f, 0 };
+            const Vec3  meia = { entre(0.1f, 1.5f), 1.5f, entre(0.1f, 1.5f) };
+            const bool  anda = i % 3 == 0;
+            if (i % 2)
+            {
+                l.giradas.push_back({ onde, meia, fromAxisAngle({ 0, 1, 0 }, entre(0, 3)) });
+            }
+            else
+            {
+                l.retas.push_back({ onde - meia, onde + meia });
+            }
+            if (anda)
+            {
+                l.anda.push_back({ .box = (i % 2 ? l.giradas.size() : l.retas.size()) - 1, .turned = i % 2 != 0 });
+            }
+        }
+        Vec3 rumo = {};
+        for (int i = 0; i < 400; ++i)
+        {
+            if (i % 50 == 0)
+            {
+                const float b = entre(0, 6.28f);
+                rumo = Vec3{ std::cos(b), 0, std::sin(b) } * entre(0, 5);
+                for (Mover& m: l.anda)
+                {
+                    // Quase sempre para cima do corpo, devagar e depressa.
+                    const Vec3 onde = m.turned ? l.giradas[m.box].center : (l.retas[m.box].min + l.retas[m.box].max) * 0.5f;
+                    const Vec3 ate = l.pes + Vec3{ entre(-2, 2), 0, entre(-2, 2) } - onde;
+                    m.by = Vec3{ ate.x, 0, ate.z } * (entre(0.2f, 3.0f) * kDt);
+                }
+            }
+            espremidos += passoQuePara(l, rumo);
+            empurrados += !l.levado.on && length(l.levado.displacement) > 1e-4f;
+            ASSERT_LT(dentro(l), 5e-3f) << "mundo " << mundo << ", passo " << i;
+            ASSERT_LT(std::fabs(l.pes.y), 5e-3f) << "mundo " << mundo << ", passo " << i;
+        }
+    }
+    EXPECT_GT(espremidos, 500);
+    EXPECT_GT(empurrados, 2000);
+}

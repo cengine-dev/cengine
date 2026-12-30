@@ -6,16 +6,23 @@
 #include <optional>
 #include <span>
 
-// O chao que se move: elevador, plataforma, rampa que anda. EXPERIMENTAL.
+// O que se move: elevador, plataforma, porta de correr, prensa. EXPERIMENTAL.
 //
 // A cada passo, nesta ordem:
 //
-//     const Mover anda[] = { { .box = 7, .by = velocidade * dt } };
-//     corpo = corpo + carry(emPe(corpo), solidos, anda).displacement; // 1. leva os corpos
-//     caixas[7] = ...                                                 // 2. os blocos andam
-//     walk(...)                                                       // 3. os corpos andam, como sempre
+//     Mover anda[] = { { .box = 7, .by = velocidade * dt } };
+//     const Ride r = carry(emPe(corpo), solidos, anda); // 1. leva e empurra os corpos
+//     if (r.squeezedBy)
+//         ...                                           //    nao coube: o jogo decide
+//     corpo = corpo + r.displacement;
+//     caixas[7] = ...                                   // 2. os blocos andam
+//     walk(...)                                         // 3. os corpos andam, como sempre
 //
 // Fora da ordem, quem esta em cima fica um passo para tras do chao, e treme.
+//
+// **Quem fica espremido** o jogo resolve antes de o bloco andar. Ou o bloco para: `by` vira zero, e
+// pergunta-se de novo, por todos os corpos. Ou o corpo sai dali, porque morreu. Andando os dois, o
+// bloco entra no corpo, e o `walk` o cospe para qualquer lado.
 
 namespace cengine::collision3d {
 
@@ -29,18 +36,23 @@ struct Mover
 
 struct Ride
 {
-    Vec3                       displacement = {}; ///< quanto o corpo e levado
+    Vec3                       displacement = {}; ///< quanto o corpo e levado e empurrado
     std::optional<std::size_t> on;                ///< qual dos `movers` o leva. Nenhum: o chao dele nao anda
+    std::optional<std::size_t> squeezedBy;        ///< qual dos `movers` o espreme: ele nao tem para onde ir
 };
 
-/// Quanto levar uma capsula em pe para ela ir junto com o que a apoia. `solids` e o lugar
-/// **antes** de os blocos andarem, com eles dentro.
+/// Para onde vai uma capsula em pe quando os blocos em volta dela andam. `solids` e o lugar
+/// **antes** de eles andarem, com eles dentro.
 ///
-/// Leva quem o `walk` diria estar no chao em cima do bloco: use o mesmo `maxSlope`. Apoiado em
-/// dois, vale o que o deixa mais alto, e entre iguais o que esta mais sob o centro.
+/// **Leva** quem o `walk` diria estar no chao em cima do bloco: use o mesmo `maxSlope`. Apoiado em
+/// dois, vale o que o deixa mais alto, e entre iguais o que esta mais sob o centro. Levado contra
+/// uma parede, o corpo fica nela, e o chao passa por baixo.
 ///
-/// O que e parado segura: levado contra uma parede, o corpo fica nela, e o chao passa por baixo.
-/// O que anda nao segura nem empurra aqui.
+/// **Empurra** quem esta no caminho, e nunca passa por ele, por mais rapido que va. Contra uma
+/// parede torta ou uma quina o corpo escorrega para o lado, e sobe no que for mais baixo que o raio.
+///
+/// **Espreme** quem nao tem saida: `squeezedBy` diz qual bloco, e `displacement` e so ate onde coube.
+/// Entre dois quase paralelos, a menos de uns 15 graus, tambem conta como sem saida.
 ///
 /// Quem pula, ou sai andando, **nao** leva a velocidade do chao. Se o jogo quiser, ela e
 /// `displacement / dt`.
