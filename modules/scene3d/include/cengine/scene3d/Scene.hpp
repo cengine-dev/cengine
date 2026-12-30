@@ -16,6 +16,7 @@
 //     # uma coluna, com a tocha dela
 //     object coluna  mesh=coluna.bin material=pedra at=-3,0,-4
 //     box    coluna  min=-3.5,0,-4.5 max=-2.5,1.5,-3.5
+//     block  rampa   at=0,1,2 size=3,0.5,6 rotation=0.13,0,0,0.991
 //     light  tocha   at=-3,1.85,-4 color=1,0.55,0.15 intensity=14 range=5
 //     point  portao  at=-6,0,-7 yaw=180
 //
@@ -54,6 +55,13 @@ struct Box
     collision3d::Aabb bounds = {};
 };
 
+/// `block NOME at=x,y,z size=x,y,z [rotation=x,y,z,w]`: uma caixa girada, com `at` no meio dela
+struct Block
+{
+    std::string      name;
+    collision3d::Obb shape = {};
+};
+
 /// `light NOME at=x,y,z color=r,g,b intensity=N range=N`
 struct Light
 {
@@ -78,6 +86,7 @@ struct Scene
     std::vector<Material> materials;
     std::vector<Object>   objects;
     std::vector<Box>      boxes;
+    std::vector<Block>    blocks;
     std::vector<Light>    lights;
     std::vector<Point>    points;
 };

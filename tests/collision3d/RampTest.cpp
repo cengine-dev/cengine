@@ -202,6 +202,26 @@ TEST(RampTest, DoChaoAoPatamarEDeVoltaSemTranco)
     }
 }
 
+// Apoiado pela ponta redonda na quina de uma caixa reta, com o topo dela acima dos pes: e
+// como se chega quando a rampa acaba ao lado dela.
+TEST(RampTest, DaRampaParaAQuinaDeUmaCaixaContinuaNoChao)
+{
+    std::vector<Aabb> retas = kChao;
+    retas.push_back({ { 0.0f, 0.0f, -3.0f }, { 3.0f, 1.0f, 3.0f } });
+    const std::vector<Obb> longe = { rampa({ -10.0f, 0.0f, 0.0f }, 30.0f, 2.0f, 2.0f) };
+    const Solids           lugar = { retas, longe };
+    const float            fora = 0.15f;
+    Corpo                  c{ .pes = { -fora, 1.0f - kRaio + std::sqrt(kRaio * kRaio - fora * fora), 0.0f } };
+    c.andar({}, lugar);
+    EXPECT_TRUE(c.noChao);
+    for (int i = 0; i < 30; ++i)
+    {
+        c.andar({ 2.0f, 0.0f, 0.0f }, lugar);
+        ASSERT_TRUE(c.noChao) << i;
+    }
+    EXPECT_NEAR(c.pes.y, 1.0f, 1e-4f);
+}
+
 TEST(RampTest, SobeEscadaGiradaEDaRampaParaODegrau)
 {
     // Uma escada inteira girada de 30 graus, e dela uma rampa.
@@ -270,6 +290,7 @@ TEST(RampTest, PasseioPorRampasSorteadas)
         const float  degrau = mundo % 2 == 0 ? kDegrau : 0.0f;
         Corpo        c{ .pes = { 0.0f, 9.0f, 0.0f } };
         Vec3         rumo = {};
+        int          noArParado = 0;
         for (int i = 0; i < 900; ++i)
         {
             if (i % 45 == 0)
@@ -285,6 +306,9 @@ TEST(RampTest, PasseioPorRampasSorteadas)
             const Vec3 d = c.andar(rumo, lugar, degrau);
             ASSERT_LT(c.invasao(lugar), 5e-3f) << "mundo " << mundo << ", passo " << i;
             ASSERT_GT(c.pes.y, -5e-3f) << "mundo " << mundo << ", passo " << i;
+            // Quem nao esta no chao esta caindo, e nao apoiado sem saber.
+            noArParado = !c.noChao && std::fabs(d.y) < 1e-5f ? noArParado + 1 : 0;
+            ASSERT_LT(noArParado, 3) << "mundo " << mundo << ", passo " << i;
             if (antes && c.noChao)
             {
                 // Um passo sobe no maximo a rampa de 45 graus, ou um degrau por quarto de raio.

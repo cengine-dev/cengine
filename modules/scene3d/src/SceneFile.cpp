@@ -118,6 +118,8 @@ public:
         if (const auto n = numbers<4>(key, false))
         {
             into = { (*n)[0], (*n)[1], (*n)[2], (*n)[3] };
+            const float size = std::sqrt(into.x * into.x + into.y * into.y + into.z * into.z + into.w * into.w);
+            require(std::fabs(size - 1.0f) < 1e-3f, "'rotation' is not a unit quaternion");
         }
     }
 
@@ -214,11 +216,18 @@ void readObject(Fields& fields, Object& object)
     fields.rotation("rotation", object.transform.rotation);
     fields.vector("scale", object.transform.scale, false);
 
-    const math3d::Quat& q = object.transform.rotation;
-    const float         size = std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
-    fields.require(std::fabs(size - 1.0f) < 1e-3f, "'rotation' is not a unit quaternion");
     const Vec3& s = object.transform.scale;
     fields.require(s.x != 0.0f && s.y != 0.0f && s.z != 0.0f, "'scale' has a zero");
+}
+
+void readBlock(Fields& fields, Block& block)
+{
+    Vec3 size = {};
+    fields.vector("at", block.shape.center, true);
+    fields.vector("size", size, true);
+    fields.rotation("rotation", block.shape.rotation);
+    fields.require(size.x > 0.0f && size.y > 0.0f && size.z > 0.0f, "'size' must be above zero on every axis");
+    block.shape.half = size * 0.5f;
 }
 
 void readBox(Fields& fields, Box& box)
@@ -292,6 +301,10 @@ std::string readLine(const std::string_view kind, const std::string_view rest, S
     if (kind == "box")
     {
         return readItem(rest, scene.boxes, readBox);
+    }
+    if (kind == "block")
+    {
+        return readItem(rest, scene.blocks, readBlock);
     }
     if (kind == "light")
     {

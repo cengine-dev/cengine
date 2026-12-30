@@ -29,6 +29,7 @@ TEST(SceneTest, LeTodosOsTiposDeLinha)
                            "material pedra colorMap=cripta/pedra.tex normalMap=cripta/relevo.tex tint=1,0.9,0.8\n"
                            "object coluna mesh=coluna.bin material=pedra at=-3,0,-4 rotation=0,1,0,0 scale=1,1.5,1\n"
                            "box    coluna min=-3.5,0,-4.5 max=-2.5,1.5,-3.5   # onde se bate\n"
+                           "block  rampa  at=0,1,2 size=3,0.5,6 rotation=0,0.6,0,0.8\n"
                            "light  tocha  at=-3,1.85,-4 color=1,0.55,0.15 intensity=14 range=5\n"
                            "point  portao at=-6,0,-7\n"
                            "point  nasce  at=0,0,6 yaw=180\n");
@@ -55,6 +56,12 @@ TEST(SceneTest, LeTodosOsTiposDeLinha)
     ASSERT_EQ(r.scene.boxes.size(), 1u);
     EXPECT_EQ(r.scene.boxes[0].bounds.min.x, -3.5f);
     EXPECT_EQ(r.scene.boxes[0].bounds.max.y, 1.5f);
+
+    ASSERT_EQ(r.scene.blocks.size(), 1u);
+    EXPECT_EQ(r.scene.blocks[0].name, "rampa");
+    EXPECT_EQ(r.scene.blocks[0].shape.center.z, 2.0f);
+    EXPECT_EQ(r.scene.blocks[0].shape.half.y, 0.25f);
+    EXPECT_EQ(r.scene.blocks[0].shape.rotation.y, 0.6f);
 
     ASSERT_EQ(r.scene.lights.size(), 1u);
     EXPECT_EQ(r.scene.lights[0].position.y, 1.85f);
@@ -129,6 +136,9 @@ TEST(SceneTest, ErroDizALinhaEOQueHaNela)
         { "box a min=0,0,nan max=1,1,1", "'min' needs 3 numbers, got '0,0,nan'" },
         { "box a min=0,0,0 max=1,1,1e99", "'max' needs 3 numbers, got '1,1,1e99'" },
         { "box a min=0,0,0 max=1,0,1", "'min' must be below 'max' on every axis" },
+        { "block a at=0,0,0", "missing field 'size'" },
+        { "block a at=0,0,0 size=1,0,1", "'size' must be above zero on every axis" },
+        { "block a at=0,0,0 size=1,1,1 rotation=0,0,0,2", "'rotation' is not a unit quaternion" },
         { "object a at=0,0,0", "missing field 'mesh'" },
         { "object a mesh=a.bin rotation=0,0,0,2", "'rotation' is not a unit quaternion" },
         { "object a mesh=a.bin scale=1,0,1", "'scale' has a zero" },

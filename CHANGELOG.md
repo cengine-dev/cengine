@@ -5,6 +5,27 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.33.0] - 2026-12-29
+
+Terceira etapa do roteiro da rampa (task 52).
+
+### Added
+
+- **O mapa conhece rampa** (EXPERIMENTAL): o `NavMap` recebe `Solids`, e `Walker::maxSlope` diz
+  o que o corpo sobe. Muro na diagonal tambem se contorna.
+- **`scene3d`: a linha `block`**, uma caixa girada, em `Scene::blocks`. As outras linhas nao
+  mudam.
+
+### Changed
+
+- O `NavMap` recebe `Solids` onde recebia uma lista de `Aabb`. A lista vira `Solids` sozinha.
+- `Walk::stepped` conta tambem o degrau que se sobe com o corpo encostado numa rampa.
+
+### Fixed
+
+- `walk`: com um bloco girado no lugar, quem se apoiava na quina de uma caixa reta podia ficar
+  parado no ar, sem estar no chao nem cair.
+
 ## [0.32.0] - 2026-12-29
 
 Segunda etapa do roteiro da rampa (task 51).

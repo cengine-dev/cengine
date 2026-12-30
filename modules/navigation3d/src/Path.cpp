@@ -65,7 +65,12 @@ bool NavMap::sees(const Vec3& feet, const uint32_t from, const uint32_t to) cons
         const bool  alongX = x < z;
         column += alongX ? stepX : 0;
         row += alongX ? 0 : stepZ;
-        at = m_spots[at].neighbours[alongX ? (stepX > 0 ? 0 : 1) : (stepZ > 0 ? 2 : 3)];
+        const std::size_t side = alongX ? (stepX > 0 ? 0 : 1) : (stepZ > 0 ? 2 : 3);
+        if ((m_exact[at] >> side & 1u) != 0)
+        {
+            return false;
+        }
+        at = m_spots[at].neighbours[side];
         if (at == kNone)
         {
             return false;

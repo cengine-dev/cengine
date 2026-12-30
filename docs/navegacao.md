@@ -11,7 +11,7 @@ A `collision3d` vem junto.
 ## 1. O mapa: `NavMap`
 
 **Para que serve.** Saber onde um corpo fica em pé e para onde sai dali. Você dá as caixas da colisão e as medidas do
-corpo. Escada, beirada, ponte e passagem estreita aparecem sozinhas: ninguém declara nada.
+corpo. Escada, rampa, beirada, ponte e passagem estreita aparecem sozinhas: ninguém declara nada.
 
 ```cpp
 #include <cengine/navigation3d/Follower.hpp>   // traz o NavMap junto
@@ -24,6 +24,7 @@ const NavMap mapa{ caixas, corpo };            // ao carregar o lugar, uma vez
 |---|---|---|
 | `radius`, `height` | 0,4 e 1,8 | o corpo. **Cada tamanho pede um mapa:** o grande não passa onde o pequeno passa |
 | `stepHeight` | 0,35 | o degrau que ele sobe andando. Use o mesmo no `walk` |
+| `maxSlope` | 45 graus, em radianos | a rampa mais inclinada que ele sobe. Use o mesmo no `walk` |
 | `cellSize` | 0,2 | de quanto em quanto se olha o chão. Dobrar deixa cerca de quatro vezes mais leve |
 
 **Que célula usar.** Meio raio é um bom começo, e o raio inteiro ainda acha passagens retas com 1 cm de sobra. Acima
@@ -31,6 +32,8 @@ do raio, uma passagem justa pode sumir.
 
 **Quanto custa.** Montar leva de 12 a 39 ms numa fase da `arena`, e 175 ms em 40 x 40 m com 200 caixas. **Monte ao
 carregar, e nunca no meio do jogo.** Se várias partidas usam o mesmo lugar, divida o mesmo mapa.
+
+**Com rampas:** passe `Solids{ caixas, giradas }`. Cada rampa de 3 x 4 m soma uns 30 ms.
 
 **Cuidado.** O mapa não muda depois de pronto. Se uma porta abrir, monte outro.
 

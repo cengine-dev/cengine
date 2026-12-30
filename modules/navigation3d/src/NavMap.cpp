@@ -1,11 +1,13 @@
 #include <cengine/navigation3d/NavMap.hpp>
 
 #include <cengine/collision3d/Contact.hpp>
+#include <cengine/collision3d/Sweep.hpp>
 #include <cengine/collision3d/Walk.hpp>
 
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <optional>
 
 namespace cengine::navigation3d {
 namespace {
@@ -20,33 +22,86 @@ constexpr int kAround[8][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1
 
 float aside(const Vec3& a, const Vec3& b) { return std::hypot(a.x - b.x, a.z - b.z); }
 
-/// As caixas que um corpo pode tocar a ate `reach` dali. Sem isto, cada pergunta olharia o
-/// mundo todo.
-void gather(std::vector<Aabb>& near, const std::span<const Aabb> solids, const Vec3& at, const float reach)
+/// A caixa reta em volta de um bloco girado.
+Aabb around(const Obb& box)
 {
-    near.clear();
-    for (const Aabb& box: solids)
+    const Vec3 x = rotate(box.rotation, { box.half.x, 0.0f, 0.0f });
+    const Vec3 y = rotate(box.rotation, { 0.0f, box.half.y, 0.0f });
+    const Vec3 z = rotate(box.rotation, { 0.0f, 0.0f, box.half.z });
+    const Vec3 half = { std::fabs(x.x) + std::fabs(y.x) + std::fabs(z.x), std::fabs(x.y) + std::fabs(y.y) + std::fabs(z.y),
+                        std::fabs(x.z) + std::fabs(y.z) + std::fabs(z.z) };
+    return { box.center - half, box.center + half };
+}
+
+/// O que um corpo pode tocar perto de um ponto. Sem isto, cada pergunta olharia o mundo todo.
+class Near
+{
+public:
+    explicit Near(const Solids& world) : m_world(world)
     {
-        if (at.x > box.min.x - reach && at.x < box.max.x + reach && at.z > box.min.z - reach && at.z < box.max.z + reach)
+        for (const Obb& box: world.turned)
         {
-            near.push_back(box);
+            m_worldBounds.push_back(around(box));
         }
     }
+
+    void gather(const Vec3& at, const float reach)
+    {
+        const auto close = [&](const Aabb& box) {
+            return at.x > box.min.x - reach && at.x < box.max.x + reach && at.z > box.min.z - reach && at.z < box.max.z + reach;
+        };
+        boxes.clear();
+        turned.clear();
+        bounds.clear();
+        for (const Aabb& box: m_world.boxes)
+        {
+            if (close(box))
+            {
+                boxes.push_back(box);
+            }
+        }
+        for (std::size_t i = 0; i < m_worldBounds.size(); ++i)
+        {
+            if (close(m_worldBounds[i]))
+            {
+                turned.push_back(m_world.turned[i]);
+                bounds.push_back(m_worldBounds[i]);
+            }
+        }
+    }
+
+    [[nodiscard]] Solids solids() const { return { boxes, turned }; }
+
+    std::vector<Aabb> boxes;
+    std::vector<Obb>  turned;
+    std::vector<Aabb> bounds; ///< em volta de cada um de `turned`
+
+private:
+    Solids            m_world;
+    std::vector<Aabb> m_worldBounds;
+};
+
+/// O `walk` com as medidas do corpo.
+Walk go(const Walker& w, const Vec3& feet, const Vec3& by, const Near& near)
+{
+    return walk(standing(feet, w.height, w.radius), by, 1.0f, near.solids(), w.stepHeight, w.maxSlope);
 }
 
 /// O `walk` nao serve para isto: entalado sob uma laje baixa, ele so nao anda.
-bool fits(const Walker& w, const Vec3& feet, const std::span<const Aabb> near)
+bool fits(const Walker& w, const Vec3& feet, const Near& near)
 {
-    return std::none_of(near.begin(), near.end(), [&](const Aabb& box) {
+    const auto touches = [&](const auto& box) {
         const auto touch = contact(standing(feet, w.height, w.radius), box);
         return touch && touch->depth > w.radius * 0.01f;
-    });
+    };
+    return std::ranges::none_of(near.boxes, touches) && std::ranges::none_of(near.turned, touches);
 }
 
 /// Quem persegue `to` a partir de `from` chega? Mira de novo a cada passo, porque numa fresta se
 /// chega escorregando pela parede. Em passos curtos, como os de um jogo: um comprido salta por
 /// cima do ponto sem apoio que faz cair.
-bool arrives(const Walker& w, const Vec3& from, const Vec3& to, const std::span<const Aabb> near)
+/// Soma a `steps` o que se subiu e desceu por degraus.
+bool arrives(const Walker& w, const Vec3& from, const Vec3& to, const Near& near, float& steps)
 {
     const float stride = w.radius * 0.125f;
     const float slack = w.radius * 0.05f; // encostado numa parede, para um fio antes
@@ -56,12 +111,13 @@ bool arrives(const Walker& w, const Vec3& from, const Vec3& to, const std::span<
     {
         const float left = aside(at, to);
         const Vec3  way = Vec3{ to.x - at.x, 0.0f, to.z - at.z } * (std::min(stride, left) / left);
-        const Walk  step = walk(standing(at, w.height, w.radius), way, 1.0f, near, w.stepHeight);
+        const Walk  step = go(w, at, way, near);
         if (!step.grounded)
         {
             return false;
         }
         at = at + step.displacement;
+        steps += std::fabs(step.stepped);
     }
     // Na quina de um degrau a altura depende de por onde se veio. Mais que um degrau e outro andar.
     return aside(at, to) < slack && std::fabs(at.y - to.y) <= w.stepHeight + slack;
@@ -69,12 +125,21 @@ bool arrives(const Walker& w, const Vec3& from, const Vec3& to, const std::span<
 
 /// Os dois na mesma caixa, e nenhuma outra no caminho: passa, e nao e preciso andar. E o caso
 /// de quase todo o chao.
-bool clear(const Walker& w, const Vec3& a, const Vec3& b, const std::span<const Aabb> near)
+bool clear(const Walker& w, const Vec3& a, const Vec3& b, const Near& near)
 {
     const Vec3 low = { std::min(a.x, b.x), a.y, std::min(a.z, b.z) };
     const Vec3 high = { std::max(a.x, b.x), a.y, std::max(a.z, b.z) };
-    bool       held = false;
-    for (const Aabb& box: near)
+    // Perto de um bloco girado que chegue a altura dele, quem responde e o `walk`.
+    for (const Aabb& box: near.bounds)
+    {
+        if (box.max.y > a.y + w.radius * 0.001f && box.min.y < a.y + w.height && box.min.x < high.x + w.radius &&
+            box.max.x > low.x - w.radius && box.min.z < high.z + w.radius && box.max.z > low.z - w.radius)
+        {
+            return false;
+        }
+    }
+    bool held = false;
+    for (const Aabb& box: near.boxes)
     {
         const bool under = box.max.y <= a.y + w.radius * 0.001f;
         held = held || (under && box.max.y >= a.y - w.radius * 0.001f && box.min.x <= low.x && box.max.x >= high.x &&
@@ -88,20 +153,51 @@ bool clear(const Walker& w, const Vec3& a, const Vec3& b, const std::span<const 
     return held && std::fabs(a.y - b.y) < w.radius * 0.001f;
 }
 
+/// Onde ficariam os pes de quem descesse em cima do bloco, com o centro em `at`.
+std::optional<float> restsOn(const Walker& w, const Vec3& at, const Obb& box, const Aabb& bounds)
+{
+    const float above = bounds.max.y + w.radius * 2.0f;
+    const auto  hit = sweep({ { at.x, above, at.z }, { 0.0f, -1.0f, 0.0f }, above - bounds.min.y }, w.radius, box);
+    return hit ? std::optional(above - hit->distance - w.radius) : std::nullopt;
+}
+
+/// Ha piso sob o centro do corpo, a menos de um degrau?
+bool supported(const Walker& w, const Vec3& at, const Near& near)
+{
+    if (std::ranges::any_of(near.boxes, [&](const Aabb& box) {
+            return box.max.y <= at.y + w.radius * 0.05f && box.max.y >= at.y - w.stepHeight && at.x >= box.min.x &&
+                   at.x <= box.max.x && at.z >= box.min.z && at.z <= box.max.z;
+        }))
+    {
+        return true;
+    }
+    // Na rampa os pes ficam acima dela, ate quase meio raio.
+    const Ray down = { at + Vec3{ 0.0f, w.radius * 0.05f, 0.0f }, { 0.0f, -1.0f, 0.0f }, w.stepHeight + w.radius * 0.5f };
+    return std::ranges::any_of(near.turned, [&](const Obb& box) {
+        const auto hit = raycast(down, box);
+        return hit && hit->normal.y >= std::cos(w.maxSlope) - 1e-3f;
+    });
+}
+
 } // namespace
 
-NavMap::NavMap(const std::span<const Aabb> solids, const Walker& walker, const float cellSize)
+NavMap::NavMap(const Solids& solids, const Walker& walker, const float cellSize)
     : m_walker(walker), m_cell(cellSize)
 {
-    if (solids.empty() || !(walker.radius > 0.0f) || !(walker.height > 0.0f) || !(cellSize > 0.0f))
+    if ((solids.boxes.empty() && solids.turned.empty()) || !(walker.radius > 0.0f) || !(walker.height > 0.0f) || !(cellSize > 0.0f))
     {
         return;
     }
-    Aabb world = solids.front();
-    for (const Aabb& box: solids)
-    {
+    Aabb       world = solids.boxes.empty() ? around(solids.turned.front()) : solids.boxes.front();
+    const auto hold = [&world](const Aabb& box) {
         world.min = { std::min(world.min.x, box.min.x), 0.0f, std::min(world.min.z, box.min.z) };
         world.max = { std::max(world.max.x, box.max.x), 0.0f, std::max(world.max.z, box.max.z) };
+    };
+    std::ranges::for_each(solids.boxes, hold);
+    for (const Obb& box: solids.turned)
+    {
+        hold(around(box));
+        m_climb = std::tan(std::min(walker.maxSlope, 1.4f));
     }
     // Na beirada do mundo o corpo ainda fica em pe com o centro meio raio para fora.
     const Vec3 out = { walker.radius * 0.5f, 0.0f, walker.radius * 0.5f };
@@ -126,9 +222,9 @@ std::size_t NavMap::cell(const int column, const int row) const
     return static_cast<std::size_t>(row) * static_cast<std::size_t>(m_columns) + static_cast<std::size_t>(column);
 }
 
-void NavMap::place(const std::span<const Aabb> solids)
+void NavMap::place(const Solids& solids)
 {
-    std::vector<Aabb>  near;
+    Near               near(solids);
     std::vector<float> tops;
     m_first.reserve(cell(0, m_rows) + 1);
     for (int row = 0; row < m_rows; ++row)
@@ -140,11 +236,18 @@ void NavMap::place(const std::span<const Aabb> solids)
 
             const Vec3 centre = m_corner + Vec3{ (static_cast<float>(column) + 0.5f) * m_cell, 0.0f,
                                                  (static_cast<float>(row) + 0.5f) * m_cell };
-            gather(near, solids, centre, m_walker.radius + m_cell);
+            near.gather(centre, m_walker.radius + m_cell);
             tops.clear();
-            for (const Aabb& box: near)
+            for (const Aabb& box: near.boxes)
             {
                 tops.push_back(box.max.y);
+            }
+            for (std::size_t i = 0; i < near.turned.size(); ++i)
+            {
+                if (const auto rest = restsOn(m_walker, centre, near.turned[i], near.bounds[i]))
+                {
+                    tops.push_back(*rest);
+                }
             }
             std::sort(tops.begin(), tops.end());
             tops.erase(std::unique(tops.begin(), tops.end()), tops.end());
@@ -156,8 +259,7 @@ void NavMap::place(const std::span<const Aabb> solids)
                 for (const float lift: { 0.0f, m_walker.stepHeight })
                 {
                     const Vec3 from = { centre.x, top + lift, centre.z };
-                    const Walk drop = walk(standing(from, m_walker.height, m_walker.radius),
-                                           { 0.0f, -lift - m_walker.radius * 0.01f, 0.0f }, 1.0f, near, m_walker.stepHeight);
+                    const Walk drop = go(m_walker, from, { 0.0f, -lift - m_walker.radius * 0.01f, 0.0f }, near);
                     // Empurrado por uma parede, vale onde parou, se ainda e nesta celula: e o que
                     // acha passagens justas que o meio da celula nao acerta.
                     const Vec3  at = from + drop.displacement;
@@ -175,10 +277,7 @@ void NavMap::place(const std::span<const Aabb> solids)
                         Spot spot = { .position = at };
                         spot.neighbours.fill(kNone);
                         m_spots.push_back(spot);
-                        m_ledge.push_back(std::none_of(near.begin(), near.end(), [&](const Aabb& box) {
-                            return box.max.y <= at.y + m_walker.radius * 0.05f && box.max.y >= at.y - m_walker.stepHeight &&
-                                   at.x >= box.min.x && at.x <= box.max.x && at.z >= box.min.z && at.z <= box.max.z;
-                        }));
+                        m_ledge.push_back(!supported(m_walker, at, near));
                     }
                     break;
                 }
@@ -188,9 +287,12 @@ void NavMap::place(const std::span<const Aabb> solids)
     m_first.push_back(static_cast<uint32_t>(m_spots.size()));
 }
 
-void NavMap::link(const std::span<const Aabb> solids)
+void NavMap::link(const Solids& solids)
 {
-    std::vector<Aabb> near;
+    Near near(solids);
+    m_exact.assign(m_spots.size(), 0);
+    Walker careful = m_walker;
+    careful.stepHeight = std::max(0.0f, m_walker.stepHeight - m_walker.radius * 0.125f * m_climb);
     for (int row = 0; row < m_rows; ++row)
     {
         for (int column = 0; column < m_columns; ++column)
@@ -201,7 +303,7 @@ void NavMap::link(const std::span<const Aabb> solids)
                 continue;
             }
             // Ate a vizinha da diagonal, e mais o corpo.
-            gather(near, solids, m_spots[m_first[here]].position, m_walker.radius + m_cell * 3.0f);
+            near.gather(m_spots[m_first[here]].position, m_walker.radius + m_cell * 3.0f);
             for (std::size_t way = 0; way < 8; way += 2) // a outra metade e a volta
             {
                 const int c = column + kAround[way][0];
@@ -216,13 +318,27 @@ void NavMap::link(const std::span<const Aabb> solids)
                     for (uint32_t b = m_first[there]; b < m_first[there + 1]; ++b)
                     {
                         // So o que se faz nos dois sentidos: pular da beirada nao tem volta.
+                        float steps = 0.0f;
+                        const Vec3& from = m_spots[a].position;
+                        const Vec3& to = m_spots[b].position;
                         if (m_spots[a].neighbours[way] == kNone && m_spots[b].neighbours[way ^ 1] == kNone &&
-                            (clear(m_walker, m_spots[a].position, m_spots[b].position, near) ||
-                             (arrives(m_walker, m_spots[a].position, m_spots[b].position, near) &&
-                              arrives(m_walker, m_spots[b].position, m_spots[a].position, near))))
+                            (clear(m_walker, from, to, near) ||
+                             (arrives(m_walker, from, to, near, steps) && arrives(m_walker, to, from, near, steps))))
                         {
+                            // Um degrau ao lado de uma rampa: a altura dos pes depende de por onde se
+                            // vem. So vale se couber com folga, e de meio a meio de celula.
+                            const bool beside = !near.turned.empty() && steps > m_walker.stepHeight * 0.1f;
+                            if (beside && !(arrives(careful, from, to, near, steps) && arrives(careful, to, from, near, steps)))
+                            {
+                                continue;
+                            }
                             m_spots[a].neighbours[way] = b;
                             m_spots[b].neighbours[way ^ 1] = a;
+                            if (beside)
+                            {
+                                m_exact[a] |= static_cast<uint8_t>(1u << way);
+                                m_exact[b] |= static_cast<uint8_t>(1u << (way ^ 1));
+                            }
                         }
                     }
                 }
@@ -285,6 +401,7 @@ uint32_t NavMap::nearestIn(const Vec3& feet, const uint32_t island) const
 
     uint32_t best = kNone;
     float    least = std::numeric_limits<float>::infinity();
+    bool     alone = true;
     const int column = static_cast<int>(x);
     const int row = static_cast<int>(z);
     for (int r = std::max(row - 1, 0); r <= std::min(row + 1, m_rows - 1); ++r)
@@ -295,12 +412,20 @@ uint32_t NavMap::nearestIn(const Vec3& feet, const uint32_t island) const
             {
                 const Vec3  to = m_spots[i].position - feet;
                 const float far = to.x * to.x + to.z * to.z; // a altura so separa os andares
-                if (std::fabs(to.y) <= m_walker.stepHeight + m_walker.radius * 0.05f && far < least &&
+                // Perto numa rampa pode ser bem mais alto. Mas de uma ilha a outra nao: seria tomar
+                // o pe de um degrau alto pelo topo dele.
+                const float slope = island == kNone ? m_climb * std::sqrt(far) : 0.0f;
+                const float rise = std::max(0.0f, std::fabs(to.y) - slope);
+                // Na quina de um bloco girado sobra lugar sem vizinha nenhuma, por onde o corpo so
+                // passa. Ele responde se nao houver outro.
+                const bool lost = m_climb > 0.0f && std::ranges::all_of(m_spots[i].neighbours, [](const uint32_t n) { return n == kNone; });
+                if (rise <= m_walker.stepHeight + m_walker.radius * 0.05f && (lost == alone ? far < least : alone) &&
                     (island == kNone || (m_spots[i].island == island && far < m_walker.radius * m_walker.radius &&
-                                          std::fabs(to.y) < m_walker.stepHeight * 0.5f)))
+                                          rise < m_walker.stepHeight * 0.5f)))
                 {
                     least = far;
                     best = i;
+                    alone = lost;
                 }
             }
         }

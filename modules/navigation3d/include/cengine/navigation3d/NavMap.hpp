@@ -8,7 +8,7 @@
 #include <span>
 #include <vector>
 
-// Por onde um corpo pode andar, tirado so das caixas da colisao:
+// Por onde um corpo pode andar, tirado so do que e solido na colisao:
 //
 //     const NavMap mapa{ caixas, { .radius = 0.4f, .height = 1.8f, .stepHeight = 0.35f } };
 //     const Path caminho = mapa.path(inimigo, jogador);
@@ -17,7 +17,7 @@
 //
 // Para perseguir quem anda, use o `Follower`.
 //
-// Ninguem declara escada nem patamar. Quem diz onde se cabe e por onde se passa e o
+// Ninguem declara escada, rampa nem patamar. Quem diz onde se cabe e por onde se passa e o
 // `collision3d::walk`: ande com ele, e com as mesmas medidas, e o corpo passa onde o mapa diz.
 
 namespace cengine::navigation3d {
@@ -30,6 +30,7 @@ struct Walker
     float radius = 0.4f;
     float height = 1.8f;
     float stepHeight = 0.35f; ///< o mesmo que se passa ao `walk`
+    float maxSlope = 0.785398f; ///< o mesmo que se passa ao `walk`: a rampa mais inclinada que ele sobe, em radianos
 };
 
 /// Um lugar onde o corpo fica em pe.
@@ -60,7 +61,7 @@ public:
     ///
     /// Fica vazio sem caixas, com raio, altura ou celula que nao sejam positivos, ou com
     /// mais de 4 milhoes de pontos a olhar.
-    NavMap(std::span<const collision3d::Aabb> solids, const Walker& walker, float cellSize = 0.2f);
+    NavMap(const collision3d::Solids& solids, const Walker& walker, float cellSize = 0.2f);
 
     [[nodiscard]] std::span<const Spot> spots() const { return m_spots; }
     [[nodiscard]] uint32_t              islands() const { return m_islands; }
@@ -77,8 +78,8 @@ public:
     [[nodiscard]] Path path(const Vec3& from, const Vec3& to) const;
 
 private:
-    void place(std::span<const collision3d::Aabb> solids);
-    void link(std::span<const collision3d::Aabb> solids);
+    void place(const collision3d::Solids& solids);
+    void link(const collision3d::Solids& solids);
     void colour();
 
     /// Os lugares de uma celula: `m_first[c]` ate `m_first[c + 1]`.
@@ -95,12 +96,14 @@ private:
 
     Walker                m_walker;
     float                 m_cell = 0.0f;
+    float                 m_climb = 0.0f; ///< quanto uma rampa sobe por metro, no maximo. Zero sem bloco girado
     Vec3                  m_corner = {}; ///< o canto da primeira celula
     int                   m_columns = 0; ///< ao longo de X
     int                   m_rows = 0;    ///< ao longo de Z
     uint32_t              m_islands = 0;
     std::vector<uint32_t> m_first;
     std::vector<Spot>     m_spots;
+    std::vector<uint8_t>  m_exact; ///< para que vizinhas (um bit cada) so se vai de meio a meio de celula
     std::vector<bool>     m_ledge; ///< com o centro para fora do que o apoia, um para cada lugar
 };
 

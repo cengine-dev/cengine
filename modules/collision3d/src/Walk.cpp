@@ -173,20 +173,31 @@ struct Standing
                 edgeTop = hit->point.y;
             }
         }
-        if (firm)
+        if (firm || !found)
         {
             // Quem chega a uma caixa reta pela rampa rola pela quina dela, em vez de ja estar em
             // cima com o miolo: senao haveria um tranco no topo de toda rampa.
+            std::optional<float> corner;
             for (const Aabb& box: solids)
             {
                 const float d2 = aside2(box, at);
                 const float over = std::sqrt(std::max(0.0f, radius * radius - d2));
                 const float height = box.max.y - radius + over;
-                if (over >= radius * upright && height >= lowest - margin() && height <= highest + margin())
+                // Sem rampa sob os pes, so ate onde o miolo tambem apoiaria. E onde ela deixa quem
+                // sai dela: na quina, com o topo da caixa um pouco acima dos pes.
+                const float least = firm ? upright : std::sqrt(0.75f);
+                if (over >= radius * least && height >= lowest - margin() && height <= highest + margin())
                 {
-                    firm = std::max(*firm, height);
+                    corner = std::max(corner.value_or(height), height);
                 }
             }
+            if (corner)
+            {
+                firm = std::max(firm.value_or(*corner), *corner);
+            }
+        }
+        if (firm)
+        {
             found = Ground{ *firm, *firm, true };
         }
         if (found && step > 0.0f && edge > found->height && edgeTop <= found->tread + step + skin())
@@ -340,7 +351,9 @@ struct Standing
                 break;
             }
         }
-        stepped += smooth ? 0.0f : next.y - at.y;
+        // Numa rampa tambem ha degraus: o que muda mais que ela e um.
+        const float rose = next.y - at.y;
+        stepped += smooth && std::fabs(rose) <= slope + skin() ? 0.0f : rose;
         at = next;
         return true;
     }
