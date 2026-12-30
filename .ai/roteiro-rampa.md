@@ -1,7 +1,7 @@
 # Roteiro da rampa e da parede inclinada
 
 - **Escrito em:** 2026-12-29
-- **Estado:** aprovado pelo dono em 2026-12-29, com as quatro recomendações
+- **Estado:** fechado em 2026-12-30. Aprovado pelo dono em 2026-12-29, com as quatro recomendações
 - **Regra que o governa:** [ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md), com a Emenda 1
 - **Vale para:** `cengine`, `diorama` e `arena`
 - **Vem depois do:** [roteiro da navegação](roteiro-navegacao.md), fechado
