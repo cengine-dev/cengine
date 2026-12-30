@@ -5,6 +5,7 @@
 # mundo sem atravessar caixas. As caixas podem estar giradas. Não tem massa nem impulso.
 # -------------------------------------------------------------
 add_library(cengine_collision3d STATIC
+    src/Carry.cpp
     src/Contact.cpp
     src/Raycast.cpp
     src/Slide.cpp

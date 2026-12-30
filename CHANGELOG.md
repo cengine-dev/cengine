@@ -5,6 +5,15 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.34.0] - 2026-12-30
+
+Primeira etapa do roteiro do chao que se move (task 54).
+
+### Added
+
+- **`carry`** (EXPERIMENTAL): leva o corpo junto com o chao que anda, seja caixa reta ou bloco
+  girado. Quem nao tem bloco que anda nao muda nada.
+
 ## [0.33.1] - 2026-12-29
 
 Revisao do ciclo da rampa (task 53).
