@@ -6,6 +6,7 @@
 # -------------------------------------------------------------
 add_library(cengine_collision3d STATIC
     src/Carry.cpp
+    src/Footing.cpp
     src/Contact.cpp
     src/Raycast.cpp
     src/Slide.cpp

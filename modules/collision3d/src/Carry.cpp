@@ -155,6 +155,10 @@ struct Crowd
         };
         parked(solids.boxes, false);
         parked(solids.turned, true);
+        if (!solids.terrain.empty())
+        {
+            look(solids.terrain, std::nullopt);
+        }
         for (std::size_t m = 0; m < movers.size(); ++m)
         {
             const Mover& mover = movers[m];
@@ -262,7 +266,12 @@ Ride carry(const Capsule& capsule, const Solids& solids, const std::span<const M
         }
         return false;
     };
-    if (best && (heldByStill(solids.boxes.size(), false) || heldByStill(solids.turned.size(), true)))
+    const auto heldByGround = [&] {
+        const Solids alone{ std::span<const Aabb>{}, {}, solids.terrain };
+        const auto   h = solids.terrain.empty() ? std::nullopt : holds(capsule, solids.terrain, alone, 0.0f, maxSlope);
+        return h && h->beats(*best);
+    };
+    if (best && (heldByStill(solids.boxes.size(), false) || heldByStill(solids.turned.size(), true) || heldByGround()))
     {
         ride.on.reset();
     }

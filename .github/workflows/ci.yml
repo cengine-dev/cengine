@@ -23,12 +23,12 @@ jobs:
       run: cmake -S . -B build
 
     - name: Buildar o Projeto
-      run: cmake --build build
+      run: cmake --build build --parallel 4
 
     - name: Rodar os Testes
       run: |
         cd build
-        ctest --output-on-failure
+        ctest --parallel 4 --output-on-failure
 
   build-and-test-windows:
     runs-on: windows-latest
@@ -41,12 +41,12 @@ jobs:
       run: cmake -S . -B build
 
     - name: Buildar o Projeto
-      run: cmake --build build --config Release
+      run: cmake --build build --parallel 4 --config Release
 
     - name: Rodar os Testes
       run: |
         cd build
-        ctest --output-on-failure
+        ctest --parallel 4 --output-on-failure
 
   build-and-test-linux-sanitizers:
     runs-on: ubuntu-22.04
@@ -62,12 +62,12 @@ jobs:
         -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -g"
 
     - name: Buildar o Projeto
-      run: cmake --build build
+      run: cmake --build build --parallel 4
 
     - name: Rodar os Testes (com sanitizers)
       run: |
         cd build
-        ctest --output-on-failure
+        ctest --parallel 4 --output-on-failure
       env:
         ASAN_OPTIONS: detect_leaks=1
         UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1

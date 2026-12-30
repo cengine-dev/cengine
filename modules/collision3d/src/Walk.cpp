@@ -4,6 +4,7 @@
 
 #include <cengine/collision3d/Sweep.hpp>
 
+#include "Footing.hpp"
 #include "PushOut.hpp"
 #include "Turned.hpp"
 
@@ -33,9 +34,13 @@ struct Standing
     float                 radius;
     std::span<const Aabb> solids;
     std::span<const Obb>  turned;
+    const Terrain*        terrain; ///< nulo, se nao ha
     float                 step;    ///< ate quanto um degrau se sobe andando
     float                 upright; ///< o `y` da normal do chao mais inclinado em que se anda
     float                 slope;   ///< quanto uma rampa pode subir ou descer num passo
+
+    /// Ha chao inclinado neste mundo?
+    [[nodiscard]] bool hilly() const { return !turned.empty() || terrain; }
 
     /// Folga em que os pes ja contam como no chao, e que absorve arredondamento.
     [[nodiscard]] float skin() const { return radius * 0.01f; }
@@ -66,7 +71,7 @@ struct Standing
     };
 
     /// Quanto a rampa alcanca alem do degrau.
-    [[nodiscard]] float margin() const { return turned.empty() ? 0.0f : std::max(0.0f, slope - step); }
+    [[nodiscard]] float margin() const { return hilly() ? std::max(0.0f, slope - step) : 0.0f; }
 
     /// Longe demais, visto de cima, para tocar.
     [[nodiscard]] bool farFrom(const Obb& box, const Vec3& at) const
@@ -119,7 +124,7 @@ struct Standing
                 found = Ground{ top, top };
             }
         }
-        if (!turned.empty())
+        if (hilly())
         {
             onSlopes(found, at, lowest, highest);
         }
@@ -143,11 +148,13 @@ struct Standing
         return found;
     }
 
-    /// Junta a `found` os blocos girados. Eles apoiam a ponta redonda, e nao o miolo: e o que
+    /// Junta a `found` os blocos girados e o terreno. Eles apoiam a ponta redonda, e nao o miolo: e o que
     /// da uma altura sem salto do pe ao topo da rampa.
     void onSlopes(std::optional<Ground>& found, const Vec3& at, const float lowest, const float highest) const
     {
-        std::optional<float> firm;
+        std::optional<float> firm =
+            terrain ? restingFeet(*terrain, axis.x + at.x, axis.z + at.z, radius, upright, lowest - margin(), highest + margin())
+                    : std::nullopt;
         float                edge = kNothing; // a quina de um degrau, que so segura quem ja tem chao
         float                edgeTop = 0.0f;
         for (const Obb& box: turned)
@@ -248,6 +255,15 @@ struct Standing
     {
         const Vec3             p = { axis.x + at.x, 0.0f, axis.z + at.z };
         std::optional<Contact> worst;
+        if (terrain)
+        {
+            const Vec3 foot = Vec3{ axis.x, low, axis.z } + at;
+            worst = steepest(*terrain, { foot, { foot.x, high + at.y, foot.z }, radius }, upright, skin(), climbable == kNothing);
+            if (worst)
+            {
+                worst = flattened(*worst);
+            }
+        }
         for (const Aabb& box: solids)
         {
             const float gap = std::max({ low + at.y - box.max.y, box.min.y - high - at.y, 0.0f });
@@ -256,7 +272,7 @@ struct Standing
                 continue; // passa por baixo dos pes ou por cima da cabeca
             }
             const float above = low + at.y - box.max.y;
-            if (!turned.empty() && climbable > kNothing && above > 0.0f &&
+            if (hilly() && climbable > kNothing && above > 0.0f &&
                 above * above >= upright * upright * (above * above + aside2(box, at)))
             {
                 continue; // vindo de uma rampa, rola-se por cima da quina. Se nao for o caso, o `follow` desfaz
@@ -298,10 +314,16 @@ struct Standing
                 return std::nullopt;
             }
         }
-        // Por uma face quase deitada a saida de lado e longa demais, e o `move` recusa: e teto.
-        const float flat = std::hypot(c->normal.x, c->normal.z);
-        const Vec3  out = flat > 1e-4f ? Vec3{ c->normal.x / flat, 0.0f, c->normal.z / flat } : Vec3{ 1.0f, 0.0f, 0.0f };
-        return Contact{ out, c->depth / std::max(flat, 0.01f) };
+        return flattened(*c);
+    }
+
+    /// A mesma saida, so que de lado. Por uma face quase deitada ela e longa demais, e o `move`
+    /// recusa: e teto.
+    [[nodiscard]] static Contact flattened(const Contact& c)
+    {
+        const float flat = std::hypot(c.normal.x, c.normal.z);
+        const Vec3  out = flat > 1e-4f ? Vec3{ c.normal.x / flat, 0.0f, c.normal.z / flat } : Vec3{ 1.0f, 0.0f, 0.0f };
+        return { out, c.depth / std::max(flat, 0.01f) };
     }
 
     /// Leva `at` por `by` e sai das paredes. False, sem mexer, se la nao cabe.
@@ -389,6 +411,7 @@ Walk walk(const Capsule& capsule, const Vec3& velocity, const float dt, const So
                             .radius = capsule.radius,
                             .solids = solids.boxes,
                             .turned = solids.turned,
+                            .terrain = solids.terrain.empty() ? nullptr : &solids.terrain,
                             .step = stepHeight,
                             .upright = std::cos(limit) - 1e-3f,
                             .slope = std::hypot(step.x, step.z) * std::tan(limit) * 1.01f };
@@ -400,7 +423,7 @@ Walk walk(const Capsule& capsule, const Vec3& velocity, const float dt, const So
     for (int i = 0; i < steps; ++i)
     {
         const Vec3 aside = { step.x, 0.0f, step.z };
-        if ((stepHeight > 0.0f || !solids.turned.empty()) && velocity.y <= 0.0f)
+        if ((stepHeight > 0.0f || body.hilly()) && velocity.y <= 0.0f)
         {
             const auto on = body.standingOn(at);
             if (on && body.follow(at, aside, *on, stepped))

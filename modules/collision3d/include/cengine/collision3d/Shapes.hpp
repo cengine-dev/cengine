@@ -33,7 +33,7 @@ struct Obb
 };
 
 /// Um terreno: uma grade de pontos vista de cima, cada um com a sua altura. **EXPERIMENTAL**, e o
-/// `walk`, o `carry` e o `NavMap` ainda nao sabem dele.
+/// `NavMap` ainda nao sabe dele.
 ///
 /// O ponto (coluna, linha) fica em `origin + { coluna * cell, altura, linha * cell }`, e as
 /// alturas vem linha a linha. Cada casa sao dois triangulos, cortados do ponto (0, 0) ao (1, 1)

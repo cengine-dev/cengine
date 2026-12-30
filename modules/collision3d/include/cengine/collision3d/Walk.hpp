@@ -12,7 +12,7 @@
 //     if (passo.grounded && queda < -kQueMachuca) ... // a que velocidade pousou
 //     queda = passo.verticalVelocity;
 //
-// O chao e uma caixa como as outras, e uma rampa e uma caixa girada.
+// O chao e uma caixa como as outras, uma rampa e uma caixa girada, e um morro e o `Terrain`.
 
 namespace cengine::collision3d {
 
@@ -40,6 +40,10 @@ struct Walk
 /// Visto de cima, sobe-se e desce-se na mesma velocidade do plano, e parado se fica parado.
 /// Mais inclinado que isso e parede, e quem cai nele escorrega. Os pes ficam onde a ponta
 /// redonda se apoia, um pouco acima da rampa: a 30 graus, 15% do raio.
+///
+/// **Terreno:** e como a rampa, e passa-se de um triangulo a outro sem tropecar na emenda. O que nele
+/// passa de `maxSlope` barra sempre, por mais baixo que seja: degrau e so de bloco. Na borda da
+/// grade, encoste o bloco vizinho rente a ela.
 ///
 /// **Na beirada** o corpo fica firme ate o centro passar meio raio dela. Dai em diante
 /// cai, e a ponta redonda escorrega pela quina. Na de um bloco girado ele desce em curva ate

@@ -147,6 +147,7 @@ Ler antes de executar as tarefas de arquitetura:
 | 56 | [O caminho que muda](56-o-caminho-que-muda.md) | **done** (0.36.0) | Mecanismo 3D |
 | 57 | [Revisão do ciclo do chão que se move](57-revisao-do-chao-que-se-move.md) | **done** (0.37.0) | Revisão |
 | 58 | [O terreno e os tiros](58-o-terreno-e-os-tiros.md) | **done** (0.38.0) | Mecanismo 3D |
+| 59 | [Andar no terreno](59-andar-no-terreno.md) | **done** (0.39.0) | Mecanismo 3D |
 
 ## Candidatas e estado dos gates
 
