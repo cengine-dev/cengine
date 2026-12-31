@@ -5,6 +5,15 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.45.0] - 2026-12-31
+
+Terceira etapa do roteiro dos pes na ladeira (task 68). EXPERIMENTAL. Quem nao usa nao muda nada.
+
+### Added
+
+- `collision3d/Feet.hpp`: **`Feet`**, os pes de um corpo em chao torto. Acha o chao embaixo de cada sola e diz quanto o corpo
+  baixa, onde fica cada tornozelo e como o pe se inclina. So o desenho usa.
+
 ## [0.44.0] - 2026-12-31
 
 Segunda etapa do roteiro dos pes na ladeira (task 67). EXPERIMENTAL. Quem nao usa nao muda nada.

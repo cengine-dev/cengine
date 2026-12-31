@@ -156,6 +156,7 @@ Ler antes de executar as tarefas de arquitetura:
 | 65 | [Só o que se vê](65-so-o-que-se-ve.md) | **done** (0.43.0) | Mecanismo 3D |
 | 66 | [Revisão do ciclo da primeira pessoa](66-revisao-da-primeira-pessoa.md) | **done** (0.43.1) | roteiro da primeira pessoa |
 | 67 | [Uma perna que alcança](67-uma-perna-que-alcanca.md) | **done** | Mecanismo 3D |
+| 68 | [Os pés acham o chão](68-os-pes-acham-o-chao.md) | **done** | Mecanismo 3D |
 
 ## Candidatas e estado dos gates
 
