@@ -65,6 +65,31 @@ void Mouse::cancelDrag()
     m_drag = DragState{};
 }
 
+void Mouse::pushCaptured(const bool captured)
+{
+    m_captured = captured;
+    if (!captured)
+    {
+        m_motion = {}; // ao prender de novo, a vista daria um salto
+    }
+}
+
+void Mouse::pushMotion(const float right, const float down)
+{
+    if (m_captured)
+    {
+        m_motion.right += right;
+        m_motion.down += down;
+    }
+}
+
+Mouse::Motion Mouse::readMotion()
+{
+    const Motion all = m_motion;
+    m_motion = {};
+    return all;
+}
+
 MouseClick Mouse::readClick()
 {
     if (m_clicks.empty())

@@ -328,3 +328,34 @@ TEST(MouseDroppedTest, BotaoNENHUMNaoEDescarte)
     ponteiro.pushClick({ MouseButton::None, 0.0f, 0.0f });
     EXPECT_EQ(ponteiro.dropped(), 0u);
 }
+
+// O ponteiro preso, para olhar em volta (task 64).
+
+TEST(MouseCaptureTest, SomaOQueAndouELerConsome)
+{
+    Mouse mouse;
+    mouse.capture(true);
+    EXPECT_TRUE(mouse.wantsCapture());
+    EXPECT_FALSE(mouse.isCaptured()) << "pedir nao e ter: quem prende e a plataforma";
+
+    mouse.pushCaptured(true);
+    mouse.pushMotion(3.0f, -1.0f);
+    mouse.pushMotion(2.0f, 5.0f);
+    const auto andou = mouse.readMotion();
+    EXPECT_FLOAT_EQ(andou.right, 5.0f);
+    EXPECT_FLOAT_EQ(andou.down, 4.0f);
+    EXPECT_FLOAT_EQ(mouse.readMotion().right, 0.0f);
+}
+
+TEST(MouseCaptureTest, SoltoNaoContaEPrenderDeNovoNaoSalta)
+{
+    Mouse mouse;
+    mouse.pushMotion(100.0f, 0.0f);
+    mouse.pushCaptured(true);
+    EXPECT_FLOAT_EQ(mouse.readMotion().right, 0.0f);
+
+    mouse.pushMotion(50.0f, 0.0f); // ninguem leu, e a janela perdeu o foco
+    mouse.pushCaptured(false);
+    mouse.pushCaptured(true);
+    EXPECT_FLOAT_EQ(mouse.readMotion().right, 0.0f);
+}

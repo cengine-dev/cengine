@@ -438,3 +438,81 @@ TEST(Camera3dTest, DioramaOOlhoBateComAPOSICAOQueOBlenderCALCULOU)
     EXPECT_NEAR(e.y, 7.882917f, 1e-3f);  // bz
     EXPECT_NEAR(e.z, 6.950736f, 1e-3f);  // -by
 }
+
+// =============================================================================
+// Look — a camera nos olhos (task 64)
+// =============================================================================
+
+namespace {
+
+using cengine::camera3d::Look;
+using cengine::camera3d::forward;
+using cengine::camera3d::heading;
+using cengine::camera3d::turned;
+
+void quaseIguais(const Vec3& a, const Vec3& b)
+{
+    EXPECT_NEAR(a.x, b.x, 1e-5f);
+    EXPECT_NEAR(a.y, b.y, 1e-5f);
+    EXPECT_NEAR(a.z, b.z, 1e-5f);
+}
+
+} // namespace
+
+TEST(Look3dTest, NoLugarDaOrbitaDaAMesmaImagem)
+{
+    for (const float yaw: { -3.0f, -0.8f, 0.0f, 0.35f, 2.2f })
+    {
+        for (const float pitch: { -1.2f, 0.0f, 0.6f, 1.5f, kPi * 0.5f }) // o ultimo e a prumo
+        {
+            const Orbit orbita{ .target = { 1.0f, 2.0f, -3.0f }, .distance = 7.0f, .yaw = yaw, .pitch = pitch };
+            const Mat4  daOrbita = view(orbita);
+            const Mat4  dosOlhos = view(Look{ .position = eye(orbita), .yaw = yaw, .pitch = -pitch });
+            for (int i = 0; i < 16; ++i)
+            {
+                EXPECT_NEAR(dosOlhos.m[i], daOrbita.m[i], 2e-5f) << "yaw " << yaw << ", pitch " << pitch << ", casa " << i;
+            }
+        }
+    }
+}
+
+TEST(Look3dTest, OMouseParaADireitaVePelaDireita)
+{
+    const Look antes;
+    quaseIguais(forward(antes), { 0.0f, 0.0f, -1.0f });
+    quaseIguais(forward(turned(antes, kPi * 0.5f, 0.0f)), { 1.0f, 0.0f, 0.0f });
+    EXPECT_GT(forward(turned(antes, 0.0f, 0.3f)).y, 0.0f);
+}
+
+TEST(Look3dTest, OQueEstaNaMiraFicaNoMeioDaTela)
+{
+    const Look olhos{ .position = { 4.0f, 1.7f, -2.0f }, .yaw = 1.1f, .pitch = -0.4f };
+    const Mat4 camera = multiply(perspective(1.05f, 16.0f / 9.0f, 0.1f, 100.0f), view(olhos));
+    const Vec3 naTela = projetar(camera, olhos.position + forward(olhos) * 12.0f);
+    EXPECT_NEAR(naTela.x, 0.0f, 1e-5f);
+    EXPECT_NEAR(naTela.y, 0.0f, 1e-5f);
+}
+
+TEST(Look3dTest, NaoViraDePontaCabecaNemPerdeAPrecisao)
+{
+    Look olhos;
+    for (int i = 0; i < 100000; ++i)
+    {
+        olhos = turned(olhos, 0.7f, 0.5f);
+    }
+    EXPECT_FLOAT_EQ(olhos.pitch, cengine::camera3d::kSteepestLook);
+    EXPECT_LE(std::fabs(olhos.yaw), kPi + 1e-4f);
+    EXPECT_FLOAT_EQ(turned(olhos, 0.0f, -10.0f, 0.5f).pitch, -0.5f); // o limite do jogo
+}
+
+TEST(Look3dTest, AndarPraFrenteEParaOndeSeOlhaSemSairDoChao)
+{
+    for (const float pitch: { -1.4f, 0.0f, 1.4f })
+    {
+        const Look olhos{ .yaw = 0.9f, .pitch = pitch };
+        const Vec3 frente = heading(olhos, { 0.0f, 0.0f, -1.0f });
+        quaseIguais(frente, forward(Look{ .yaw = 0.9f }));
+        const Vec3 direita = heading(olhos, { 1.0f, 0.0f, 0.0f });
+        quaseIguais(direita, forward(turned(Look{ .yaw = 0.9f }, kPi * 0.5f, 0.0f)));
+    }
+}

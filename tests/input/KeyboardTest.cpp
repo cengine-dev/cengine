@@ -351,3 +351,47 @@ TEST(KeyboardDroppedTest, OContadorEACUMULADOENaoPorQuadro)
     }
     EXPECT_EQ(teclado.dropped(), 5u);
 }
+
+// As letras seguradas (task 64): sem elas nao ha WASD.
+
+TEST(KeyboardLettersTest, MaiusculaEMinusculaSaoAMesmaTecla)
+{
+    Keyboard teclado;
+    teclado.pushHeldKey('W', true);
+    EXPECT_TRUE(teclado.isHeld('w'));
+    EXPECT_TRUE(teclado.isHeld('W'));
+    EXPECT_FALSE(teclado.isHeld('s'));
+    teclado.pushHeldKey('w', false);
+    EXPECT_FALSE(teclado.isHeld('W'));
+}
+
+TEST(KeyboardLettersTest, OEixoAndaParaUmLadoEParaComAsDuas)
+{
+    Keyboard teclado;
+    teclado.pushHeldKey('a', true);
+    EXPECT_FLOAT_EQ(teclado.heldAxis('a', 'd'), -1.0f);
+    teclado.pushHeldKey('d', true);
+    EXPECT_FLOAT_EQ(teclado.heldAxis('a', 'd'), 0.0f);
+    teclado.pushHeldKey('a', false);
+    EXPECT_FLOAT_EQ(teclado.heldAxis('a', 'd'), 1.0f);
+}
+
+TEST(KeyboardLettersTest, PerderOFocoSoltaAsLetrasTambem)
+{
+    Keyboard teclado;
+    teclado.pushHeldKey('w', true);
+    teclado.pushHeldKey('7', true);
+    teclado.clearHeldKeys();
+    EXPECT_FALSE(teclado.isHeld('w'));
+    EXPECT_FALSE(teclado.isHeld('7'));
+}
+
+TEST(KeyboardLettersTest, OQueNaoELetraNemNumeroNaoContaNemEstraga)
+{
+    Keyboard teclado;
+    for (const char c: { ' ', '/', '[', '\0', static_cast<char>(-25) })
+    {
+        teclado.pushHeldKey(c, true);
+        EXPECT_FALSE(teclado.isHeld(c));
+    }
+}

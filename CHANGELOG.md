@@ -5,6 +5,17 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.42.0] - 2026-12-31
+
+Segunda etapa do roteiro da primeira pessoa (task 64). Tudo EXPERIMENTAL. Quem nao usa nao muda nada.
+
+### Added
+
+- `camera3d`: **`Look`**, a camera nos olhos, com `view`, `forward`, `turned` (vira a cabeca) e `heading` (o
+  passo pedido vira direcao no mundo).
+- `input`: letras e numeros **segurados** no `Keyboard` (`isHeld('w')`, `heldAxis('a', 'd')`).
+- `input`: o ponteiro **preso** no `Mouse` (`capture`, `isCaptured`) e quanto ele andou (`readMotion`).
+
 ## [0.41.2] - 2026-12-30
 
 Revisao do ciclo do terreno (task 63).

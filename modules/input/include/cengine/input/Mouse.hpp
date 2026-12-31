@@ -133,6 +133,14 @@ public:
     /// o irmao do `Keyboard::clearHeldKeys()`, pelo mesmo motivo.
     void cancelDrag();
 
+    /// Se o ponteiro esta PRESO a janela, escondido. Soltar joga fora o que ele andou e ninguem leu.
+    /// **EXPERIMENTAL**, como tudo daqui que fala em prender.
+    void pushCaptured(bool captured);
+    /// Quanto o mouse andou, em passos do aparelho. So conta preso.
+    void pushMotion(float right, float down);
+    /// A cena quer o ponteiro preso? Quando prender e soltar de fato e da plataforma: ela sabe do foco.
+    [[nodiscard]] bool wantsCapture() const { return m_wantsCapture; }
+
     // --- lado das CENAS (quem consome) ---
 
     [[nodiscard]] float x() const { return m_x; }
@@ -148,6 +156,22 @@ public:
     /// `happened == false`.
     [[nodiscard]] Drop readDrop();
 
+    /// Pede o ponteiro preso, para olhar em volta, ou o devolve. Pedir de novo nao muda nada.
+    void capture(bool wanted) { m_wantsCapture = wanted; }
+    /// Preso agora. **Pode ser `false` com o pedido feito:** a janela perdeu o foco, ou o jogador o soltou.
+    [[nodiscard]] bool isCaptured() const { return m_captured; }
+
+    /// Quanto o mouse andou desde a ultima leitura, em passos do aparelho: direita e BAIXO crescem.
+    ///
+    /// Consome: quem le duas vezes no quadro recebe zero na segunda. Nao multiplique pelo tempo do
+    /// quadro: ja e distancia, e nao velocidade.
+    struct Motion
+    {
+        float right = 0.0f;
+        float down = 0.0f;
+    };
+    [[nodiscard]] Motion readMotion();
+
 private:
     std::vector<MouseClick> m_clicks;
     std::vector<Drop>       m_drops;
@@ -156,6 +180,9 @@ private:
     float    m_x = 0.0f;
     float    m_y = 0.0f;
     uint32_t m_dropped = 0;
+    Motion   m_motion;
+    bool     m_wantsCapture = false;
+    bool     m_captured = false;
 };
 
 } // namespace cengine::input

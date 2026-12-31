@@ -51,6 +51,9 @@ public:
     /// Publica o estado segurado de UMA tecla. O estado persiste ate o proximo
     /// push da mesma tecla — a plataforma nao precisa republicar a cada quadro.
     void pushHeldKey(Key key, bool held);
+    /// O mesmo, para uma letra ou um numero. Maiuscula e minuscula sao a mesma tecla; outro caractere e
+    /// ignorado. **EXPERIMENTAL**.
+    void pushHeldKey(char key, bool held);
 
     /// Solta todas as teclas seguradas. A janela perdeu o foco: o KEYUP nunca
     /// vai chegar, e sem isto a nave sairia voando sozinha ao voltar.
@@ -62,16 +65,21 @@ public:
     [[nodiscard]] KeyEvent readKey();
 
     [[nodiscard]] bool isHeld(Key key) const;
+    /// `isHeld('w')`. **EXPERIMENTAL**.
+    [[nodiscard]] bool isHeld(char key) const;
 
     /// Conveniencia para eixos: -1 com so `negative` segurada, +1 com so
     /// `positive`, 0 nos demais casos (nenhuma, ou as duas).
     [[nodiscard]] float heldAxis(Key negative, Key positive) const;
+    /// `heldAxis('a', 'd')`. **EXPERIMENTAL**.
+    [[nodiscard]] float heldAxis(char negative, char positive) const;
 
 private:
     static constexpr size_t kKeyCount = static_cast<size_t>(Key::Other) + 1;
 
     std::vector<KeyEvent> m_queue;
     bool                  m_held[kKeyCount] = {};
+    bool                  m_heldChars[36] = {}; ///< os numeros, e depois as letras
     uint32_t              m_dropped = 0;
 };
 

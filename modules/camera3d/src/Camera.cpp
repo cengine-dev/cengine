@@ -1,5 +1,6 @@
 #include <cengine/camera3d/Camera.hpp>
 
+#include <algorithm>
 #include <cmath>
 
 namespace cengine::camera3d {
@@ -9,6 +10,25 @@ namespace {
 constexpr float kPi = 3.14159265358979323846f;
 
 float& at(Mat4& m, const int col, const int row) { return m.m[col * 4 + row]; }
+
+/// A vista de quem esta em `origem` com esta base destra: direita, cima e para onde olha.
+Mat4 vistaDe(const Vec3& origem, const Vec3& r, const Vec3& u, const Vec3& f)
+{
+    Mat4 v = Mat4::identity();
+    at(v, 0, 0) = r.x;
+    at(v, 1, 0) = r.y;
+    at(v, 2, 0) = r.z;
+    at(v, 0, 1) = u.x;
+    at(v, 1, 1) = u.y;
+    at(v, 2, 1) = u.z;
+    at(v, 0, 2) = -f.x;
+    at(v, 1, 2) = -f.y;
+    at(v, 2, 2) = -f.z;
+    at(v, 3, 0) = -dot(r, origem);
+    at(v, 3, 1) = -dot(u, origem);
+    at(v, 3, 2) = dot(f, origem);
+    return v;
+}
 
 } // namespace
 
@@ -64,22 +84,35 @@ Mat4 view(const Orbit& orbit)
         r = { std::cos(orbit.yaw), 0.0f, -std::sin(orbit.yaw) };
     }
     r = math3d::normalized(r);
-    const Vec3 u = cross(r, f);
+    return vistaDe(origem, r, cross(r, f), f);
+}
 
-    Mat4 v = Mat4::identity();
-    at(v, 0, 0) = r.x;
-    at(v, 1, 0) = r.y;
-    at(v, 2, 0) = r.z;
-    at(v, 0, 1) = u.x;
-    at(v, 1, 1) = u.y;
-    at(v, 2, 1) = u.z;
-    at(v, 0, 2) = -f.x;
-    at(v, 1, 2) = -f.y;
-    at(v, 2, 2) = -f.z;
-    at(v, 3, 0) = -dot(r, origem);
-    at(v, 3, 1) = -dot(u, origem);
-    at(v, 3, 2) = dot(f, origem);
-    return v;
+Vec3 forward(const Look& look)
+{
+    const float cp = std::cos(look.pitch);
+    return { -std::sin(look.yaw) * cp, std::sin(look.pitch), -std::cos(look.yaw) * cp };
+}
+
+Look turned(Look look, const float right, const float up, const float steepest)
+{
+    look.yaw = std::remainder(look.yaw - right, 2.0f * kPi);
+    look.pitch = std::clamp(look.pitch + up, -steepest, steepest);
+    return look;
+}
+
+Vec3 heading(const Look& look, const Vec3& step)
+{
+    const float c = std::cos(look.yaw);
+    const float s = std::sin(look.yaw);
+    return { step.x * c + step.z * s, 0.0f, step.z * c - step.x * s };
+}
+
+Mat4 view(const Look& look)
+{
+    // A direita sai do yaw, e nao de um produto com +Y: assim existe tambem a prumo.
+    const Vec3 r = { std::cos(look.yaw), 0.0f, -std::sin(look.yaw) };
+    const Vec3 f = forward(look);
+    return vistaDe(look.position, r, cross(r, f), f);
 }
 
 bool degenerada(const Mat4& m)

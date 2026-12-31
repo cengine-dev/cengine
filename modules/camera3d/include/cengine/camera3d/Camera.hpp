@@ -116,6 +116,34 @@ struct Orbit
 /// A matriz de VISTA: mundo -> espaco da camera (olhando para -Z).
 [[nodiscard]] Mat4 view(const Orbit& orbit);
 
+/// A camera NOS OLHOS: fica num ponto e olha para um lado. **EXPERIMENTAL**.
+///
+/// Os angulos falam a lingua da `Orbit`: com o mesmo `yaw`, as duas olham para o mesmo lado. O `pitch`
+/// e do olhar, e nao da camera: positivo olha para CIMA, onde uma `Orbit` de `pitch` positivo olha
+/// para baixo, porque esta no alto.
+struct Look
+{
+    Vec3  position = {};
+    float yaw = 0.0f;   ///< em volta de +Y, em radianos. Zero olha para -Z, e crescer vira para a ESQUERDA
+    float pitch = 0.0f; ///< em radianos. Zero e o horizonte
+};
+
+/// Ate onde se olha para cima e para baixo: 89 graus. A prumo, o yaw giraria a tela no lugar.
+inline constexpr float kSteepestLook = 1.553343f;
+
+/// Para onde os olhos apontam, com comprimento 1. E por aqui que sai um tiro.
+[[nodiscard]] Vec3 forward(const Look& look);
+
+/// Vira a cabeca. `right` e `up` em radianos: quanto o mouse andou, vezes a velocidade que o jogo
+/// escolher. O `pitch` para em `steepest`, e o `yaw` da a volta sem crescer para sempre.
+[[nodiscard]] Look turned(Look look, float right, float up, float steepest = kSteepestLook);
+
+/// Um passo pedido no corpo, em x para a direita e em z para TRAS, vira a direcao no mundo. O `pitch` nao
+/// entra: quem olha para o chao anda para a frente do mesmo jeito.
+[[nodiscard]] Vec3 heading(const Look& look, const Vec3& step);
+
+[[nodiscard]] Mat4 view(const Look& look);
+
 /// **Entrada degenerada devolve a matriz ZERADA**, e nao uma projecao plausivel.
 ///
 /// Uma matriz zerada leva todo vertice a `w = 0`: nada desenha. E de proposito.
