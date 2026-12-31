@@ -1,7 +1,7 @@
 # Roteiro da primeira pessoa
 
 - **Escrito em:** 2026-12-30
-- **Estado:** aprovado pelo dono em 2026-12-30, com as quatro recomendações
+- **Estado:** fechado em 2026-12-31 (cengine 0.42.0 a 0.43.1, casco 0.48.0 a 0.52.1)
 - **Regra que o governa:** [ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md), com a Emenda 1
 - **Vale para:** `cengine`, casco, `diorama` e `arena`
 - **Vem depois do:** [roteiro do terreno](roteiro-terreno.md), fechado
@@ -57,7 +57,7 @@ A colisão, o terreno e a navegação não mudam: nenhuma sabe onde está a câm
 | 3 | A sombra perto e longe (**feita**, casco 0.50.0) | casco, `diorama` | nítida ao pé e presente a 40 m (cena 21) |
 | 4 | Só o que se vê (**feita**, cengine 0.43.0 e casco 0.51.0) | `cengine`, casco, `diorama` | a mesma imagem com menos desenhos (cena 21) |
 | 5 | Os olhos do guerreiro (**feita**, arena, task 24) | `arena` | a lista do jogo-alvo está cumprida |
-| 6 | Revisão | todos | experimental decidido, fichas de uso, revisão de saúde |
+| 6 | Revisão (**feita**, cengine 0.43.1 e casco 0.52.1) | todos | experimental decidido, fichas de uso, revisão de saúde |
 
 ### 1. O registro da trava
 

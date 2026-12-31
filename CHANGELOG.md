@@ -5,6 +5,19 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.43.1] - 2026-12-31
+
+Revisao do ciclo da primeira pessoa (task 66). Nenhum comportamento muda.
+
+### Added
+
+- `docs/primeira-pessoa.md`: a ficha de uso da camera nos olhos, das letras seguradas e do mouse preso.
+
+### Changed
+
+- **Deixa de ser EXPERIMENTAL** o que a arena usa, como nasceu na 0.42.0 e na 0.43.0: o `Look`, as letras seguradas, o
+  ponteiro preso e o `Bounds.hpp`. Nada mais e experimental.
+
 ## [0.43.0] - 2026-12-31
 
 Quarta etapa do roteiro da primeira pessoa (task 65). EXPERIMENTAL. Quem nao usa nao muda nada.

@@ -116,7 +116,7 @@ struct Orbit
 /// A matriz de VISTA: mundo -> espaco da camera (olhando para -Z).
 [[nodiscard]] Mat4 view(const Orbit& orbit);
 
-/// A camera NOS OLHOS: fica num ponto e olha para um lado. **EXPERIMENTAL**.
+/// A camera NOS OLHOS: fica num ponto e olha para um lado.
 ///
 /// Os angulos falam a lingua da `Orbit`: com o mesmo `yaw`, as duas olham para o mesmo lado. O `pitch`
 /// e do olhar, e nao da camera: positivo olha para CIMA, onde uma `Orbit` de `pitch` positivo olha

@@ -134,7 +134,6 @@ public:
     void cancelDrag();
 
     /// Se o ponteiro esta PRESO a janela, escondido. Soltar joga fora o que ele andou e ninguem leu.
-    /// **EXPERIMENTAL**, como tudo daqui que fala em prender.
     void pushCaptured(bool captured);
     /// Quanto o mouse andou, em passos do aparelho. So conta preso.
     void pushMotion(float right, float down);

@@ -244,14 +244,14 @@
   <header class="masthead">
     <div class="eyebrow">cengine · platform-theforge-common · diorama · arena</div>
     <h1>Retrato do ecossistema</h1>
-    <div class="stamp">Atualizado em <b>2026-12-30</b>, ao fechar o <b>ciclo do terreno</b>.</div>
+    <div class="stamp">Atualizado em <b>2026-12-31</b>, ao fechar o <b>ciclo da primeira pessoa</b>.</div>
   </header>
 
   <div class="kpis">
     <div class="kpi"><div class="n">13</div><div class="l">módulos na engine</div></div>
-    <div class="kpi"><div class="n">18</div><div class="l">cenas no diorama, uma por recurso</div></div>
-    <div class="kpi"><div class="n">538</div><div class="l">testes nos quatro repositórios em uso</div></div>
-    <div class="kpi"><div class="n">9,2<small>% (era 13,6%)</small></div><div class="l">código do casco parecido com outro trecho</div></div>
+    <div class="kpi"><div class="n">21</div><div class="l">cenas no diorama, uma por recurso</div></div>
+    <div class="kpi"><div class="n">666</div><div class="l">testes nos quatro repositórios em uso</div></div>
+    <div class="kpi"><div class="n">8,4<small>% (era 13,6%)</small></div><div class="l">código do casco parecido com outro trecho</div></div>
   </div>
 
   <section>
@@ -261,10 +261,10 @@
       <table>
         <thead><tr><th>repositório</th><th>papel</th><th>estado</th><th>testes</th></tr></thead>
         <tbody>
-          <tr><td class="name">cengine</td><td>a engine, sem nada gráfico</td><td class="mono">0.41.2</td><td class="num">369</td></tr>
-          <tr><td class="name">platform-theforge-common</td><td>o casco: janela, desenho 2D e 3D, animação, som</td><td class="mono">0.47.1</td><td class="num">75</td></tr>
-          <tr><td class="name">diorama</td><td>a bancada: uma cena por recurso</td><td class="mono">20 cenas</td><td class="num">82</td></tr>
-          <tr><td class="name">arena</td><td>o jogo-alvo</td><td class="mono">sete fases</td><td class="num">95</td></tr>
+          <tr><td class="name">cengine</td><td>a engine, sem nada gráfico</td><td class="mono">0.43.1</td><td class="num">386</td></tr>
+          <tr><td class="name">platform-theforge-common</td><td>o casco: janela, desenho 2D e 3D, animação, som</td><td class="mono">0.52.1</td><td class="num">89</td></tr>
+          <tr><td class="name">diorama</td><td>a bancada: uma cena por recurso</td><td class="mono">21 cenas</td><td class="num">82</td></tr>
+          <tr><td class="name">arena</td><td>o jogo-alvo</td><td class="mono">sete fases</td><td class="num">109</td></tr>
         </tbody>
       </table>
     </div>
@@ -400,13 +400,23 @@
           <span class="note"><code>Terrain</code>, no <code>walk</code>, no <code>NavMap</code> e no arquivo de cena, na engine (0.38.0 a 0.41.2). O casco não precisou mudar, e as seis fases antigas saíram idênticas.</span>
         </div>
       </div>
+      <div class="rel">
+        <div class="v">primeira pessoa</div>
+        <div class="body">
+          <span class="mod">ver, andar e lutar pelos olhos de alguém</span>
+          <span class="from">provado em</span>
+          <span class="chip">diorama 21</span><span class="chip">arena</span>
+          <span class="note"><code>Look</code>, letras seguradas, ponteiro preso e <code>Bounds</code>, na engine (0.42.0 a 0.43.1). No casco, a sombra perto e longe, só o que se vê, o registro da trava e a conferência dos comandos (0.48.0 a 0.52.1). De cima, as sete fases saíram idênticas.</span>
+        </div>
+      </div>
     </div>
   </section>
 
   <section>
     <h2>Aberto hoje</h2>
     <div class="cards">
-      <div class="card"><h3>Próximo ciclo: primeira pessoa</h3><p>Depois, pés na ladeira, e inimigos em grupo por último. Nenhum recurso 3D da engine está à espera de uso em jogo.</p></div>
+      <div class="card"><h3>A trava da placa na sombra</h3><p>Casco 50. As quedas lidas foram todas no passe de sombra, com comandos válidos. A causa segue em busca.</p></div>
+      <div class="card"><h3>Próximo ciclo: pés na ladeira</h3><p>Inimigos em grupo fica por último. Nenhum recurso 3D da engine está à espera de uso em jogo.</p></div>
       <div class="card"><h3>cengine 22, 31 e 32</h3><p>A 31 (a borda da <code>collision2d</code>) e a 32 (o vocabulário das portas) têm proposta escrita. A 22 é da época dos jogos 2D.</p></div>
       <div class="card"><h3>casco 19, 21 e 23</h3><p>O modo de conferência, os globais e o que o <code>.props</code> exige. A 21 é a maior reforma, e nada depende dela.</p></div>
     </div>

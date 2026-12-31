@@ -8,7 +8,7 @@
 namespace cengine::math3d {
 
 /// Uma esfera em volta de alguma coisa. Raio negativo: vazia. Raio infinito: nao se sabe o tamanho, e
-/// ela toca em tudo. **EXPERIMENTAL**, como o resto deste arquivo.
+/// ela toca em tudo.
 struct Sphere
 {
     Vec3  center = {};

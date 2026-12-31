@@ -59,7 +59,7 @@ gated by CMake options:
 | `CENGINE_BUILD_AUDIO` | `ON` | Build `cengine::audio` (the `play(id)` **port**; backends live in platforms) |
 | `CENGINE_BUILD_CAMERA2D` | `ON` | Build `cengine::camera2d` (world→view **transform** + culling; following stays in the game) |
 | `CENGINE_BUILD_ANIM` | `ON` | Build `cengine::anim` (the time-driven **clip machine**; clip selection stays in the game) |
-| `CENGINE_BUILD_CAMERA3D` | `ON` | Build `cengine::camera3d` (view/projection matrices + pixel→world) |
+| `CENGINE_BUILD_CAMERA3D` | `ON` | Build `cengine::camera3d` (view/projection matrices + pixel→world; for a first-person view, see [the usage sheet](docs/primeira-pessoa.md)) |
 | `CENGINE_BUILD_MATH3D` | `ON` | Build `cengine::math3d` (3D types + object pose; comes along with any 3D module) |
 | `CENGINE_BUILD_COLLISION3D` | `ON` | Build `cengine::collision3d` (contacts, raycasts, stairs, ramps and wall sliding in 3D; see [the usage sheet](docs/colisao.md)) |
 | `CENGINE_BUILD_SCENE3D` | `ON` | Build `cengine::scene3d` (reads a place from a text file; brings `collision3d` along) |

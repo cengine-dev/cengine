@@ -154,6 +154,7 @@ Ler antes de executar as tarefas de arquitetura:
 | 63 | [Revisão do ciclo do terreno](63-revisao-do-terreno.md) | **done** (0.41.2) | Revisão |
 | 64 | [Olhar em volta](64-olhar-em-volta.md) | **done** (0.42.0) | Mecanismo 3D |
 | 65 | [Só o que se vê](65-so-o-que-se-ve.md) | **done** (0.43.0) | Mecanismo 3D |
+| 66 | [Revisão do ciclo da primeira pessoa](66-revisao-da-primeira-pessoa.md) | **done** (0.43.1) | roteiro da primeira pessoa |
 
 ## Candidatas e estado dos gates
 
