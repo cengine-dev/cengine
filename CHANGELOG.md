@@ -5,6 +5,15 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.44.0] - 2026-12-31
+
+Segunda etapa do roteiro dos pes na ladeira (task 67). EXPERIMENTAL. Quem nao usa nao muda nada.
+
+### Added
+
+- `math3d/Limb.hpp`: **`bend`**, a perna ou o braco que alcanca um ponto. Recebe a raiz, a dobra, a ponta, o alvo e para
+  que lado a dobra aponta, e devolve os giros dos dois ossos.
+
 ## [0.43.1] - 2026-12-31
 
 Revisao do ciclo da primeira pessoa (task 66). Nenhum comportamento muda.
