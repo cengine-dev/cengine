@@ -27,7 +27,7 @@ struct Leg
     float length = 0.0f; ///< a coxa mais a canela
 };
 
-/// Em metros, para um corpo de 1,8. Quem e maior multiplica tudo pela escala dele.
+/// Em metros, para um corpo de 1,8. Quem e maior usa o `scaled`.
 struct FeetSettings
 {
     float toe = 0.20f;   ///< do tornozelo a ponta
@@ -39,7 +39,11 @@ struct FeetSettings
     float sharpness = 30.0f; ///< quao depressa um salto do chao, como a quina de um degrau, some do desenho
     float lower = 14.0f; ///< quao depressa o corpo desce ate o pe alcancar
     float raise = 3.0f;  ///< e quao depressa volta. Mais devagar, ou ele quica a cada passo
+    float settle = 12.0f;  ///< quao depressa os pes largam o chao, e voltam a ele
 };
+
+/// As medidas de um corpo `times` vezes maior. O tempo e o mesmo.
+[[nodiscard]] FeetSettings scaled(FeetSettings settings, float times);
 
 /// Os pes de **um** corpo. Lembra do quadro anterior, para um degrau nao dar tranco.
 class Feet
@@ -66,9 +70,11 @@ public:
     /// desce, e so o que falta para a perna alcancar. **No plano nada muda.** Alem de `kMost` pernas, as outras ficam
     /// de fora.
     ///
+    /// `standing` falso e de quem esta no ar, ou caido: a correcao some aos poucos, e volta igual.
+    ///
     /// Acompanha sem atraso a ladeira e o chao que se move com o corpo. So o **salto** e espalhado no tempo.
     [[nodiscard]] Pose plant(std::span<const Leg> legs, const Vec3& forward, float floor, const Solids& solids, float dt,
-                             const FeetSettings& settings = {});
+                             const FeetSettings& settings = {}, bool standing = true);
 
     /// O corpo apareceu noutro lugar: o proximo `plant` comeca do que achar la.
     void reset() { m_known = false; }
@@ -85,6 +91,7 @@ private:
 
     std::array<Memory, kMost> m_feet = {};
     float                     m_drop = 0.0f;
+    float                     m_hold = 1.0f; ///< quanto da correcao vale agora
     float                     m_floor = 0.0f;
     bool                      m_known = false;
 };

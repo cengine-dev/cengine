@@ -267,6 +267,57 @@ TEST(FeetTest, BuracoEParedeNaoPuxamAPerna)
     EXPECT_LT(length(pes.plant(pernas, frente, 0.0f, parede, kDt).feet[0].ankle - pernas[0].ankle), 1e-5f);
 }
 
+TEST(FeetTest, NoArACorrecaoSomeAosPoucosEVolta)
+{
+    const Lugar l = rampa(20.0f);
+    const Vec3  frente = { 1.0f, 0.0f, 0.0f };
+    const auto  pernas = emPe({}, frente);
+    Feet        pes;
+    const auto  noChao = pes.plant(pernas, frente, 0.0f, l.so(), kDt);
+    EXPECT_LT(noChao.drop, -0.02f);
+    const auto logo = pes.plant(pernas, frente, 0.0f, l.so(), kDt, {}, false);
+    EXPECT_LT(logo.drop, 0.5f * noChao.drop); // ainda nao largou
+    EXPECT_GT(length(logo.feet[0].ankle - pernas[0].ankle), 0.5f * length(noChao.feet[0].ankle - pernas[0].ankle));
+    EXPECT_LT(logo.feet[0].tilt.w, 1.0f);
+    Feet::Pose fim;
+    for (int i = 0; i < 180; ++i)
+    {
+        fim = pes.plant(pernas, frente, 0.0f, l.so(), kDt, {}, false);
+    }
+    EXPECT_EQ(fim.drop, 0.0f);
+    EXPECT_EQ(fim.feet[0].tilt.w, 1.0f);
+    EXPECT_LT(length(fim.feet[0].ankle - pernas[0].ankle), 1e-5f);
+    for (int i = 0; i < 180; ++i)
+    {
+        fim = pes.plant(pernas, frente, 0.0f, l.so(), kDt);
+    }
+    EXPECT_NEAR(fim.drop, noChao.drop, 1e-3f);
+
+    // Quem ja nasce no ar nao comeca corrigido.
+    Feet novo;
+    EXPECT_EQ(novo.plant(pernas, frente, 0.0f, l.so(), kDt, {}, false).drop, 0.0f);
+}
+
+TEST(FeetTest, OGiganteEOMesmoCorpoAumentado)
+{
+    constexpr float k = 1.7f;
+    const Vec3      frente = { 0.0f, 0.0f, 1.0f };
+    auto            pernas = emPe({}, frente);
+    Feet            pequeno, grande;
+    // So a ponta do pe alcanca o degrau: com as medidas do pequeno, o grande nao o acharia.
+    const std::vector<Aabb> perto = { kPiso, { { -2.0f, 0.0f, 0.15f }, { 2.0f, 0.18f, 3.0f } } };
+    const std::vector<Aabb> longe = { kPiso, { { -2.0f, 0.0f, 0.15f * k }, { 2.0f, 0.18f * k, 3.0f } } };
+    const auto      a = pequeno.plant(pernas, frente, 0.0f, perto, kDt);
+    for (Leg& p: pernas)
+    {
+        p = { p.hip * k, p.ankle * k, p.length * k };
+    }
+    const auto b = grande.plant(pernas, frente, 0.0f, longe, kDt, scaled({}, k));
+    EXPECT_NEAR(a.feet[1].ankle.y, kTornozelo + 0.18f, 1e-4f);
+    EXPECT_NEAR(b.drop, a.drop * k, 1e-4f);
+    EXPECT_LT(length(b.feet[1].ankle - a.feet[1].ankle * k), 1e-4f);
+}
+
 TEST(FeetTest, QuemApareceNoutroLugarNaoTrazOAtraso)
 {
     const Lugar             l = rampa(30.0f);

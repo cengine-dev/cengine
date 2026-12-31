@@ -51,7 +51,7 @@ pessoa, corpo mole ao cair. Pedido fora desta lista vai para depois. A conta da 
 | 1 | **feita:** Joelhos e pés | `diorama`, `arena` | os quatro bonecos andam dobrando os joelhos, e o robô sai idêntico |
 | 2 | **feita:** Uma perna que alcança | `cengine`, casco, `diorama` | na cena nova, o pé segue um ponto que se move |
 | 3 | **feita:** Os pés acham o chão | `cengine`, `diorama` | na mesma cena, parado e andando em rampa, escada e morro |
-| 4 | Todos com os pés no chão | `arena` | a lista do jogo-alvo está cumprida |
+| 4 | **feita:** Todos com os pés no chão | `arena` | a lista do jogo-alvo está cumprida |
 | 5 | Revisão | todos | experimental decidido, ficha de uso, revisão de saúde |
 
 ### 1. Joelhos e pés

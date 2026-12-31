@@ -5,6 +5,15 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.46.0] - 2026-12-31
+
+Quarta etapa do roteiro dos pes na ladeira (task 69). O `Feet` segue EXPERIMENTAL.
+
+### Added
+
+- `collision3d/Feet.hpp`: o `plant` recebe `standing`, para a correcao sumir aos poucos em quem cai, e o **`scaled`** ajusta as
+  medidas a um corpo maior.
+
 ## [0.45.0] - 2026-12-31
 
 Terceira etapa do roteiro dos pes na ladeira (task 68). EXPERIMENTAL. Quem nao usa nao muda nada.

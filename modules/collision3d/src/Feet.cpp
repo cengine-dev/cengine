@@ -64,10 +64,22 @@ math3d::Quat leaning(const Vec3& normal)
 
 } // namespace
 
+FeetSettings scaled(FeetSettings s, const float times)
+{
+    for (float* const size: { &s.toe, &s.heel, &s.half, &s.up, &s.down })
+    {
+        *size *= times;
+    }
+    return s;
+}
+
 Feet::Pose Feet::plant(const std::span<const Leg> legs, const Vec3& forward, const float floor, const Solids& solids, const float dt,
-                       const FeetSettings& s)
+                       const FeetSettings& s, const bool standing)
 {
     Pose              pose;
+    const float       wanted = standing ? 1.0f : 0.0f;
+    m_hold = m_known ? wanted + (m_hold - wanted) * std::exp(-s.settle * std::max(dt, 0.0f)) : wanted;
+    m_hold = std::fabs(m_hold - wanted) < 1e-3f ? wanted : m_hold;
     const Vec3        ahead = normalized(Vec3{ forward.x, 0.0f, forward.z });
     const std::size_t count = std::min(legs.size(), kMost);
     const float       left = std::exp(-s.sharpness * std::max(dt, 0.0f));
@@ -97,7 +109,7 @@ Feet::Pose Feet::plant(const std::span<const Leg> legs, const Vec3& forward, con
         // A altura que o pe tem na animacao vale na perpendicular da rampa, ou a sola entraria nela.
         const float high = std::max(0.0f, leg.ankle.y - floor);
         const float lift = g.height + m.lag - floor + high * (1.0f / m.shown.y - 1.0f);
-        pose.feet[i] = { leg.ankle + kUp * lift, leaning(m.shown), g.found };
+        pose.feet[i] = { leg.ankle + kUp * (lift * m_hold), leaning(kUp + (m.shown - kUp) * m_hold), g.found };
 
         // O corpo desce so ate esta perna alcancar. Ela pode esticar o que ja esticava na animacao.
         const Vec3  reach = leg.ankle - leg.hip;
