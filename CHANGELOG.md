@@ -5,6 +5,15 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.43.0] - 2026-12-31
+
+Quarta etapa do roteiro da primeira pessoa (task 65). EXPERIMENTAL. Quem nao usa nao muda nada.
+
+### Added
+
+- `math3d/Bounds.hpp`: **o que aparece na tela**. `Sphere`, com `enclosing` e `transformed`; `Frustum`, com
+  `frustumOf` de qualquer camera, `touches`, e `openTowardViewer` para a conta da sombra.
+
 ## [0.42.0] - 2026-12-31
 
 Segunda etapa do roteiro da primeira pessoa (task 64). Tudo EXPERIMENTAL. Quem nao usa nao muda nada.

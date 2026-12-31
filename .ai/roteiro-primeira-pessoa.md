@@ -54,8 +54,8 @@ A colisão, o terreno e a navegação não mudam: nenhuma sabe onde está a câm
 |---|---|---|---|
 | 1 | O registro da trava (**feita**, casco 0.48.0) | casco, `diorama`, `arena` | uma queda simulada deixa no registro o último desenho feito |
 | 2 | Olhar em volta (**feita**, cengine 0.42.0 e casco 0.49.0) | `cengine`, casco, `diorama` | anda-se pelo morro com WASD e mouse (cena 21, nova) |
-| 3 | A sombra perto e longe | casco, `diorama` | nítida ao pé e presente a 40 m (cena 21) |
-| 4 | Só o que se vê | `cengine`, casco, `diorama` | a mesma imagem com menos desenhos (cena 21) |
+| 3 | A sombra perto e longe (**feita**, casco 0.50.0) | casco, `diorama` | nítida ao pé e presente a 40 m (cena 21) |
+| 4 | Só o que se vê (**feita**, cengine 0.43.0 e casco 0.51.0) | `cengine`, casco, `diorama` | a mesma imagem com menos desenhos (cena 21) |
 | 5 | Os olhos do guerreiro | `arena` | a lista do jogo-alvo está cumprida |
 | 6 | Revisão | todos | experimental decidido, fichas de uso, revisão de saúde |
 

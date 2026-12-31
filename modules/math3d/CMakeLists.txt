@@ -6,6 +6,7 @@
 # Quem liga um dos dois ganha este junto (ver o CMakeLists da raiz).
 # -------------------------------------------------------------
 add_library(cengine_math3d STATIC
+    src/Bounds.cpp
     src/Math.cpp
     src/Transform.cpp
 )
