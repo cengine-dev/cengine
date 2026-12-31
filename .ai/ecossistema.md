@@ -63,7 +63,7 @@ As ferramentas mais antigas ainda não têm.
   proposta escrita. A **22** é da época dos jogos 2D.
 - **Casco 19, 21 e 23:** o modo de conferência, os globais e o que o `.props` exige. A 21 é a maior reforma, e nada depende dela.
 - **A trava da placa no passe de sombra:** casco 50. Os comandos são válidos, e a causa segue em busca.
-- **O próximo ciclo:** pés na ladeira, e inimigos em grupo por último. Nenhum recurso 3D da
+- **O próximo ciclo:** [pés na ladeira](roteiro-pes-na-ladeira.md), e inimigos em grupo por último. Nenhum recurso 3D da
   `cengine` está à espera de uso em jogo.
 
 ---
