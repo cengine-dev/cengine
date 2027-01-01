@@ -1,7 +1,7 @@
 # Roteiro dos inimigos em grupo
 
 - **Escrito em:** 2027-01-01
-- **Estado:** rascunho. As etapas 1 a 3 foram adiantadas numa branch em 2027-01-01 ([task 72](task/72-muitos-contra-um.md)), porque não dependem das decisões; a 4 espera o dono
+- **Estado:** aprovado pelo dono em 2027-01-01, com as quatro recomendações. Etapas 1 a 3 feitas ([task 72](task/72-muitos-contra-um.md))
 - **Regra que o governa:** [ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md), com a Emenda 1
 - **Vale para:** `cengine`, `diorama` e `arena`. O casco não muda
 - **Vem depois do:** [roteiro dos pés na ladeira](roteiro-pes-na-ladeira.md)
@@ -48,9 +48,9 @@ Medido com o robô, 200 partidas por linha:
 
 | # | etapa | onde | fecha quando |
 |---|---|---|---|
-| 1 | Afastar os corpos | `cengine`, `diorama` | vinte se cruzam na cena 17 sem travar, e a cópia do `diorama` some |
-| 2 | Um lugar em volta do alvo | `cengine`, `diorama` | oito cercam um alvo que anda, com obstáculos no meio |
-| 3 | A vez de atacar | `cengine`, `diorama` | nunca passam do limite, e a vez roda entre todos |
+| 1 | **feita:** Afastar os corpos | `cengine`, `diorama` | vinte se cruzam na cena 17 sem travar, e a cópia do `diorama` some |
+| 2 | **feita:** Um lugar em volta do alvo | `cengine`, `diorama` | oito cercam um alvo que anda, com obstáculos no meio |
+| 3 | **feita:** A vez de atacar | `cengine`, `diorama` | nunca passam do limite, e a vez roda entre todos |
 | 4 | A luta contra muitos | `arena` | a lista do jogo-alvo está cumprida, e o dono jogou |
 | 5 | Revisão | todos | ficha de uso, experimental decidido, revisão de saúde |
 
@@ -61,7 +61,9 @@ Medido com o robô, 200 partidas por linha:
 - **Lugar que não existe.** Parede, buraco e beirada tiram lugares do círculo: quem responde é o mapa da navegação.
 - **A separação da `arena`** só troca para a nova na etapa 4, porque muda o resultado do robô.
 
-## Para o dono decidir
+## Decidido pelo dono (2027-01-01)
+
+As quatro como recomendadas.
 
 1. **Uma fase nova, ou mais inimigos numa que existe?** Recomendo uma oitava fase pequena, com porta no pátio. As sete ficam
    com a dificuldade que você já aprovou.

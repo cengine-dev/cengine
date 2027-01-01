@@ -1,6 +1,6 @@
 # 70 - Revisão do ciclo dos pés na ladeira
 
-- **Status:** in-progress
+- **Status:** done, aprovada em 2027-01-01
 - **Categoria:** etapa 5 do [roteiro dos pés na ladeira](../roteiro-pes-na-ladeira.md)
 - **Aberta em:** 2026-12-31
 

@@ -1,7 +1,7 @@
 # Roteiro dos pés na ladeira
 
 - **Escrito em:** 2026-12-31
-- **Estado:** aprovado pelo dono em 2026-12-31, com as quatro recomendações
+- **Estado:** fechado em 2027-01-01 (`cengine` 0.47.0, casco 0.54.1)
 - **Regra que o governa:** [ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md), com a Emenda 1
 - **Vale para:** `cengine`, casco, `diorama` e `arena`
 - **Vem depois do:** [roteiro da primeira pessoa](roteiro-primeira-pessoa.md), fechado
@@ -52,7 +52,7 @@ pessoa, corpo mole ao cair. Pedido fora desta lista vai para depois. A conta da 
 | 2 | **feita:** Uma perna que alcança | `cengine`, casco, `diorama` | na cena nova, o pé segue um ponto que se move |
 | 3 | **feita:** Os pés acham o chão | `cengine`, `diorama` | na mesma cena, parado e andando em rampa, escada e morro |
 | 4 | **feita:** Todos com os pés no chão | `arena` | a lista do jogo-alvo está cumprida |
-| 5 | Revisão | todos | experimental decidido, ficha de uso, revisão de saúde |
+| 5 | **feita:** Revisão | todos | experimental decidido, ficha de uso, revisão de saúde |
 
 ### 1. Joelhos e pés
 

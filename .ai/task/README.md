@@ -158,9 +158,9 @@ Ler antes de executar as tarefas de arquitetura:
 | 67 | [Uma perna que alcança](67-uma-perna-que-alcanca.md) | **done** | Mecanismo 3D |
 | 68 | [Os pés acham o chão](68-os-pes-acham-o-chao.md) | **done** | Mecanismo 3D |
 | 69 | [Os pés de quem cai, e os do gigante](69-os-pes-de-quem-cai.md) | **done** | Mecanismo 3D |
-| 70 | [Revisão do ciclo dos pés](70-revisao-dos-pes.md) | in-progress | roteiro dos pés na ladeira |
-| 71 | [Não olhar o que está longe](71-nao-olhar-o-que-esta-longe.md) | in-progress | Desempenho |
-| 72 | [Muitos contra um](72-muitos-contra-um.md) | in-progress | Navegação |
+| 70 | [Revisão do ciclo dos pés](70-revisao-dos-pes.md) | **done** (0.47.0) | roteiro dos pés na ladeira |
+| 71 | [Não olhar o que está longe](71-nao-olhar-o-que-esta-longe.md) | **done** (0.48.0) | Desempenho |
+| 72 | [Muitos contra um](72-muitos-contra-um.md) | **done** (0.49.0) | Navegação |
 
 ## Candidatas e estado dos gates
 

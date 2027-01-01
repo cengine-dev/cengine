@@ -1,6 +1,6 @@
 # 72 - Muitos contra um
 
-- **Status:** in-progress, à espera do dono
+- **Status:** done, vista em 2027-01-01
 - **Categoria:** navegação
 - **Aberta em:** 2027-01-01
 - **Entrega:** 0.49.0
