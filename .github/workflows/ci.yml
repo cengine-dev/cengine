@@ -19,6 +19,11 @@ jobs:
     - name: Checkout do Código
       uses: actions/checkout@v4
 
+    - name: Conferir a documentação
+      run: |
+        node tools/api.js --conferir
+        node tools/conferir-docs.js
+
     - name: Configurar o Ambiente de Build com CMake
       run: cmake -S . -B build
 

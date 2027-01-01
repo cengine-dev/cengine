@@ -5,6 +5,25 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.50.0] - 2027-01-01
+
+Corpos soltos, a medida que serve a todo jogo, e a documentacao para usar a engine sem ler o codigo (tasks 74 a 76).
+
+### Added
+
+- **`cengine::physics3d`** (EXPERIMENTAL): `World`, com caixas, bolas e capsulas que caem, tombam, empilham, rolam e dormem. Quem
+  anda continua no `walk`, e as empurra com o `push`. Ficha: `docs/fisica.md`.
+- `collision3d/Manifold.hpp` (EXPERIMENTAL): ate quatro pontos de contato entre duas formas.
+- `core/Profiler.hpp`: **`CENGINE_PROFILE=15`** no ambiente, e qualquer jogo mede cada parte do quadro, escreve
+  `cengine-profile.txt` e fecha. `ProfileScope` da nome a um trecho. Ficha: `docs/medir.md`.
+- `tools/comparar-medidas.js`: duas medidas, e o que ficou mais lento.
+- `AGENTS.md`: por onde comecar, e que peca resolve o que. `docs/api/`: as assinaturas de cada modulo, geradas por `tools/api.js`.
+
+### Fixed
+
+- `collision3d/Index.hpp` nao compilava depois do `windows.h`, que toma para si os nomes `near` e `far`. Um teste agora inclui todo
+  cabecalho publico com esses nomes tomados.
+
 ## [0.49.1] - 2027-01-01
 
 A revisao que fecha o ciclo dos inimigos em grupo (task 73). `separate`, `surround` e `takeTurns` deixam de ser experimentais:

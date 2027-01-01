@@ -1,3 +1,6 @@
+// O corpo do `Profiler`, incluido so pelo `EngineManager.cpp`. Nao e um `.cpp` de proposito: os jogos antigos listam os
+// arquivos do nucleo a mao, e um a mais quebraria a ligacao de todos.
+
 #include <cengine/core/Profiler.hpp>
 
 #include <algorithm>

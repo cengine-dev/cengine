@@ -10,8 +10,10 @@ outra máquina.
 
 | o quê | como | quanto demora |
 |---|---|---|
+| **qualquer jogo, parte por parte** | `CENGINE_PROFILE=15`, na ficha de [medir](medir.md). É o jeito padrão: os outros são para uma peça só | 15 s |
 | o desenho | `medir.bat`, no `diorama`. O resultado fica no `DioramaForge.log`, em `[medida]` | 15 s |
 | a colisão e o mapa de caminhos | `cmake -DCENGINE_BUILD_BENCH=ON`, e o `cengine_bench` | 1 min |
+| os corpos soltos | o mesmo, e o `cengine_bench_physics` | 1 min |
 | as regras da arena | `arena/tools/robo.cpp` | 1 min |
 
 ## O desenho (casco 0.55.1)
@@ -53,6 +55,11 @@ coisas fora do desenho. A Unity e a Unreal não foram medidas.
 Com o `Index`, um passo de corpo custa 0,6 µs entre mil blocos e 0,9 entre dez mil. A Jolt, a física usada por jogos grandes,
 faz em 1,0 e 1,2 na mesma cena, com regras diferentes de andar. Ela ganha no raio longo: 0,35 µs contra 0,72. Os detalhes estão
 na ficha da [colisão](colisao.md).
+
+## Os corpos soltos (cengine 0.50.0)
+
+O pior caso, todos caindo num cercado e se tocando: 100 corpos levam 0,10 ms por passo, 300 levam 0,31, 1000 levam 2,8 e 2000 levam
+6,2. Parados, dormem e não custam quase nada. Não foram comparados com a Jolt.
 
 ## Os jogos
 

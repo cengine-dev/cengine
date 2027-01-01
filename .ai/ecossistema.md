@@ -20,10 +20,10 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 
 | repo | papel | estado |
 |---|---|---|
-| `cengine` | a engine, sem nada gráfico | 0.49.1, 13 módulos, 471 testes |
-| `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.55.1, 94 testes |
-| `diorama` | a bancada: uma cena por recurso | 24 cenas, 86 testes |
-| `arena` | o jogo-alvo | oito fases, de cima ou pelos olhos do guerreiro, 120 testes, e um robô que joga todas |
+| `cengine` | a engine, sem nada gráfico | 0.50.0, 14 módulos, 507 testes |
+| `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.56.0, 94 testes |
+| `diorama` | a bancada: uma cena por recurso | 25 cenas, 91 testes |
+| `arena` | o jogo-alvo | oito fases, de cima ou pelos olhos do guerreiro, 121 testes, e um robô que joga todas |
 | `The-Forge` | a biblioteca gráfica, de terceiro | só leitura |
 
 **Parados:** `vigil`, `fold` (o 14º jogo, sem terminar), `creative-lab` e
@@ -51,7 +51,8 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 | [pés na ladeira](roteiro-pes-na-ladeira.md) | `bend`: a perna que alcança; `Feet`: o chão de cada pé; `fromTo` (0.44.0 a 0.47.0) | `bendLimb` e `plantFeet`: dobrar a perna depois da animação (0.53.0 a 0.54.1) | cenas 22 e 23, e todos os corpos da arena, agora com joelhos |
 | [inimigos em grupo](roteiro-grupo.md) | `separate`, `surround` e `takeTurns`: afastar, cercar e golpear por vez (0.49.0 e 0.49.1) | nada, como previsto | cena 24, e o cerco da arena |
 
-Fora dos ciclos, em 2027-01-01: o [desempenho](../docs/desempenho.md) (`cengine` 0.48.0, casco 0.55.0), medido contra outras engines.
+Fora dos ciclos, em 2027-01-01: o [desempenho](../docs/desempenho.md) (`cengine` 0.48.0, casco 0.55.0), medido contra outras engines. No mesmo dia, na 0.50.0 e no casco 0.56.0: os [corpos soltos](../docs/fisica.md), a
+[medida de todo jogo](../docs/medir.md), e o [AGENTS.md](../AGENTS.md), para usar tudo sem ler o código.
 
 ## Fichas de uso
 

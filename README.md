@@ -14,6 +14,8 @@ Ideal for exploring concepts such as:
 
 Note: CEngine is part of a larger personal project and is under active experimentation.
 
+**Making a game with it?** Start at [AGENTS.md](AGENTS.md): which piece solves what, and the sheet of each one.
+
 ## Building
 
 CEngine uses CMake (>= 3.23) and requires a **C++23** compiler. The standard is
@@ -65,6 +67,7 @@ gated by CMake options:
 | `CENGINE_BUILD_SCENE3D` | `ON` | Build `cengine::scene3d` (reads a place from a text file; brings `collision3d` along) |
 | `CENGINE_BUILD_AUDIO3D` | `ON` | Build `cengine::audio3d` (how loud, and from which side, a sound arrives) |
 | `CENGINE_BUILD_NAVIGATION3D` | `ON` | Build `cengine::navigation3d` (where a body can walk and how to get there, from the collision boxes alone; see the usage sheets for [paths](docs/navegacao.md) and [groups](docs/grupo.md); brings `collision3d` along) |
+| `CENGINE_BUILD_PHYSICS3D` | `ON` | Build `cengine::physics3d` (loose rigid bodies: crates that fall, tip and stack; see [the usage sheet](docs/fisica.md); brings `collision3d` along) |
 | `CENGINE_BUILD_TESTS` | `ON` | Build the test suite |
 
 A consumer links only what it needs:
@@ -83,6 +86,8 @@ target_link_libraries(my_game PRIVATE
     cengine::collision3d  # optional
     cengine::scene3d      # optional
     cengine::audio3d      # optional
+    cengine::navigation3d # optional
+    cengine::physics3d    # optional
 )
 ```
 
@@ -282,7 +287,7 @@ A fast projectile asks `sweep` instead: where does a moving sphere touch first, 
 
 Ramps and crooked walls are turned boxes (`Obb`). `Solids` holds both lists, and every question above takes it.
 
-No mass, no impulses. How to use each one, with its numbers and its cost: [the usage sheet](docs/colisao.md).
+No mass, no impulses: those are `cengine::physics3d`. How to use each one, with its numbers and its cost: [the usage sheet](docs/colisao.md).
 
 ### `cengine::scene3d` — what is there, never what it means
 

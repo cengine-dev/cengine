@@ -238,7 +238,7 @@ A resposta é a mesma, bit a bit. Muda o preço (20% dos blocos girados, um a ca
 
 ## O que ela não faz
 
-- **Não empurra nada.** Sem massa, sem impulso, sem pilha de caixas que cai.
+- **Não empurra nada.** Massa, tombo e pilha de caixas são dos [corpos soltos](fisica.md).
 - **O `walk` não sabe que um bloco andou.** Quem leva e empurra é o `carry`, antes dele.
 - **Não bate em malha qualquer.** Só em caixas, terreno e corpos redondos.
 - **O corpo do `walk` fica sempre em pé.** Deitado ou girado, só no `contact` e no `slide`.

@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <utility>
 
+#include "Profiler.inl"
+
 namespace cengine::core {
 namespace {
 
