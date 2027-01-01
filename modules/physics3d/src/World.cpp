@@ -587,7 +587,7 @@ void World::sleepTogether(const float dt)
         Slot&       s = m_slots[i];
         const float speed = length(s.body.velocity) + length(s.body.spin) * s.extent;
         // Um tranco de um passo so nao recomeca a conta: uma caixa presa entre outras as vezes treme para sempre.
-        s.quiet = speed < kStill ? s.quiet + dt : speed < kTwitch ? std::max(0.0f, s.quiet - 4.0f * dt) : 0.0f;
+        s.quiet = speed < kStill ? s.quiet + dt : speed < kTwitch ? std::max(0.0f, s.quiet - 2.0f * dt) : 0.0f;
         float& least = quiet[top(i)];
         least = std::min(least, s.quiet);
     }
