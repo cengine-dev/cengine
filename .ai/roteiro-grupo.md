@@ -1,7 +1,7 @@
 # Roteiro dos inimigos em grupo
 
 - **Escrito em:** 2027-01-01
-- **Estado:** rascunho, à espera do dono
+- **Estado:** rascunho. As etapas 1 a 3 foram adiantadas numa branch em 2027-01-01 ([task 72](task/72-muitos-contra-um.md)), porque não dependem das decisões; a 4 espera o dono
 - **Regra que o governa:** [ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md), com a Emenda 1
 - **Vale para:** `cengine`, `diorama` e `arena`. O casco não muda
 - **Vem depois do:** [roteiro dos pés na ladeira](roteiro-pes-na-ladeira.md)

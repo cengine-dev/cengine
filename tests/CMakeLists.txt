@@ -137,6 +137,7 @@ if(CENGINE_BUILD_COLLISION3D)
     PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/Collision3dTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/CarryTest.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/CrowdTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/FeetTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/IndexTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/ObbTest.cpp"
@@ -180,7 +181,9 @@ if(CENGINE_BUILD_NAVIGATION3D)
     "${CMAKE_CURRENT_SOURCE_DIR}/navigation3d/PathTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/navigation3d/RampNavTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/navigation3d/RefreshTest.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/navigation3d/SurroundTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/navigation3d/TerrainNavTest.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/navigation3d/TurnsTest.cpp"
   )
   target_link_libraries(cengine_tests PRIVATE cengine::navigation3d)
 endif()

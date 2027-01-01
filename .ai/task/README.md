@@ -160,6 +160,7 @@ Ler antes de executar as tarefas de arquitetura:
 | 69 | [Os pés de quem cai, e os do gigante](69-os-pes-de-quem-cai.md) | **done** | Mecanismo 3D |
 | 70 | [Revisão do ciclo dos pés](70-revisao-dos-pes.md) | in-progress | roteiro dos pés na ladeira |
 | 71 | [Não olhar o que está longe](71-nao-olhar-o-que-esta-longe.md) | in-progress | Desempenho |
+| 72 | [Muitos contra um](72-muitos-contra-um.md) | in-progress | Navegação |
 
 ## Candidatas e estado dos gates
 

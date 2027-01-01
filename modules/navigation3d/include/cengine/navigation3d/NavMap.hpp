@@ -5,6 +5,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -90,6 +91,10 @@ public:
     /// `Follower`: a cada passo custa muito mais, e as vezes o corpo fica indo e vindo.
     [[nodiscard]] Path path(const Vec3& from, const Vec3& to) const;
 
+    /// Ate onde se anda de `from` em linha reta para `to`, visto de cima: `to` na altura do chao dali, ou o ultimo
+    /// lugar antes do que barra. Nada se `from` esta fora do mapa.
+    [[nodiscard]] std::optional<Vec3> straight(const Vec3& from, const Vec3& to) const;
+
 private:
     /// As celulas de uma coluna e de uma linha ate antes de outras.
     struct Cells
@@ -128,6 +133,13 @@ private:
     /// Para onde sair de um encaixe: o lugar com vizinhas mais perto, a ate um corpo de distancia e nao
     /// acima dos pes. Da ilha `island`, se houver. Ou `kNone`.
     [[nodiscard]] uint32_t wayOut(const Vec3& feet, uint32_t island) const;
+    /// Em linha reta, de um ponto `feet` na celula de `from`, ate `to`, que fica na coluna e na linha dadas. `at` e o ultimo lugar.
+    struct Line
+    {
+        uint32_t at = kNone;
+        bool     arrived = false;
+    };
+    [[nodiscard]] Line along(const Vec3& feet, uint32_t from, const Vec3& to, int lastColumn, int lastRow) const;
     /// Vai-se em linha reta ate `to`, de um ponto `feet` que fica na celula de `from`?
     [[nodiscard]] bool sees(const Vec3& feet, uint32_t from, uint32_t to) const;
 

@@ -108,11 +108,10 @@ else
 ## Quando não usar
 
 - **Sem obstáculos, ou com um ou dois.** Andar reto com o `walk`, que desliza nas paredes, resolve.
-- **Para encurralar o jogador.** Todos vão pelo mesmo caminho, em fila. Cerco combinado é outra ferramenta.
+- **Para encurralar o jogador.** Todos vão pelo mesmo caminho, em fila. Junte o `surround`: veja a [ficha do grupo](grupo.md).
 
 ## O que ele não faz
 
 - **Não pula nem cai.** O mapa só usa o que se anda na ida e na volta. Quem for parar em cima de um muro, de onde só se
   sai caindo, fica lá com `reaches` falso.
-- **Não desvia de outro corpo.** Afastar os corpos é do jogo. **Um empurrão reto trava quem se cruza**, e pode jogar
-  alguém da beirada: veja o `separar` do `MundoDeCaminhos`, no `diorama`.
+- **Não desvia de outro corpo.** Quem afasta é o `separate`, na [ficha do grupo](grupo.md).

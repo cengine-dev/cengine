@@ -33,19 +33,17 @@ float ahead(const Vec3& a, const Vec3& b)
 
 } // namespace
 
-bool NavMap::sees(const Vec3& feet, const uint32_t from, const uint32_t to) const
+NavMap::Line NavMap::along(const Vec3& feet, const uint32_t from, const Vec3& to, const int lastColumn, const int lastRow) const
 {
     // De celula em celula ao longo da reta, e so por onde ha ligacao.
     int       column = columnOf(from);
     int       row = rowOf(from);
-    const int lastColumn = columnOf(to);
-    const int lastRow = rowOf(to);
     // O corpo pode estar um pouco para fora da celula do lugar dele.
     const auto  within = [&](const float v, const int c, const float corner) {
         return std::clamp(v, corner + static_cast<float>(c) * m_cell, corner + static_cast<float>(c + 1) * m_cell);
     };
     const Vec3  a = { within(feet.x, column, m_corner.x), 0.0f, within(feet.z, row, m_corner.z) };
-    const Vec3  way = m_spots[to].position - a;
+    const Vec3  way = to - a;
     const int   stepX = way.x > 0.0f ? 1 : -1;
     const int   stepZ = way.z > 0.0f ? 1 : -1;
     const float never = std::numeric_limits<float>::infinity();
@@ -58,7 +56,7 @@ bool NavMap::sees(const Vec3& feet, const uint32_t from, const uint32_t to) cons
     {
         if (m_ledge[at])
         {
-            return false; // fora do meio da celula, ali o corpo cairia
+            return { at, false }; // fora do meio da celula, ali o corpo cairia
         }
         const float x = column == lastColumn ? never : (border(column, stepX, m_corner.x) - a.x) / way.x;
         const float z = row == lastRow ? never : (border(row, stepZ, m_corner.z) - a.z) / way.z;
@@ -66,17 +64,40 @@ bool NavMap::sees(const Vec3& feet, const uint32_t from, const uint32_t to) cons
         column += alongX ? stepX : 0;
         row += alongX ? 0 : stepZ;
         const std::size_t side = alongX ? (stepX > 0 ? 0 : 1) : (stepZ > 0 ? 2 : 3);
-        if ((m_exact[at] >> side & 1u) != 0)
+        const uint32_t next = m_spots[at].neighbours[side];
+        if ((m_exact[at] >> side & 1u) != 0 || next == kNone)
         {
-            return false;
+            return { at, false };
         }
-        at = m_spots[at].neighbours[side];
-        if (at == kNone)
-        {
-            return false;
-        }
+        at = next;
     }
-    return at == to && !m_ledge[to];
+    return { at, true };
+}
+
+bool NavMap::sees(const Vec3& feet, const uint32_t from, const uint32_t to) const
+{
+    const Line line = along(feet, from, m_spots[to].position, columnOf(to), rowOf(to));
+    return line.arrived && line.at == to && !m_ledge[to];
+}
+
+std::optional<Vec3> NavMap::straight(const Vec3& from, const Vec3& to) const
+{
+    const uint32_t start = nearest(from);
+    if (start == kNone)
+    {
+        return std::nullopt;
+    }
+    // Fora da grade tambem serve: a reta para na ultima ligacao. E na divisa de duas celulas a do lugar pode ser a
+    // outra: para tras nao se anda.
+    const auto cellOf = [this](const float v, const float corner, const int count) {
+        return static_cast<int>(std::floor(std::clamp((v - corner) / m_cell, -1.0f, static_cast<float>(count))));
+    };
+    const int   column = columnOf(start), row = rowOf(start);
+    const int   lastColumn = to.x > from.x ? std::max(column, cellOf(to.x, m_corner.x, m_columns)) : std::min(column, cellOf(to.x, m_corner.x, m_columns));
+    const int   lastRow = to.z > from.z ? std::max(row, cellOf(to.z, m_corner.z, m_rows)) : std::min(row, cellOf(to.z, m_corner.z, m_rows));
+    const Line  line = along(from, start, to, lastColumn, lastRow);
+    const Vec3& there = m_spots[line.at].position;
+    return line.arrived && !m_ledge[line.at] ? Vec3{ to.x, there.y, to.z } : there;
 }
 
 Path NavMap::path(const Vec3& from, const Vec3& to) const

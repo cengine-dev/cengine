@@ -5,6 +5,18 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.49.0] - 2027-01-01
+
+Muitos contra um (task 72). Tudo EXPERIMENTAL.
+
+### Added
+
+- `collision3d/Crowd.hpp`: **`separate`**, que afasta quem entrou em quem, sem atravessar parede nem jogar ninguem da beirada.
+- `navigation3d/Surround.hpp`: **`surround`**, um lado do alvo para cada um que o persegue.
+- `navigation3d/Turns.hpp`: **`takeTurns`**, ate tantos por vez, e a vez roda.
+- `NavMap::straight`: ate onde se vai em linha reta.
+- `docs/grupo.md`: a ficha de uso.
+
 ## [0.48.0] - 2027-01-01
 
 Desempenho (task 71). Nenhuma resposta muda: quem nao usar nada novo tem os mesmos resultados, bit a bit.

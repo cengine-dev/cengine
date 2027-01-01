@@ -8,6 +8,7 @@ add_library(cengine_navigation3d STATIC
     src/Follower.cpp
     src/NavMap.cpp
     src/Path.cpp
+    src/Surround.cpp
 )
 add_library(cengine::navigation3d ALIAS cengine_navigation3d)
 
