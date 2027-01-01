@@ -158,6 +158,7 @@ Ler antes de executar as tarefas de arquitetura:
 | 67 | [Uma perna que alcança](67-uma-perna-que-alcanca.md) | **done** | Mecanismo 3D |
 | 68 | [Os pés acham o chão](68-os-pes-acham-o-chao.md) | **done** | Mecanismo 3D |
 | 69 | [Os pés de quem cai, e os do gigante](69-os-pes-de-quem-cai.md) | **done** | Mecanismo 3D |
+| 70 | [Revisão do ciclo dos pés](70-revisao-dos-pes.md) | in-progress | roteiro dos pés na ladeira |
 
 ## Candidatas e estado dos gates
 

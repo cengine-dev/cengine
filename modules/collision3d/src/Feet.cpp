@@ -55,13 +55,6 @@ Ground under(const Vec3& ankle, const Vec3& forward, const float floor, const So
     return g;
 }
 
-/// De pe a prumo ate `normal`, que nunca aponta para baixo.
-math3d::Quat leaning(const Vec3& normal)
-{
-    const Vec3 axis = cross(kUp, normal);
-    return math3d::fromAxisAngle(axis, std::atan2(length(axis), normal.y));
-}
-
 } // namespace
 
 FeetSettings scaled(FeetSettings s, const float times)
@@ -109,7 +102,7 @@ Feet::Pose Feet::plant(const std::span<const Leg> legs, const Vec3& forward, con
         // A altura que o pe tem na animacao vale na perpendicular da rampa, ou a sola entraria nela.
         const float high = std::max(0.0f, leg.ankle.y - floor);
         const float lift = g.height + m.lag - floor + high * (1.0f / m.shown.y - 1.0f);
-        pose.feet[i] = { leg.ankle + kUp * (lift * m_hold), leaning(kUp + (m.shown - kUp) * m_hold), g.found };
+        pose.feet[i] = { leg.ankle + kUp * (lift * m_hold), math3d::fromTo(kUp, kUp + (m.shown - kUp) * m_hold), g.found };
 
         // O corpo desce so ate esta perna alcancar. Ela pode esticar o que ja esticava na animacao.
         const Vec3  reach = leg.ankle - leg.hip;

@@ -30,6 +30,19 @@ Quat fromAxisAngle(const Vec3& axis, const float radians)
     return { n.x * s, n.y * s, n.z * s, std::cos(radians * 0.5f) };
 }
 
+Quat fromTo(const Vec3& from, const Vec3& to)
+{
+    const Vec3  axis = cross(from, to);
+    const float cosine = dot(from, to);
+    if (length(axis) <= 1e-6f * std::fabs(cosine))
+    {
+        // Uma so linha. Quem olha para o outro lado gira em volta do que for perpendicular.
+        const Vec3 side = cross(from, std::fabs(from.y) < 0.9f * length(from) ? Vec3{ 0.0f, 1.0f, 0.0f } : Vec3{ 1.0f, 0.0f, 0.0f });
+        return cosine < 0.0f ? fromAxisAngle(side, std::acos(-1.0f)) : Quat{};
+    }
+    return fromAxisAngle(axis, std::atan2(length(axis), cosine));
+}
+
 Quat operator*(const Quat& a, const Quat& b)
 {
     const Quat q = { a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y,

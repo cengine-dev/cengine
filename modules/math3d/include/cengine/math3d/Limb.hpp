@@ -2,7 +2,7 @@
 
 #include <cengine/math3d/Math.hpp>
 
-// Uma perna, ou um braco, que alcanca um ponto: dois ossos e uma dobra no meio. **EXPERIMENTAL**.
+// Uma perna, ou um braco, que alcanca um ponto: dois ossos e uma dobra no meio.
 //
 //     const LimbBend b = bend(quadril, joelho, tornozelo, alvo, frente);
 //     // gire a coxa por `b.upper` em volta do quadril, com tudo o que sai dela, e depois

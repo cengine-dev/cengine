@@ -6,7 +6,7 @@
 #include <cstddef>
 #include <span>
 
-// Onde poe os pes quem anda em chao torto. **EXPERIMENTAL**.
+// Onde poe os pes quem anda em chao torto. Como se usa: `docs/pes-no-chao.md`.
 //
 // A animacao foi feita no plano. Isto acha o chao embaixo de cada pe e diz quanto o corpo baixa, para onde vai cada
 // tornozelo e como o pe se inclina. Quem dobra a perna ate la e o `math3d::bend`.

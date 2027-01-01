@@ -6,7 +6,7 @@ Onde estamos, somando todos os repositórios.
 > de saúde (ADR 0004, Emenda 1), aqui e no `ecossistema.html`, que mostra o mesmo.
 > A parte "Os 13 jogos 2D" é histórico e não muda mais.
 
-**Última atualização:** 2026-12-31, ao fechar o ciclo da primeira pessoa.
+**Última atualização:** 2026-12-31, ao fechar o ciclo dos pés na ladeira.
 
 ---
 
@@ -20,9 +20,9 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 
 | repo | papel | estado |
 |---|---|---|
-| `cengine` | a engine, sem nada gráfico | 0.43.1, 13 módulos, 386 testes |
-| `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.52.1, 89 testes |
-| `diorama` | a bancada: uma cena por recurso | 21 cenas, 82 testes |
+| `cengine` | a engine, sem nada gráfico | 0.47.0, 13 módulos, 407 testes |
+| `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.54.1, 89 testes |
+| `diorama` | a bancada: uma cena por recurso | 23 cenas, 83 testes |
 | `arena` | o jogo-alvo | sete fases, de cima ou pelos olhos do guerreiro, 109 testes, e um robô que joga todas |
 | `The-Forge` | a biblioteca gráfica, de terceiro | só leitura |
 
@@ -48,11 +48,13 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 | [chão que se move](roteiro-chao-que-se-move.md) | `carry`, `carryOrStop`: levar e empurrar; `NavMap::refresh` (0.34.0 a 0.37.0) | nada, como previsto | cenas 17 e 19, e o fosso da arena |
 | [terreno](roteiro-terreno.md) | `Terrain`: andar, atirar e perseguir num morro, e lê-lo do arquivo (0.38.0 a 0.41.2) | nada, como previsto | cenas 17 e 20, e o vale da arena |
 | [primeira pessoa](roteiro-primeira-pessoa.md) | `Look`, letras seguradas, ponteiro preso, `Bounds` (0.42.0 a 0.43.1) | o registro da trava, a sombra perto e longe, só o que se vê, e a conferência dos comandos (0.48.0 a 0.52.1) | cena 21, e a arena na tecla C |
+| [pés na ladeira](roteiro-pes-na-ladeira.md) | `bend`: a perna que alcança; `Feet`: o chão de cada pé; `fromTo` (0.44.0 a 0.47.0) | `bendLimb` e `plantFeet`: dobrar a perna depois da animação (0.53.0 a 0.54.1) | cenas 22 e 23, e todos os corpos da arena, agora com joelhos |
 
 ## Fichas de uso
 
 Uma por ferramenta, a partir do ciclo da luz: [luz e cor](../../platform-theforge-common/docs/luz-e-cor.md),
 [navegação](../docs/navegacao.md), [colisão](../docs/colisao.md), [primeira pessoa](../docs/primeira-pessoa.md),
+[pés no chão](../docs/pes-no-chao.md),
 [sombra](../../platform-theforge-common/docs/sombra.md) e
 [quando algo dá errado](../../platform-theforge-common/docs/quando-algo-da-errado.md).
 As ferramentas mais antigas ainda não têm.
@@ -63,7 +65,7 @@ As ferramentas mais antigas ainda não têm.
   proposta escrita. A **22** é da época dos jogos 2D.
 - **Casco 19, 21 e 23:** o modo de conferência, os globais e o que o `.props` exige. A 21 é a maior reforma, e nada depende dela.
 - **A trava da placa no passe de sombra:** casco 50. Os comandos são válidos, e a causa segue em busca.
-- **O próximo ciclo:** [pés na ladeira](roteiro-pes-na-ladeira.md), e inimigos em grupo por último. Nenhum recurso 3D da
+- **O próximo ciclo:** por escolher. Inimigos em grupo é o que sobrou da última lista. Nenhum recurso 3D da
   `cengine` está à espera de uso em jogo.
 
 ---

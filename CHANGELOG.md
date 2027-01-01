@@ -5,6 +5,15 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.47.0] - 2026-12-31
+
+A revisao que fecha o ciclo dos pes na ladeira (task 70). O `bend` e o `Feet` deixam de ser experimentais.
+
+### Added
+
+- `math3d/Math.hpp`: **`fromTo`**, o menor giro entre duas direcoes, e **`inverse`** de um giro. Estavam escritos em varios lugares.
+- `docs/pes-no-chao.md`: a ficha de uso.
+
 ## [0.46.0] - 2026-12-31
 
 Quarta etapa do roteiro dos pes na ladeira (task 69). O `Feet` segue EXPERIMENTAL.

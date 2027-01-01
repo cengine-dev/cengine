@@ -22,16 +22,11 @@ Vec3 anySide(const Vec3& axis)
     return normalized(cross(axis, std::fabs(axis.y) < 0.9f ? Vec3{ 0.0f, 1.0f, 0.0f } : Vec3{ 1.0f, 0.0f, 0.0f }));
 }
 
-/// O menor giro que leva uma direcao unitaria a outra. Opostas, passa por `side`.
+/// Como o `fromTo`, mas a meia-volta passa por `side`.
 Quat between(const Vec3& from, const Vec3& to, const Vec3& side)
 {
-    const Vec3  axis = cross(from, to);
-    const float cosine = dot(from, to);
-    if (length(axis) <= kTiny)
-    {
-        return cosine > 0.0f ? Quat{} : fromAxisAngle(cross(from, side), std::acos(-1.0f));
-    }
-    return fromAxisAngle(axis, std::atan2(length(axis), cosine));
+    const bool opposite = length(from + to) <= kTiny;
+    return opposite ? fromAxisAngle(cross(from, side), std::acos(-1.0f)) : fromTo(from, to);
 }
 
 } // namespace

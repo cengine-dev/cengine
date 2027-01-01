@@ -53,6 +53,13 @@ struct Quat
 /// devolve a rotacao nula.
 [[nodiscard]] Quat fromAxisAngle(const Vec3& axis, float radians);
 
+/// O menor giro que leva a direcao `from` a `to`, de qualquer comprimento: deitar uma flecha, encostar um disco
+/// num morro. Opostas, da meia-volta por um lado qualquer. Vetor zero devolve a rotacao nula.
+[[nodiscard]] Quat fromTo(const Vec3& from, const Vec3& to);
+
+/// O giro que desfaz este.
+[[nodiscard]] constexpr Quat inverse(const Quat& q) { return { -q.x, -q.y, -q.z, q.w }; }
+
 /// Compoe: `a * b` aplica **`b` primeiro** e `a` depois, como nas matrizes.
 /// O resultado volta normalizado, para nao derivar ao acumular quadro a quadro.
 [[nodiscard]] Quat operator*(const Quat& a, const Quat& b);

@@ -10,7 +10,7 @@ namespace cengine::collision3d {
 class Inside
 {
 public:
-    explicit Inside(const Obb& box) : m_box(box), m_back{ -box.rotation.x, -box.rotation.y, -box.rotation.z, box.rotation.w } {}
+    explicit Inside(const Obb& box) : m_box(box), m_back(math3d::inverse(box.rotation)) {}
 
     [[nodiscard]] Aabb    box() const { return { -m_box.half, m_box.half }; }
     [[nodiscard]] Vec3    point(const Vec3& p) const { return rotate(m_back, p - m_box.center); }
