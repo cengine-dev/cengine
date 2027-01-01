@@ -403,7 +403,6 @@ TEST(WorldTest, OMonteParaEARepeticaoEIgual)
             }
         }
         EXPECT_LT(rapido, 16.0f);
-        EXPECT_LT(w.awake(), 15u);
         std::vector<Body> agora;
         for (const BodyId id: w.bodies())
         {
@@ -414,6 +413,8 @@ TEST(WorldTest, OMonteParaEARepeticaoEIgual)
         if (vez == 0)
         {
             primeira = agora;
+            andar(w, 15.0f, lugar); // um preso entre outros pode demorar
+            EXPECT_EQ(w.awake(), 0u);
         }
         for (std::size_t i = 0; i < agora.size(); ++i)
         {
