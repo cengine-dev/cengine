@@ -24,7 +24,7 @@ function ler(arquivo) {
   }
   const tudo = new Map(), pais = [];
   for (const linha of linhas.slice(1)) {
-    const m = linha.match(/^( *)(\S.*?) +(-?[\d.]+) +(-?[\d.]+) +(-?[\d.]+) +(-?[\d.]+) +(-?[\d.]+)$/);
+    const m = linha.match(/^( *)(\S.*?) +(-?[\d.]+) +(-?[\d.]+) +(-?[\d.]+) +(-?[\d.]+) +(-?[\d.]+)(?: +[\d.]+)?$/);
     if (!m) continue;
     // O caminho inteiro, porque o mesmo nome pode estar dentro de dois trechos.
     const fundo = m[1].length / 2;

@@ -77,8 +77,9 @@ TEST_F(ProfilerTest, OTrechoDeDentroApareceDentroEOMesmoNomeSoma)
     }
     const auto fora = numbers(profiler().report(), "  fora");
     const auto dentro = numbers(profiler().report(), "    dentro");
-    ASSERT_EQ(fora.size(), 5u);
-    ASSERT_EQ(dentro.size(), 5u);
+    ASSERT_EQ(fora.size(), 6u);
+    ASSERT_EQ(dentro.size(), 6u);
+    EXPECT_NEAR(dentro[5] * 2.0, dentro[0], 0.002); // a ultima coluna e por vez
     EXPECT_GE(dentro[1], 4.0); // as duas vezes do quadro
     EXPECT_GE(fora[0], dentro[0]);
 }
@@ -167,7 +168,7 @@ TEST_F(ProfilerTest, ComAVariavelOLacoMedeEscreveEFecha)
     EXPECT_NEAR(agora, 3.0, 0.1); // 1 s de comeco, e os 2 pedidos
     for (const char* parte: { "  window", "  input", "  update", "  render", "  present" })
     {
-        EXPECT_EQ(numbers(lido.str(), parte).size(), 5u) << parte;
+        EXPECT_EQ(numbers(lido.str(), parte).size(), 6u) << parte;
     }
 }
 
@@ -182,5 +183,5 @@ TEST_F(ProfilerTest, NoModoHospedadoTambem)
         (void)motor.frame(Seconds{ 1.0 / 60.0 });
     }
     EXPECT_NE(profiler().report().find("quadros 10,"), std::string::npos) << profiler().report();
-    EXPECT_EQ(numbers(profiler().report(), "  update").size(), 5u);
+    EXPECT_EQ(numbers(profiler().report(), "  update").size(), 6u);
 }

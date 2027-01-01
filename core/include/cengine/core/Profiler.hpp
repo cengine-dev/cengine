@@ -70,7 +70,8 @@ private:
         Kind               kind = Kind::Scope;
         int                parent = -1;
         double             now = 0.0; ///< deste quadro
-        std::vector<float> frames;    ///< um por quadro. Falta no comeco se ele so apareceu depois
+        std::uint64_t      calls = 0; ///< desde que se comecou a contar
+        std::vector<float> frames = {}; ///< um por quadro. Falta no comeco se ele so apareceu depois
     };
 
     int  enter(std::string_view name);

@@ -17,21 +17,29 @@ double quantile(const std::vector<float>& sorted, const double part)
     return sorted.empty() ? 0.0 : sorted[static_cast<std::size_t>(part * static_cast<double>(sorted.size() - 1) + 0.5)];
 }
 
-std::string row(const std::string& name, std::vector<float> values, const std::size_t frames)
+/// `calls` zero: a ultima coluna fica vazia.
+std::string row(const std::string& name, std::vector<float> values, const std::size_t frames, const std::uint64_t calls = 0)
 {
     values.resize(frames, 0.0f); // quem so apareceu em parte dos quadros custou zero nos outros
     const double mean = values.empty() ? 0.0 : std::accumulate(values.begin(), values.end(), 0.0) / static_cast<double>(values.size());
+    const double total = mean * static_cast<double>(values.size());
     std::sort(values.begin(), values.end());
     char text[192];
     std::snprintf(text, sizeof text, "%-32s %10.3f %10.3f %10.3f %10.3f %10.3f\n", name.c_str(), mean, quantile(values, 0.5),
                   quantile(values, 0.95), quantile(values, 0.99), values.empty() ? 0.0 : static_cast<double>(values.back()));
-    return text;
+    std::string line = text;
+    if (calls > 0)
+    {
+        std::snprintf(text, sizeof text, " %10.3f", total / static_cast<double>(calls));
+        line.insert(line.size() - 1, text);
+    }
+    return line;
 }
 
-std::string header(const char* title)
+std::string header(const char* title, const char* last = "")
 {
     char text[192];
-    std::snprintf(text, sizeof text, "\n%-32s %10s %10s %10s %10s %10s\n", title, "media", "p50", "p95", "p99", "pior");
+    std::snprintf(text, sizeof text, "\n%-32s %10s %10s %10s %10s %10s%s\n", title, "media", "p50", "p95", "p99", "pior", last);
     return text;
 }
 
@@ -68,7 +76,7 @@ int Profiler::find(const std::string_view name, const Kind kind, const int paren
             return static_cast<int>(i);
         }
     }
-    m_entries.push_back({ std::string(name), kind, parent, 0.0, {} });
+    m_entries.push_back({ .name = std::string(name), .kind = kind, .parent = parent });
     return static_cast<int>(m_entries.size()) - 1;
 }
 
@@ -87,6 +95,7 @@ void Profiler::leave(const int which, const double milliseconds)
     if (which == m_open)
     {
         m_entries[static_cast<std::size_t>(which)].now += milliseconds;
+        ++m_entries[static_cast<std::size_t>(which)].calls;
         m_open = m_entries[static_cast<std::size_t>(which)].parent;
     }
 }
@@ -122,6 +131,10 @@ void Profiler::endFrame(const Seconds total)
             e.frames.resize(m_totals.size(), 0.0f);
             e.frames.push_back(static_cast<float>(e.now));
         }
+        else
+        {
+            e.calls = 0;
+        }
         e.now = 0.0;
     }
     if (counts)
@@ -137,7 +150,7 @@ void Profiler::branch(std::string& out, const int parent, const int depth) const
         const Entry& e = m_entries[i];
         if (e.kind == Kind::Scope && e.parent == parent)
         {
-            out += row(std::string(static_cast<std::size_t>(depth) * 2, ' ') + e.name, e.frames, m_totals.size());
+            out += row(std::string(static_cast<std::size_t>(depth) * 2, ' ') + e.name, e.frames, m_totals.size(), e.calls);
             branch(out, static_cast<int>(i), depth + 1);
         }
     }
@@ -152,7 +165,7 @@ std::string Profiler::report() const
                   kBudget, static_cast<long long>(late));
     std::string out = text;
 
-    out += header("processador, em ms");
+    out += header("processador, em ms", "    por vez");
     out += row("quadro", m_totals, m_totals.size());
     branch(out, -1, 1);
     for (const auto& [kind, title]: { std::pair{ Kind::Time, "outros relogios, em ms" }, std::pair{ Kind::Count, "quantidades" } })
