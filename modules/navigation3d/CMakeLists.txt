@@ -15,7 +15,10 @@ target_include_directories(cengine_navigation3d PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-target_link_libraries(cengine_navigation3d PUBLIC cengine::math3d cengine::collision3d)
+# O mapa se monta em varias linhas de execucao.
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
+target_link_libraries(cengine_navigation3d PUBLIC cengine::math3d cengine::collision3d PRIVATE Threads::Threads)
 
 target_compile_features(cengine_navigation3d PUBLIC cxx_std_23)
 

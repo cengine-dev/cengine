@@ -1,11 +1,15 @@
 #include <cengine/navigation3d/NavMap.hpp>
 
+#include "InParallel.hpp"
+
 #include <cengine/collision3d/Contact.hpp>
+#include <cengine/collision3d/Index.hpp>
 #include <cengine/collision3d/Sweep.hpp>
 #include <cengine/collision3d/Terrain.hpp>
 #include <cengine/collision3d/Walk.hpp>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <limits>
 #include <optional>
@@ -19,21 +23,13 @@ using namespace math3d;
 
 constexpr double kMostCells = 4e6;
 
+/// Com menos celulas que isto, chamar ajuda demora mais que fazer.
+constexpr int kWorthSharing = 2000;
+
 /// As oito vizinhas. A oposta de `i` e `i ^ 1`.
 constexpr int kAround[8][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, -1 }, { 1, -1 }, { -1, 1 } };
 
 float aside(const Vec3& a, const Vec3& b) { return std::hypot(a.x - b.x, a.z - b.z); }
-
-/// A caixa reta em volta de um bloco girado.
-Aabb around(const Obb& box)
-{
-    const Vec3 x = rotate(box.rotation, { box.half.x, 0.0f, 0.0f });
-    const Vec3 y = rotate(box.rotation, { 0.0f, box.half.y, 0.0f });
-    const Vec3 z = rotate(box.rotation, { 0.0f, 0.0f, box.half.z });
-    const Vec3 half = { std::fabs(x.x) + std::fabs(y.x) + std::fabs(z.x), std::fabs(x.y) + std::fabs(y.y) + std::fabs(z.y),
-                        std::fabs(x.z) + std::fabs(y.z) + std::fabs(z.z) };
-    return { box.center - half, box.center + half };
-}
 
 /// Todo o lugar que o terreno ocupa, visto de cima.
 Aabb around(const Terrain& t)
@@ -107,7 +103,7 @@ private:
 class Near
 {
 public:
-    Near(const Solids& world, const Walker& w) : gentle(world.terrain, w.maxSlope), m_world(world)
+    Near(const Solids& world, const Walker& w) : gentle(world.terrain, w.maxSlope), m_world(world), m_index(world)
     {
         for (const Obb& box: world.turned)
         {
@@ -135,16 +131,19 @@ public:
         boxes.clear();
         turned.clear();
         bounds.clear();
-        for (const Aabb& box: m_world.boxes)
+        constexpr float kFar = std::numeric_limits<float>::infinity();
+        m_found.clear();
+        m_index.collect({ { at.min.x - reach, -kFar, at.min.z - reach }, { at.max.x + reach, kFar, at.max.z + reach } }, m_found);
+        for (const uint32_t which: m_found)
         {
-            if (matters(box))
+            if (which < m_world.boxes.size())
             {
-                boxes.push_back(box);
+                if (matters(m_world.boxes[which]))
+                {
+                    boxes.push_back(m_world.boxes[which]);
+                }
             }
-        }
-        for (std::size_t i = 0; i < m_worldBounds.size(); ++i)
-        {
-            if (matters(m_worldBounds[i]))
+            else if (const std::size_t i = which - m_world.boxes.size(); matters(m_worldBounds[i]))
             {
                 turned.push_back(m_world.turned[i]);
                 bounds.push_back(m_worldBounds[i]);
@@ -165,9 +164,11 @@ public:
     Gentle            gentle; ///< do mundo todo
 
 private:
-    Solids            m_world;
-    std::vector<Aabb> m_worldBounds;
-    float             m_buried = 0.0f; ///< o que acaba abaixo disto, no terreno, esta enterrado
+    Solids                m_world;
+    Index                 m_index;
+    std::vector<uint32_t> m_found;
+    std::vector<Aabb>     m_worldBounds;
+    float                 m_buried = 0.0f; ///< o que acaba abaixo disto, no terreno, esta enterrado
 };
 
 /// Quanto uma rampa sobe por metro, no maximo. Zero se nao pode haver uma.
@@ -440,28 +441,29 @@ void NavMap::place(const Solids& solids, const Cells& cells)
     const auto            oldLedge = std::exchange(m_ledge, {});
     std::vector<uint32_t> renumbered(oldSpots.size(), kNone);
 
-    Near               near(solids, m_walker);
-    std::vector<float> tops;
-    m_first.reserve(oldFirst.size());
-    m_spots.reserve(oldSpots.size());
-    for (int row = 0; row < m_rows; ++row)
+    // Cada linha de celulas por si, e depois todas em fila: assim elas se dividem entre os nucleos.
+    struct Row
     {
-        for (int column = 0; column < m_columns; ++column)
+        std::vector<uint32_t> first; ///< onde comeca cada celula, dentro desta linha
+        std::vector<Spot>     spots;
+        std::vector<char>     ledge; ///< e nao `bool`: cada um no seu byte
+    };
+    struct Worker
+    {
+        Near               near;
+        std::vector<float> tops;
+    };
+    const int        across = cells.endColumn - cells.firstColumn;
+    const int        down = cells.endRow - cells.firstRow;
+    std::vector<Row> rows(static_cast<std::size_t>(std::max(down, 0)));
+    inParallel(down, across * down >= kWorthSharing, Worker{ Near(solids, m_walker), {} }, [&](Worker& worker, const int index) {
+        auto& [near, tops] = worker;
+        Row&      found = rows[static_cast<std::size_t>(index)];
+        const int row = cells.firstRow + index;
+        for (int column = cells.firstColumn; column < cells.endColumn; ++column)
         {
-            const std::size_t first = m_spots.size();
-            m_first.push_back(static_cast<uint32_t>(first));
-            if (!cells.has(column, row))
-            {
-                for (uint32_t i = oldFirst[cell(column, row)]; i < oldFirst[cell(column, row) + 1]; ++i)
-                {
-                    renumbered[i] = static_cast<uint32_t>(m_spots.size());
-                    m_spots.push_back(oldSpots[i]);
-                    m_exact.push_back(oldExact[i]);
-                    m_ledge.push_back(oldLedge[i]);
-                }
-                continue;
-            }
-
+            found.first.push_back(static_cast<uint32_t>(found.spots.size()));
+            const std::size_t first = found.spots.size();
             const Vec3 centre = m_corner + Vec3{ (static_cast<float>(column) + 0.5f) * m_cell, 0.0f,
                                                  (static_cast<float>(row) + 0.5f) * m_cell };
             near.gather(centre, m_walker.radius + m_cell);
@@ -474,9 +476,8 @@ void NavMap::place(const Solids& solids, const Cells& cells)
                 {
                     Spot spot = { .position = { centre.x, *feet, centre.z } };
                     spot.neighbours.fill(kNone);
-                    m_spots.push_back(spot);
-                    m_exact.push_back(0);
-                    m_ledge.push_back(false);
+                    found.spots.push_back(spot);
+                    found.ledge.push_back(false);
                 }
                 continue;
             }
@@ -523,18 +524,47 @@ void NavMap::place(const Solids& solids, const Cells& cells)
                         continue;
                     }
                     // A menos de um degrau e o mesmo lugar: cada vizinha so guarda um.
-                    const bool known = std::any_of(m_spots.begin() + static_cast<std::ptrdiff_t>(first), m_spots.end(),
+                    const bool known = std::any_of(found.spots.begin() + static_cast<std::ptrdiff_t>(first), found.spots.end(),
                                                    [&](const Spot& s) { return std::fabs(s.position.y - at.y) <= m_walker.stepHeight; });
                     if (!known)
                     {
                         Spot spot = { .position = at };
                         spot.neighbours.fill(kNone);
-                        m_spots.push_back(spot);
-                        m_exact.push_back(0);
-                        m_ledge.push_back(!supported(m_walker, at, near));
+                        found.spots.push_back(spot);
+                        found.ledge.push_back(!supported(m_walker, at, near));
                     }
                     break;
                 }
+            }
+        }
+        found.first.push_back(static_cast<uint32_t>(found.spots.size()));
+    });
+
+    m_first.reserve(oldFirst.size());
+    m_spots.reserve(oldSpots.size());
+    for (int row = 0; row < m_rows; ++row)
+    {
+        for (int column = 0; column < m_columns; ++column)
+        {
+            m_first.push_back(static_cast<uint32_t>(m_spots.size()));
+            if (!cells.has(column, row))
+            {
+                for (uint32_t i = oldFirst[cell(column, row)]; i < oldFirst[cell(column, row) + 1]; ++i)
+                {
+                    renumbered[i] = static_cast<uint32_t>(m_spots.size());
+                    m_spots.push_back(oldSpots[i]);
+                    m_exact.push_back(oldExact[i]);
+                    m_ledge.push_back(oldLedge[i]);
+                }
+                continue;
+            }
+            const Row& found = rows[static_cast<std::size_t>(row - cells.firstRow)];
+            const auto at = static_cast<std::size_t>(column - cells.firstColumn);
+            for (uint32_t i = found.first[at]; i < found.first[at + 1]; ++i)
+            {
+                m_spots.push_back(found.spots[i]);
+                m_exact.push_back(0);
+                m_ledge.push_back(found.ledge[i] != 0);
             }
         }
     }
@@ -551,21 +581,23 @@ void NavMap::place(const Solids& solids, const Cells& cells)
 void NavMap::unlink(const uint32_t spot, const std::size_t way)
 {
     const uint32_t other = std::exchange(m_spots[spot].neighbours[way], kNone);
-    m_exact[spot] &= static_cast<uint8_t>(~(1u << way));
+    std::atomic_ref(m_exact[spot]).fetch_and(static_cast<uint8_t>(~(1u << way)));
     if (other != kNone)
     {
         m_spots[other].neighbours[way ^ 1] = kNone;
-        m_exact[other] &= static_cast<uint8_t>(~(1u << (way ^ 1)));
+        std::atomic_ref(m_exact[other]).fetch_and(static_cast<uint8_t>(~(1u << (way ^ 1))));
     }
 }
 
 void NavMap::link(const Solids& solids, const Cells& cells)
 {
-    Near near(solids, m_walker);
     Walker careful = m_walker;
     careful.stepHeight = std::max(0.0f, m_walker.stepHeight - m_walker.radius * 0.125f * m_climb);
-    for (int row = cells.firstRow; row < cells.endRow; ++row)
-    {
+    const int across = cells.endColumn - cells.firstColumn;
+    const int down = cells.endRow - cells.firstRow;
+    // Cada ligacao e de uma celula so, a de onde ela sai. So o byte de `m_exact` e dividido, um bit para cada.
+    inParallel(down, across * down >= kWorthSharing, Near(solids, m_walker), [&](Near& near, const int index) {
+        const int row = cells.firstRow + index;
         for (int column = cells.firstColumn; column < cells.endColumn; ++column)
         {
             const std::size_t here = cell(column, row);
@@ -610,15 +642,15 @@ void NavMap::link(const Solids& solids, const Cells& cells)
                             m_spots[b].neighbours[way ^ 1] = a;
                             if (beside)
                             {
-                                m_exact[a] |= static_cast<uint8_t>(1u << way);
-                                m_exact[b] |= static_cast<uint8_t>(1u << (way ^ 1));
+                                std::atomic_ref(m_exact[a]).fetch_or(static_cast<uint8_t>(1u << way));
+                                std::atomic_ref(m_exact[b]).fetch_or(static_cast<uint8_t>(1u << (way ^ 1)));
                             }
                         }
                     }
                 }
             }
         }
-    }
+    });
 }
 
 void NavMap::colour()

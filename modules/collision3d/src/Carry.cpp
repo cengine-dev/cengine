@@ -4,6 +4,8 @@
 
 #include <cengine/collision3d/Contact.hpp>
 
+#include "Nearby.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -114,6 +116,14 @@ struct Crowd
     const Capsule&         body;
     const Solids&          solids;
     std::span<const Mover> movers;
+    Nearby&                nearby;
+
+    /// O que esta em volta do corpo, levado de `offset`.
+    [[nodiscard]] const Solids& around(const Vec3& offset) const
+    {
+        const float wide = std::hypot(body.b.x - body.a.x, body.b.z - body.a.z) * 0.5f;
+        return nearby.at((body.a.x + body.b.x) * 0.5f + offset.x, (body.a.z + body.b.z) * 0.5f + offset.z, wide + body.radius * 1.01f);
+    }
 
     [[nodiscard]] bool exists(const Mover& m) const
     {
@@ -147,14 +157,15 @@ struct Crowd
         const auto parked = [&](const auto& boxes, const bool turned) {
             for (std::size_t i = 0; i < boxes.size(); ++i)
             {
-                if (still(i, turned))
+                if (still(turned ? nearby.turned(i) : nearby.straight(i), turned))
                 {
                     look(boxes[i], std::nullopt);
                 }
             }
         };
-        parked(solids.boxes, false);
-        parked(solids.turned, true);
+        const Solids& close = around(offset);
+        parked(close.boxes, false);
+        parked(close.turned, true);
         if (!solids.terrain.empty())
         {
             look(solids.terrain, std::nullopt);
@@ -231,7 +242,8 @@ Ride carry(const Capsule& capsule, const Solids& solids, const std::span<const M
     {
         return {};
     }
-    const Crowd crowd{ capsule, solids, movers };
+    Nearby      nearby(solids, capsule.radius);
+    const Crowd crowd{ capsule, solids, movers, nearby };
     const auto  hold = [&](const std::size_t i, const bool turned, const float rise) -> std::optional<Hold> {
         if (turned)
         {
@@ -256,9 +268,11 @@ Ride carry(const Capsule& capsule, const Solids& solids, const std::span<const M
             ride.on = m;
         }
     }
-    const auto heldByStill = [&](const std::size_t count, const bool turned) {
-        for (std::size_t i = 0; i < count; ++i)
+    const auto heldByStill = [&](const bool turned) {
+        const Solids& close = crowd.around({});
+        for (std::size_t near = 0; near < (turned ? close.turned.size() : close.boxes.size()); ++near)
         {
+            const std::size_t i = turned ? nearby.turned(near) : nearby.straight(near);
             if (const auto h = crowd.still(i, turned) ? hold(i, turned, 0.0f) : std::nullopt; h && h->beats(*best))
             {
                 return true;
@@ -271,7 +285,7 @@ Ride carry(const Capsule& capsule, const Solids& solids, const std::span<const M
         const auto   h = solids.terrain.empty() ? std::nullopt : holds(capsule, solids.terrain, alone, 0.0f, maxSlope);
         return h && h->beats(*best);
     };
-    if (best && (heldByStill(solids.boxes.size(), false) || heldByStill(solids.turned.size(), true) || heldByGround()))
+    if (best && (heldByStill(false) || heldByStill(true) || heldByGround()))
     {
         ride.on.reset();
     }

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.23)
 
-project(cengine VERSION 0.47.0 LANGUAGES CXX)
+project(cengine VERSION 0.48.0 LANGUAGES CXX)
 
 # Define padrão do projeto
 set(CMAKE_CXX_STANDARD 23)
@@ -32,6 +32,7 @@ option(CENGINE_BUILD_SCENE3D     "Build the optional 3D scene file module (cengi
 option(CENGINE_BUILD_AUDIO3D     "Build the optional 3D hearing module (cengine::audio3d)" ON)
 option(CENGINE_BUILD_NAVIGATION3D "Build the optional 3D navigation module (cengine::navigation3d)" ON)
 option(CENGINE_BUILD_TESTS       "Build the test suite" ON)
+option(CENGINE_BUILD_BENCH       "Build cengine_bench, which measures instead of testing" OFF)
 
 # -------------------------------------------------------------
 # Core (sempre) + módulos opcionais
@@ -94,4 +95,8 @@ endif()
 
 if(CENGINE_BUILD_TESTS)
     add_subdirectory(tests)
+endif()
+
+if(CENGINE_BUILD_BENCH)
+    add_subdirectory(bench)
 endif()

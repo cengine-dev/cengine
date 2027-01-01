@@ -5,6 +5,7 @@
 #include <cengine/collision3d/Sweep.hpp>
 
 #include "Footing.hpp"
+#include "Nearby.hpp"
 #include "PushOut.hpp"
 #include "Turned.hpp"
 
@@ -32,15 +33,17 @@ struct Standing
     float                 low;  ///< o centro da ponta de baixo
     float                 high; ///< o da de cima
     float                 radius;
-    std::span<const Aabb> solids;
-    std::span<const Obb>  turned;
+    Nearby&               nearby; ///< os blocos em volta
     const Terrain*        terrain; ///< nulo, se nao ha
     float                 step;    ///< ate quanto um degrau se sobe andando
     float                 upright; ///< o `y` da normal do chao mais inclinado em que se anda
     float                 slope;   ///< quanto uma rampa pode subir ou descer num passo
 
     /// Ha chao inclinado neste mundo?
-    [[nodiscard]] bool hilly() const { return !turned.empty() || terrain; }
+    [[nodiscard]] bool hilly() const { return nearby.hilly(); }
+
+    /// Os blocos que o corpo pode tocar estando ali.
+    [[nodiscard]] const Solids& around(const Vec3& at) const { return nearby.at(axis.x + at.x, axis.z + at.z, radius * 1.01f); }
 
     /// Folga em que os pes ja contam como no chao, e que absorve arredondamento.
     [[nodiscard]] float skin() const { return radius * 0.01f; }
@@ -116,7 +119,7 @@ struct Standing
     [[nodiscard]] std::optional<Ground> ground(const Vec3& at, const float lowest, const float highest) const
     {
         std::optional<Ground> found;
-        for (const Aabb& box: solids)
+        for (const Aabb& box: around(at).boxes)
         {
             const float top = box.max.y;
             if (top >= lowest && top <= highest && (!found || top > found->tread) && holds(box, at))
@@ -132,7 +135,7 @@ struct Standing
         {
             return found;
         }
-        for (const Aabb& box: solids)
+        for (const Aabb& box: around(at).boxes)
         {
             const float top = box.max.y;
             const float d2 = aside2(box, at);
@@ -157,7 +160,7 @@ struct Standing
                     : std::nullopt;
         float                edge = kNothing; // a quina de um degrau, que so segura quem ja tem chao
         float                edgeTop = 0.0f;
-        for (const Obb& box: turned)
+        for (const Obb& box: around(at).turned)
         {
             if (farFrom(box, at))
             {
@@ -185,7 +188,7 @@ struct Standing
             // Quem chega a uma caixa reta pela rampa rola pela quina dela, em vez de ja estar em
             // cima com o miolo: senao haveria um tranco no topo de toda rampa.
             std::optional<float> corner;
-            for (const Aabb& box: solids)
+            for (const Aabb& box: around(at).boxes)
             {
                 const float d2 = aside2(box, at);
                 const float over = std::sqrt(std::max(0.0f, radius * radius - d2));
@@ -225,7 +228,7 @@ struct Standing
     [[nodiscard]] std::optional<float> ceilingWithin(const float rise, const Vec3& at) const
     {
         std::optional<float> best;
-        for (const Aabb& box: solids)
+        for (const Aabb& box: around(at).boxes)
         {
             const float bottom = box.min.y;
             if (bottom >= head(at) - skin() && bottom <= head(at) + rise && (!best || bottom < *best) && holds(box, at))
@@ -233,7 +236,7 @@ struct Standing
                 best = bottom;
             }
         }
-        for (const Obb& box: turned)
+        for (const Obb& box: around(at).turned)
         {
             if (farFrom(box, at))
             {
@@ -264,7 +267,7 @@ struct Standing
                 worst = flattened(*worst);
             }
         }
-        for (const Aabb& box: solids)
+        for (const Aabb& box: around(at).boxes)
         {
             const float gap = std::max({ low + at.y - box.max.y, box.min.y - high - at.y, 0.0f });
             if (gap > radius - skin() || box.max.y <= climbable)
@@ -285,7 +288,7 @@ struct Standing
                 worst = c;
             }
         }
-        for (const Obb& box: turned)
+        for (const Obb& box: around(at).turned)
         {
             const auto c = farFrom(box, at) ? std::nullopt : sideways(box, at, climbable);
             if (c && (!worst || c->depth > worst->depth))
@@ -395,6 +398,8 @@ Walk walk(const Capsule& capsule, const Vec3& velocity, const float dt, const So
         return {};
     }
 
+    Nearby nearby(solids, std::min(std::hypot(wanted.x, wanted.z), 4.0f) + capsule.radius);
+
     // So quem comeca dentro de algo se mexe aqui, pela saida mais curta.
     Vec3 at = slide(capsule, {}, solids);
 
@@ -411,8 +416,7 @@ Walk walk(const Capsule& capsule, const Vec3& velocity, const float dt, const So
                             .low = std::min(capsule.a.y, capsule.b.y),
                             .high = std::max(capsule.a.y, capsule.b.y),
                             .radius = capsule.radius,
-                            .solids = solids.boxes,
-                            .turned = solids.turned,
+                            .nearby = nearby,
                             .terrain = solids.terrain.empty() ? nullptr : &solids.terrain,
                             .step = stepHeight,
                             .upright = std::cos(limit) - 1e-3f,

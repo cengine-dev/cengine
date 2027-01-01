@@ -5,6 +5,22 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.48.0] - 2027-01-01
+
+Desempenho (task 71). Nenhuma resposta muda: quem nao usar nada novo tem os mesmos resultados, bit a bit.
+
+### Added
+
+- `collision3d/Index.hpp`: **`Index`**, uma arvore com o lugar de cada bloco. Entregue no `Solids`, e o `walk`, o `slide`, o
+  `raycast`, o `sweep` e o `carry` deixam de olhar os que estao longe. Com 10.000 blocos, um passo do `walk` cai de 481 para
+  0,9 us.
+- `around(Obb)`: a caixa reta em volta de um bloco girado.
+- `bench/`: o `cengine_bench`, que mede o preco de cada pergunta (`CENGINE_BUILD_BENCH`).
+
+### Changed
+
+- `NavMap`: montar usa ate oito nucleos. Leva de 3 a 9 vezes menos, e o mapa sai igual. No CMake ele passa a pedir `Threads`.
+
 ## [0.47.0] - 2026-12-31
 
 A revisao que fecha o ciclo dos pes na ladeira (task 70). O `bend` e o `Feet` deixam de ser experimentais.

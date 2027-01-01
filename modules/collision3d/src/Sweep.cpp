@@ -85,7 +85,7 @@ std::optional<RayHit> sweep(const Ray& path, const float radius, const Obb& box)
 
 std::optional<RayHit> sweep(const Ray& path, const float radius, const Solids& solids)
 {
-    return nearestOf(path, solids, [radius](const Ray& r, const auto& box) { return sweep(r, radius, box); });
+    return nearestOf(path, std::max(radius, 0.0f), solids, [radius](const Ray& r, const auto& box) { return sweep(r, radius, box); });
 }
 
 } // namespace cengine::collision3d

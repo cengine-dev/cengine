@@ -30,16 +30,16 @@ const NavMap mapa{ caixas, corpo };            // ao carregar o lugar, uma vez
 **Que célula usar.** Meio raio é um bom começo, e o raio inteiro ainda acha passagens retas com 1 cm de sobra. Acima
 do raio, uma passagem justa pode sumir.
 
-**Quanto custa.** Montar leva de 12 a 39 ms numa fase da `arena`, e 175 ms em 40 x 40 m com 200 caixas. **Monte ao
+**Quanto custa.** Montar leva de 3 a 121 ms numa fase da `arena`, num processador de oito núcleos. Com um núcleo só, de 3 a 9
+vezes mais. O mapa é o mesmo. Um lugar de 124 x 124 m, com 1.600 blocos, leva 385 ms. **Monte ao
 carregar, e nunca no meio do jogo.** Se várias partidas usam o mesmo lugar, divida o mesmo mapa.
 
-**Num morro:** passe `Solids{ caixas, giradas, terreno }`. Em 40 x 40 m, com casas de 1 m, leva 112 ms aberto, 165 ms com
-um paredão no meio e 345 ms com 40 pedras. O vale da `arena`, com muros, pedras e tochas, leva 540. Com casas de meio
-metro, quase o dobro. Uma passagem mais estreita que o corpo,
+**Num morro:** passe `Solids{ caixas, giradas, terreno }`. O vale da `arena`, com muros, pedras e tochas, leva
+121 ms. Com casas de meio metro, quase o dobro. Uma passagem mais estreita que o corpo,
 entre uma parede e uma face íngreme, pode ficar fora do mapa mesmo que ele se esprema por ela.
 
-**Com rampas e muros tortos:** passe `Solids{ caixas, giradas }`. Cada bloco girado soma de 5 a 50 ms, conforme o
-tamanho. A ladeira da `arena`, com seis blocos e dois tamanhos de corpo, leva uns 250 ms.
+**Com rampas e muros tortos:** passe `Solids{ caixas, giradas }`. Cada bloco girado encarece, conforme o tamanho. A
+ladeira da `arena`, com seis blocos e dois tamanhos de corpo, leva 27 ms.
 
 ### Quando uma porta abre ou uma ponte some: `refresh`
 

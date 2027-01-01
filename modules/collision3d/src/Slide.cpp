@@ -1,5 +1,6 @@
 #include <cengine/collision3d/Slide.hpp>
 
+#include "Nearby.hpp"
 #include "PushOut.hpp"
 
 #include <algorithm>
@@ -36,9 +37,14 @@ std::optional<Contact> deepest(const Capsule& capsule, const Solids& solids)
 }
 
 /// Empurra `offset` para fora das caixas. False se nao coube.
-bool pushOut(const Capsule& capsule, Vec3& offset, const Solids& solids)
+bool pushOut(const Capsule& capsule, Vec3& offset, Nearby& nearby)
 {
-    return pushUntilFree(offset, capsule.radius * 1e-3f, [&](const Vec3& at) { return deepest(moved(capsule, at), solids); });
+    // Visto de cima, a capsula cabe num circulo em volta do meio dela.
+    const Vec3  middle = (capsule.a + capsule.b) * 0.5f;
+    const float reach = std::hypot(capsule.b.x - capsule.a.x, capsule.b.z - capsule.a.z) * 0.5f + capsule.radius;
+    return pushUntilFree(offset, capsule.radius * 1e-3f, [&](const Vec3& at) {
+        return deepest(moved(capsule, at), nearby.at(middle.x + at.x, middle.z + at.z, reach));
+    });
 }
 
 } // namespace
@@ -51,8 +57,9 @@ Vec3 slide(const Capsule& capsule, const Vec3& displacement, const Solids& solid
         return {};
     }
 
-    Vec3 offset = {};
-    pushOut(capsule, offset, solids);
+    Nearby nearby(solids, std::min(distance, 4.0f) + capsule.radius);
+    Vec3   offset = {};
+    pushOut(capsule, offset, nearby);
 
     // Passo de um quarto do raio, e resultado a menos de meio raio de onde
     // estava: o eixo da capsula, que comeca a um raio de qualquer parede, nao tem
@@ -64,7 +71,7 @@ Vec3 slide(const Capsule& capsule, const Vec3& displacement, const Solids& solid
     for (int i = 0; i < steps; ++i)
     {
         Vec3 next = offset + step;
-        if (!pushOut(capsule, next, solids) || length(next - offset) > capsule.radius * 0.5f)
+        if (!pushOut(capsule, next, nearby) || length(next - offset) > capsule.radius * 0.5f)
         {
             break; // nao cabe: fica no ultimo lugar bom
         }

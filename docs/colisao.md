@@ -208,8 +208,31 @@ Um corpo, no computador em que a `arena` é feita, em milésimos de milissegundo
 | 30 | 2,2 | 0,9 | 0,3 | 0,5 |
 | 100 | 8,8 | 3,6 | 1,0 | 1,6 |
 
-- **Cada pergunta olha todas as caixas.** Vinte corpos entre 100 caixas levam uns 0,2 ms por quadro. Com muitas centenas,
-  passe só as que estão perto.
+- **Cada pergunta olha todas as caixas,** a menos que você dê um índice. Vinte corpos entre 100 caixas levam uns 0,2 ms por
+  quadro.
+
+### Com muitos blocos: o `Index`
+
+```cpp
+#include <cengine/collision3d/Index.hpp>
+
+const Index  indice{ Solids{ retas, giradas, terreno } };      // ao carregar, uma vez
+const Solids lugar{ retas, giradas, terreno, &indice };        // daí em diante, use este
+```
+
+A resposta é a mesma, bit a bit. Muda o preço (20% dos blocos girados, um a cada 9 m²):
+
+| blocos | `walk` sem | `walk` com | raio de 30 m sem | raio de 30 m com | montar |
+|---|---|---|---|---|---|
+| 10 | 0,8 | 0,4 | 0,2 | 0,1 | 0,7 |
+| 100 | 6,2 | 0,6 | 1,5 | 0,3 | 4 |
+| 1.000 | 45 | 0,6 | 16 | 0,5 | 80 |
+| 10.000 | 481 | 0,9 | 150 | 0,7 | 1.900 |
+
+- **Um bloco mudou de lugar?** `indice.update(lugar, qual)`, e `true` no fim se ele é dos girados. Sem isso ele some de onde
+  foi, sem aviso. Entrou ou saiu um? Monte outro.
+- **Abaixo de uns 50 blocos** tanto faz. A `arena` não usa.
+- **Ele só aponta para os blocos** pela ordem em que estão. Um índice com a conta errada de blocos é ignorado.
 - **O terreno,** com casas de 1 m: 1,5 a 2 no `walk`, 0,1 num passo de tiro, e de 0,7 a 2 num raio de 30 m.
 - **Blocos girados:** com um terço deles, o `walk` custou o mesmo, e as outras perguntas, até 70% mais.
 

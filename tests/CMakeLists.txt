@@ -138,6 +138,7 @@ if(CENGINE_BUILD_COLLISION3D)
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/Collision3dTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/CarryTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/FeetTest.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/IndexTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/ObbTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/RampTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/TerrainTest.cpp"

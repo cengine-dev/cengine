@@ -159,7 +159,7 @@ std::optional<RayHit> raycast(const Ray& ray, const Obb& box)
 
 std::optional<RayHit> raycast(const Ray& ray, const Solids& solids)
 {
-    return nearestOf(ray, solids, [](const Ray& r, const auto& box) { return raycast(r, box); });
+    return nearestOf(ray, 0.0f, solids, [](const Ray& r, const auto& box) { return raycast(r, box); });
 }
 
 } // namespace cengine::collision3d

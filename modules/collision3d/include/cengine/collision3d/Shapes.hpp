@@ -57,22 +57,31 @@ struct Terrain
     }
 };
 
+/// A caixa reta em volta de um bloco girado.
+[[nodiscard]] Aabb around(const Obb& box);
+
+class Index; // em Index.hpp
+
 /// Tudo o que e solido num lugar. So **aponta** para as listas, que sao de quem chama.
 ///
 /// Uma lista de `Aabb` vira isto sozinha: quem nao tem bloco girado nao precisa saber que
 /// ele existe, nem paga por ele.
+///
+/// Com muitos blocos, de tambem um `Index`: a resposta e a mesma, sem olhar os que estao longe.
 struct Solids
 {
     std::span<const Aabb> boxes;
     std::span<const Obb>  turned;
     Terrain               terrain; ///< vazio, nao custa nada
+    const Index*          index = nullptr; ///< opcional. Se um bloco mudar de lugar, avise-o
 
     Solids() = default;
 
     template <class Boxes>
         requires std::convertible_to<const Boxes&, std::span<const Aabb>>
-    Solids(const Boxes& straight, const std::span<const Obb> leaning = {}, const Terrain& ground = {})
-        : boxes(straight), turned(leaning), terrain(ground)
+    Solids(const Boxes& straight, const std::span<const Obb> leaning = {}, const Terrain& ground = {},
+           const Index* where = nullptr)
+        : boxes(straight), turned(leaning), terrain(ground), index(where)
     {
     }
 };
