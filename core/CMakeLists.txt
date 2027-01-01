@@ -3,6 +3,7 @@
 # -------------------------------------------------------------
 add_library(cengine_core STATIC
     src/EngineManager.cpp
+    src/Profiler.cpp
 )
 add_library(cengine::core ALIAS cengine_core)
 

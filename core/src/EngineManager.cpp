@@ -1,9 +1,26 @@
 #include <cengine/core/EngineManager.hpp>
+#include <cengine/core/Profiler.hpp>
 
+#include <cstdlib>
 #include <stdexcept>
 #include <utility>
 
 namespace cengine::core {
+namespace {
+
+/// `CENGINE_PROFILE=15` no ambiente: mede por 15 segundos. Ver `Profiler.hpp`.
+void profileIfAsked() {
+#ifdef _MSC_VER
+#pragma warning(suppress : 4996) // o `getenv` do padrao, lido uma vez, antes de haver outra linha de execucao
+#endif
+    const char* const asked = std::getenv("CENGINE_PROFILE");
+    const double seconds = asked ? std::atof(asked) : 0.0;
+    if (seconds > 0.0 && !profiler().on()) {
+        profiler().start({.length = Seconds{seconds}});
+    }
+}
+
+} // namespace
 
 EngineManager EngineManager::owned(std::unique_ptr<IWindowManager> windowManager,
                                    std::unique_ptr<IGameManager> gameManager,
@@ -53,6 +70,7 @@ void EngineManager::start() {
         throw std::logic_error("EngineManager: start() is the owned mode; a hosted() engine "
                                "is driven by the host via frame(dt)");
     }
+    profileIfAsked(); // antes da janela: medindo, a plataforma pode nao esperar a tela
     m_windowManager->init();
 
     m_isRunning = true;
@@ -70,6 +88,9 @@ void EngineManager::cleanup() {
 }
 
 bool EngineManager::frame(Seconds frameTime) {
+    if (!m_windowManager) {
+        profiler().endFrame(frameTime); // o anterior. No modo proprio quem fecha e o run(), antes da janela
+    }
     // Teto anti-espiral: um quadro muito lento não pode gerar passos de
     // simulação suficientes para deixar o próximo quadro ainda mais lento.
     // (Se o host clampa o dt dele antes, os dois clamps se compõem.)
@@ -78,16 +99,23 @@ bool EngineManager::frame(Seconds frameTime) {
     }
 
     m_gameManager->onEnter();
-    m_gameManager->input();
+    {
+        const ProfileScope timed{"input"};
+        m_gameManager->input();
+    }
 
     // Fixed timestep: consome o tempo acumulado em passos de dt constante
     // (0..N chamadas por quadro; o resto fica para o próximo quadro).
     for (m_accumulator += frameTime; m_accumulator >= m_fixedDt; m_accumulator -= m_fixedDt) {
+        const ProfileScope timed{"update"};
         m_gameManager->update(m_fixedDt);
     }
 
     // O render acontece mesmo num quadro sem passos de update.
-    m_gameManager->render();
+    {
+        const ProfileScope timed{"render"};
+        m_gameManager->render();
+    }
     m_gameManager->onExit();
 
     return !m_gameManager->shouldExit();
@@ -108,18 +136,29 @@ void EngineManager::run() {
         // host — por isso update()/present() ficam fora de frame(). present()
         // roda mesmo no último quadro (shouldExit): o que foi desenhado é
         // apresentado antes do cleanup.
-        m_windowManager->update();
+        profiler().endFrame(frameTime);
+        {
+            const ProfileScope timed{"window"};
+            m_windowManager->update();
+        }
 
         m_isRunning = frame(frameTime);
 
-        m_windowManager->present();
+        {
+            const ProfileScope timed{"present"};
+            m_windowManager->present();
+        }
 
         // A janela tem voz para encerrar, e ela e ouvida DEPOIS do present:
         // o quadro que ja foi desenhado e apresentado antes de sair, mesma
         // regra do shouldExit do jogo.
-        if (m_windowManager->shouldClose()) {
+        if (m_windowManager->shouldClose() || profiler().finished()) {
             m_isRunning = false;
         }
+    }
+    if (profiler().on()) {
+        profiler().save();
+        profiler().stop();
     }
     cleanup();
 }

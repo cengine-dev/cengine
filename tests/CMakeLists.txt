@@ -21,6 +21,7 @@ add_executable(cengine_tests
     "${CMAKE_CURRENT_SOURCE_DIR}/core/EngineManagerTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/integration/EngineManagerIntegrationTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/VersionTest.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/ProfilerTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/core/PropsTest.cpp"
 )
 
