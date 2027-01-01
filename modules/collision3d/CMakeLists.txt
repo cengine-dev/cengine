@@ -12,6 +12,7 @@ add_library(cengine_collision3d STATIC
     src/Feet.cpp
     src/Index.cpp
     src/Raycast.cpp
+    src/Manifold.cpp
     src/Slide.cpp
     src/Sweep.cpp
     src/Terrain.cpp

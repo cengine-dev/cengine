@@ -141,6 +141,7 @@ if(CENGINE_BUILD_COLLISION3D)
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/CrowdTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/FeetTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/IndexTest.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/ManifoldTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/ObbTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/RampTest.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/collision3d/TerrainTest.cpp"
@@ -187,6 +188,17 @@ if(CENGINE_BUILD_NAVIGATION3D)
     "${CMAKE_CURRENT_SOURCE_DIR}/navigation3d/TurnsTest.cpp"
   )
   target_link_libraries(cengine_tests PRIVATE cengine::navigation3d)
+endif()
+
+# -------------------------------------------------------------
+# 3e-octies. Testes do módulo physics3d — só quando o módulo está habilitado
+# -------------------------------------------------------------
+if(CENGINE_BUILD_PHYSICS3D)
+  target_sources(cengine_tests
+    PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/physics3d/WorldTest.cpp"
+  )
+  target_link_libraries(cengine_tests PRIVATE cengine::physics3d)
 endif()
 
 # -------------------------------------------------------------

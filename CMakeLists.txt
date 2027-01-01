@@ -31,6 +31,7 @@ option(CENGINE_BUILD_COLLISION3D "Build the optional 3D collision module (cengin
 option(CENGINE_BUILD_SCENE3D     "Build the optional 3D scene file module (cengine::scene3d)" ON)
 option(CENGINE_BUILD_AUDIO3D     "Build the optional 3D hearing module (cengine::audio3d)" ON)
 option(CENGINE_BUILD_NAVIGATION3D "Build the optional 3D navigation module (cengine::navigation3d)" ON)
+option(CENGINE_BUILD_PHYSICS3D   "Build the optional 3D rigid body module (cengine::physics3d)" ON)
 option(CENGINE_BUILD_TESTS       "Build the test suite" ON)
 option(CENGINE_BUILD_BENCH       "Build cengine_bench, which measures instead of testing" OFF)
 
@@ -69,7 +70,7 @@ endif()
 
 # A base 3D: quem depende dela a traz junto, sem o consumidor precisar ligá-la.
 if(CENGINE_BUILD_MATH3D OR CENGINE_BUILD_CAMERA3D OR CENGINE_BUILD_COLLISION3D OR CENGINE_BUILD_SCENE3D
-        OR CENGINE_BUILD_AUDIO3D OR CENGINE_BUILD_NAVIGATION3D)
+        OR CENGINE_BUILD_AUDIO3D OR CENGINE_BUILD_NAVIGATION3D OR CENGINE_BUILD_PHYSICS3D)
     add_subdirectory(modules/math3d)
 endif()
 
@@ -77,7 +78,7 @@ if(CENGINE_BUILD_CAMERA3D)
     add_subdirectory(modules/camera3d)
 endif()
 
-if(CENGINE_BUILD_COLLISION3D OR CENGINE_BUILD_SCENE3D OR CENGINE_BUILD_NAVIGATION3D)
+if(CENGINE_BUILD_COLLISION3D OR CENGINE_BUILD_SCENE3D OR CENGINE_BUILD_NAVIGATION3D OR CENGINE_BUILD_PHYSICS3D)
     add_subdirectory(modules/collision3d)
 endif()
 
@@ -91,6 +92,10 @@ endif()
 
 if(CENGINE_BUILD_NAVIGATION3D)
     add_subdirectory(modules/navigation3d)
+endif()
+
+if(CENGINE_BUILD_PHYSICS3D)
+    add_subdirectory(modules/physics3d)
 endif()
 
 if(CENGINE_BUILD_TESTS)

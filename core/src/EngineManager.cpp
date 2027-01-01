@@ -11,9 +11,13 @@ namespace {
 /// `CENGINE_PROFILE=15` no ambiente: mede por 15 segundos. Ver `Profiler.hpp`.
 void profileIfAsked() {
 #ifdef _MSC_VER
-#pragma warning(suppress : 4996) // o `getenv` do padrao, lido uma vez, antes de haver outra linha de execucao
+#pragma warning(push)
+#pragma warning(disable : 4996) // o `getenv` do padrao, lido uma vez, antes de haver outra linha de execucao
 #endif
     const char* const asked = std::getenv("CENGINE_PROFILE");
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
     const double seconds = asked ? std::atof(asked) : 0.0;
     if (seconds > 0.0 && !profiler().on()) {
         profiler().start({.length = Seconds{seconds}});
