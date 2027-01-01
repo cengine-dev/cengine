@@ -21,7 +21,7 @@
 
 | | |
 |---|---|
-| com o jogador andando, oito ocupam mais de 180 graus | **não**, na `arena`: 135 com ele correndo sem parar, porque corre o dobro deles. Parado, 298. No `diorama`, com o alvo mais lento, 273 |
+| com o jogador andando, oito ocupam mais de 180 graus | **não**, na `arena`: 100 com ele correndo sem parar, porque corre o dobro deles. Parado, 298. No `diorama`, com o alvo mais lento, 273 |
 | nunca mais de dois armam o golpe juntos | sim |
 | dois se cruzam num corredor sem travar, e ninguém cai da beirada | sim |
 | vinte corpos abaixo de 0,5 ms | sim: 0,03 |

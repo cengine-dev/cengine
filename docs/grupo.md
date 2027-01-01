@@ -48,7 +48,7 @@ const auto mira = inimigo.trajeto.aim(mapa, pes[i], lugares[i]);   // o `Followe
 Cada um mira o meio do espaço entre os dois vizinhos. Não há lugar marcado, e por isso ninguém atravessa a roda para chegar ao
 seu. Onde há parede ou buraco, os outros dividem o que sobra.
 
-**Quando o alvo corre mais que eles.** Indo para onde ele está, todos ficam atrás, e fugir em círculos resolve tudo. Na `arena`, quem
+**Quando o alvo corre mais que eles.** Indo para onde ele está, todos ficam atrás, do mesmo lado. Na `arena`, quem
 está longe cerca o lugar onde o alvo estará em 0,8 s, e quem já está na roda cerca o de agora. São duas chamadas, e cada corpo usa a
 sua:
 
@@ -58,6 +58,7 @@ const auto deLogo = surround(mapa, jogador + velocidade * 0.8f, pes, { .distance
 lugar[i] = perto(i) ? deAgora[i] : deLogo[i];
 ```
 
+Suavize essa velocidade (0,6 s na `arena`): quem luta vai e volta o tempo todo, e sem isso quem vem de longe dá meia-volta a cada troca.
 Usar só o de logo faria os da frente fugirem do jogador quando ele avançasse. E correr mais não substitui isto: junta todos atrás dele.
 
 **Cuidado.** Para golpear, o corpo precisa dar um passo à frente: isso é do jogo. Cada tamanho de corpo tem o seu mapa; num grupo

@@ -23,7 +23,7 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 | `cengine` | a engine, sem nada gráfico | 0.49.1, 13 módulos, 471 testes |
 | `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.55.1, 94 testes |
 | `diorama` | a bancada: uma cena por recurso | 24 cenas, 86 testes |
-| `arena` | o jogo-alvo | oito fases, de cima ou pelos olhos do guerreiro, 118 testes, e um robô que joga todas |
+| `arena` | o jogo-alvo | oito fases, de cima ou pelos olhos do guerreiro, 120 testes, e um robô que joga todas |
 | `The-Forge` | a biblioteca gráfica, de terceiro | só leitura |
 
 **Parados:** `vigil`, `fold` (o 14º jogo, sem terminar), `creative-lab` e
