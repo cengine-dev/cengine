@@ -158,6 +158,9 @@ void World::Solver::prepare()
         }
         m_links.push_back(l);
     }
+    // O que nao se mexe por ultimo, porque o ultimo e quem manda: um corpo espremido por um elevador entra nele, e nao no
+    // chao.
+    std::ranges::stable_partition(m_links, [](const Link& l) { return l.touch->b != kPlace || dot(l.touch->groundVelocity, l.touch->groundVelocity) > 0.0f; });
 }
 
 void World::Solver::prepareShoves()
