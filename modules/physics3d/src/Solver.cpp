@@ -48,8 +48,9 @@ void World::Solver::run()
             if (m.inverseMass > 0.0f)
             {
                 const Slot& s = m_world.m_slots[m.slot];
-                m.velocity = limited((m.velocity + m_world.m_settings.gravity * h) * (1.0f / (1.0f + h * (s.damping + m.calm))), kMaxSpeed);
-                m.spin = limited(m.spin * (1.0f / (1.0f + h * (s.spinDamping + m.calm))), kMaxSpin);
+                const float calm = length(m.velocity) + length(m.spin) * s.extent < kAlmostStill ? m.calm : 0.0f;
+                m.velocity = limited((m.velocity + m_world.m_settings.gravity * h) * (1.0f / (1.0f + h * (s.damping + calm))), kMaxSpeed);
+                m.spin = limited(m.spin * (1.0f / (1.0f + h * (s.spinDamping + calm))), kMaxSpin);
             }
         }
         for (Link& l: m_links) // o que segurou no pedaco anterior quase sempre segura neste
@@ -111,7 +112,7 @@ void World::Solver::prepare()
     {
         for (const std::uint32_t i: { t.a, t.b })
         {
-            if (i != kPlace && length(m_moving[where[i]].velocity) + length(m_moving[where[i]].spin) * m_world.m_slots[i].extent < kAlmostStill)
+            if (i != kPlace)
             {
                 m_moving[where[i]].calm = kCalm;
             }

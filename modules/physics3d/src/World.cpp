@@ -20,6 +20,7 @@ using collision3d::manifold;
 constexpr float         kMargin = 0.02f;      // ja conta como apoio, mesmo sem encostar
 constexpr float         kSamePoint = 0.05f;   // o ponto do passo anterior mais perto que isso e o mesmo
 constexpr float         kStill = 0.05f;       // m/s: abaixo disso ele esta quase parado
+constexpr float         kTwitch = 0.25f;      // m/s
 constexpr float         kSleepAfter = 0.5f;   // s
 constexpr int           kRebuild = 32;        // passos ate montar o indice de novo
 constexpr std::uint32_t kGround = 0xFFFFFFFEu; // o terreno, no lugar do numero do bloco
@@ -585,7 +586,8 @@ void World::sleepTogether(const float dt)
     {
         Slot&       s = m_slots[i];
         const float speed = length(s.body.velocity) + length(s.body.spin) * s.extent;
-        s.quiet = speed < kStill ? s.quiet + dt : 0.0f;
+        // Um tranco de um passo so nao recomeca a conta: uma caixa presa entre outras as vezes treme para sempre.
+        s.quiet = speed < kStill ? s.quiet + dt : speed < kTwitch ? std::max(0.0f, s.quiet - 4.0f * dt) : 0.0f;
         float& least = quiet[top(i)];
         least = std::min(least, s.quiet);
     }
