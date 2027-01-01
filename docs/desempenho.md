@@ -14,20 +14,21 @@ outra máquina.
 | a colisão e o mapa de caminhos | `cmake -DCENGINE_BUILD_BENCH=ON`, e o `cengine_bench` | 1 min |
 | as regras da arena | `arena/tools/robo.cpp` | 1 min |
 
-## O desenho (casco 0.55.0)
+## O desenho (casco 0.55.1)
 
 A cena 9: um chão, a sombra, o halo, e a multidão. Em milissegundos.
 
 | | placa, antes | placa, agora | processador, antes | processador, agora |
 |---|---|---|---|---|
-| 60 cubos | 1,88 | 1,14 | 0,05 | 0,03 |
-| 1000 cubos | 2,05 | 1,30 | 0,34 | 0,14 |
-| 4000 cubos | 2,52 | 1,55 | 1,10 | 0,49 |
-| 50 pessoas animadas | 1,71 | 1,07 | 0,06 | 0,05 |
-| 200 pessoas animadas | 2,47 | 1,56 | 0,20 | 0,15 |
-| 500 pessoas animadas | 4,18 | 2,23 | 0,50 | 0,37 |
+| 60 cubos | 1,88 | 1,29 | 0,05 | 0,03 |
+| 1000 cubos | 2,05 | 1,44 | 0,34 | 0,14 |
+| 4000 cubos | 2,52 | 1,71 | 1,10 | 0,49 |
+| 50 pessoas animadas | 1,71 | 1,24 | 0,06 | 0,05 |
+| 200 pessoas animadas | 2,47 | 1,85 | 0,20 | 0,15 |
+| 500 pessoas animadas | 4,18 | 2,78 | 0,50 | 0,37 |
 
-"Antes" é o casco 0.54.1. O processador soma animar, pedir e gravar.
+"Antes" é o casco 0.54.1. O processador soma animar, pedir e gravar. A correção da trava da placa está na conta:
+ela custa de 0,16 a 0,55 ms, e a 0.55.0, sem ela, é mais rápida e trava.
 
 ### Ao lado da Godot 4.8
 
@@ -36,14 +37,14 @@ A mesma cena: mesma câmera, cubos, boneco, animação, sombra de 2048 e halo. E
 
 | | nossa | Godot leve | Godot completa |
 |---|---|---|---|
-| 60 cubos | 1,14 e 0,03 | **0,94** e 0,07 | 3,17 e 0,08 |
-| 1000 cubos | 1,30 e **0,14** | **1,12** e 0,51 | 3,61 e 0,39 |
-| 4000 cubos | **1,55** e **0,49** | 2,57 e 1,97 | 4,28 e 1,13 |
-| 50 pessoas | 1,07 e **0,04** | **1,00** e 0,12 | 3,33 e 0,15 |
-| 200 pessoas | **1,56** e **0,11** | 1,72 e 0,34 | 3,88 e 0,41 |
-| 500 pessoas | **2,23** e **0,25** | 3,40 e 0,83 | 4,57 e 0,99 |
+| 60 cubos | 1,29 e 0,03 | **0,94** e 0,07 | 3,17 e 0,08 |
+| 1000 cubos | 1,44 e **0,14** | **1,12** e 0,51 | 3,61 e 0,39 |
+| 4000 cubos | **1,71** e **0,49** | 2,57 e 1,97 | 4,28 e 1,13 |
+| 50 pessoas | 1,24 e **0,04** | **1,00** e 0,12 | 3,33 e 0,15 |
+| 200 pessoas | 1,85 e **0,11** | **1,72** e 0,34 | 3,88 e 0,41 |
+| 500 pessoas | **2,78** e **0,25** | 3,40 e 0,83 | 4,57 e 0,99 |
 
-**O que isto diz:** nesta cena estamos no nível do modo leve dela, um pouco atrás com a cena vazia e à frente com muita gente.
+**O que isto diz:** nesta cena estamos no nível do modo leve dela, atrás dele com pouca coisa (até 0,35 ms) e à frente com muita gente.
 **O que isto não diz:** que a nossa é uma engine melhor. A Godot faz por ponto da tela uma conta de luz mais rica, e muito mais
 coisas fora do desenho. A Unity e a Unreal não foram medidas.
 
