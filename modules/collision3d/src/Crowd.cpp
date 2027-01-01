@@ -12,6 +12,7 @@ namespace cengine::collision3d {
 
 namespace {
 
+constexpr float kSlip = 0.2f;     ///< o maior encontro que se desfaz de uma vez, entre quem esta em alturas diferentes
 constexpr float kSteepest = 0.7f; ///< a altura da normal de onde ainda se fica em pe: 45 graus
 
 Vec3 flat(const Vec3& v) { return { v.x, 0.0f, v.z }; }
@@ -55,7 +56,10 @@ void part(Crowded& a, Crowded& b, const std::size_t pair, const Solids& solids, 
     const bool  crossing = speeds > 0.0f && dot(goingA, goingB) < 0.5f * speeds;
     const Vec3  aside = crossing ? Vec3{ away.z, 0.0f, -away.x } : Vec3{};
 
-    const Vec3 step = (away + aside) * ((together - d) * firmness / yield);
+    // Quem cai em cima de outro ja chega no meio dele: escorrega para o lado, e nao salta.
+    const bool  onTop = std::fabs(a.feet.y - b.feet.y) > std::max(a.stepHeight, b.stepHeight);
+    const float deep = onTop ? std::min(together - d, kSlip) : together - d;
+    const Vec3  step = (away + aside) * (deep * firmness / yield);
     push(a, step * a.gives, solids);
     push(b, step * -b.gives, solids);
 }

@@ -195,3 +195,16 @@ TEST(CrowdTest, AOrdemDaListaNaoMudaOResultado)
         EXPECT_EQ(ida[i].feet.z, volta[ida.size() - 1 - i].feet.z);
     }
 }
+
+// Quem cai em cima de outro ja chega no meio dele. Escorrega para o lado: nao salta.
+TEST(CrowdTest, QuemCaiEmCimaEscorregaAosPoucos)
+{
+    std::vector<Crowded> dois = { { .feet = { 0.0f, 0.0f, 0.0f } }, { .feet = { 0.1f, 1.7f, 0.0f } } };
+    for (int i = 0; i < 20; ++i)
+    {
+        const float antes = noPlano(dois[0].feet, dois[1].feet);
+        separate(dois, { kChao });
+        ASSERT_LT(noPlano(dois[0].feet, dois[1].feet) - antes, 0.11f) << i;
+    }
+    EXPECT_GT(noPlano(dois[0].feet, dois[1].feet), 0.75f);
+}

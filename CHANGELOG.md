@@ -5,6 +5,15 @@ All notable changes to CEngine are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.49.1] - 2027-01-01
+
+A revisao que fecha o ciclo dos inimigos em grupo (task 73). `separate`, `surround` e `takeTurns` deixam de ser experimentais:
+a arena os usa.
+
+### Fixed
+
+- `separate`: quem caia em cima de outro era jogado de lado de uma vez, ate 30 cm num passo. Agora escorrega.
+
 ## [0.49.0] - 2027-01-01
 
 Muitos contra um (task 72). Tudo EXPERIMENTAL.

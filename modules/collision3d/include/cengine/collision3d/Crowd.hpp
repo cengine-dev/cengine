@@ -30,7 +30,7 @@ struct Crowded
     float gives = 1.0f; ///< quanto cede, perto do outro: 0 nao sai do lugar, e quem encosta nele cede tudo
 };
 
-/// Afasta os corpos que estao um dentro do outro, em pe e na mesma altura.
+/// Afasta os corpos que estao um dentro do outro, em pe. Quem caiu em cima de outro escorrega para o lado aos poucos.
 ///
 /// Ninguem atravessa parede, e ninguem com chao embaixo e jogado de uma beirada: ali ele nao cede, e os dois continuam
 /// encostados.

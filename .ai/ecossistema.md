@@ -6,7 +6,7 @@ Onde estamos, somando todos os repositórios.
 > de saúde (ADR 0004, Emenda 1), aqui e no `ecossistema.html`, que mostra o mesmo.
 > A parte "Os 13 jogos 2D" é histórico e não muda mais.
 
-**Última atualização:** 2027-01-01, ao fechar o ciclo dos pés na ladeira.
+**Última atualização:** 2027-01-01, ao fechar o ciclo dos inimigos em grupo.
 
 ---
 
@@ -20,10 +20,10 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 
 | repo | papel | estado |
 |---|---|---|
-| `cengine` | a engine, sem nada gráfico | 0.49.0, 13 módulos, 470 testes |
+| `cengine` | a engine, sem nada gráfico | 0.49.1, 13 módulos, 471 testes |
 | `platform-theforge-common` | o casco: janela, desenho 2D e 3D, animação, som | 0.55.1, 94 testes |
 | `diorama` | a bancada: uma cena por recurso | 24 cenas, 86 testes |
-| `arena` | o jogo-alvo | sete fases, de cima ou pelos olhos do guerreiro, 109 testes, e um robô que joga todas |
+| `arena` | o jogo-alvo | oito fases, de cima ou pelos olhos do guerreiro, 118 testes, e um robô que joga todas |
 | `The-Forge` | a biblioteca gráfica, de terceiro | só leitura |
 
 **Parados:** `vigil`, `fold` (o 14º jogo, sem terminar), `creative-lab` e
@@ -49,6 +49,7 @@ dois jogos. Cada recurso ganha uma cena no `diorama` e só então chega à arena
 | [terreno](roteiro-terreno.md) | `Terrain`: andar, atirar e perseguir num morro, e lê-lo do arquivo (0.38.0 a 0.41.2) | nada, como previsto | cenas 17 e 20, e o vale da arena |
 | [primeira pessoa](roteiro-primeira-pessoa.md) | `Look`, letras seguradas, ponteiro preso, `Bounds` (0.42.0 a 0.43.1) | o registro da trava, a sombra perto e longe, só o que se vê, e a conferência dos comandos (0.48.0 a 0.52.1) | cena 21, e a arena na tecla C |
 | [pés na ladeira](roteiro-pes-na-ladeira.md) | `bend`: a perna que alcança; `Feet`: o chão de cada pé; `fromTo` (0.44.0 a 0.47.0) | `bendLimb` e `plantFeet`: dobrar a perna depois da animação (0.53.0 a 0.54.1) | cenas 22 e 23, e todos os corpos da arena, agora com joelhos |
+| [inimigos em grupo](roteiro-grupo.md) | `separate`, `surround` e `takeTurns`: afastar, cercar e golpear por vez (0.49.0 e 0.49.1) | nada, como previsto | cena 24, e o cerco da arena |
 
 Fora dos ciclos, em 2027-01-01: o [desempenho](../docs/desempenho.md) (`cengine` 0.48.0, casco 0.55.0), medido contra outras engines.
 
@@ -67,7 +68,7 @@ As ferramentas mais antigas ainda não têm.
   proposta escrita. A **22** é da época dos jogos 2D.
 - **Casco 19, 21 e 23:** o modo de conferência, os globais e o que o `.props` exige. A 21 é a maior reforma, e nada depende dela.
 - **A trava da placa no passe de sombra:** casco 50, contornada na 0.55.1. A causa não foi provada.
-- **O ciclo em andamento:** [inimigos em grupo](roteiro-grupo.md). Falta a luta contra muitos na `arena`.
+- **O próximo ciclo:** por escolher.
 
 ---
 

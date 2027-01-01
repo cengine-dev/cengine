@@ -1,6 +1,6 @@
 # Ficha de uso: inimigos em grupo
 
-Muitos contra um, sem fila e sem massacre. Para ver funcionando: cena 24 do `diorama`, em SHIFT com o 3.
+Muitos contra um, sem fila e sem massacre. Para ver funcionando: cena 24 do `diorama`, em SHIFT com o 3, e a oitava fase da `arena`.
 
 São três peças, e cada uma se usa sozinha.
 
@@ -29,7 +29,8 @@ Só o `feet` muda: copie-o de volta.
 | `gives` | 1 | quanto cede. 0: não sai do lugar. Um gigante com 0,2 quase não se mexe |
 | `firmness` | 0,5 | quanto do encontro se desfaz por passo. Perto de 1, um monte de gente treme |
 
-Ninguém atravessa parede nem é jogado de uma beirada. **O jogador entra na lista também.** Com `gives` 0, os outros é que saem.
+Ninguém atravessa parede nem é jogado de uma beirada. Por isso quem está parado numa beirada não abre passagem: se outro quer o mesmo
+lugar, o jogo precisa fazê-lo parar, ou ele fica andando contra as costas do primeiro. **O jogador entra na lista também.** Com `gives` 0, os outros é que saem.
 
 ## 2. Cercar: `surround`
 
@@ -46,6 +47,18 @@ const auto mira = inimigo.trajeto.aim(mapa, pes[i], lugares[i]);   // o `Followe
 
 Cada um mira o meio do espaço entre os dois vizinhos. Não há lugar marcado, e por isso ninguém atravessa a roda para chegar ao
 seu. Onde há parede ou buraco, os outros dividem o que sobra.
+
+**Quando o alvo corre mais que eles.** Indo para onde ele está, todos ficam atrás, e fugir em círculos resolve tudo. Na `arena`, quem
+está longe cerca o lugar onde o alvo estará em 0,8 s, e quem já está na roda cerca o de agora. São duas chamadas, e cada corpo usa a
+sua:
+
+```cpp
+const auto deAgora = surround(mapa, jogador, pes, { .distance = 2.5f });
+const auto deLogo = surround(mapa, jogador + velocidade * 0.8f, pes, { .distance = 2.5f });   // com o `walk`, para não cair na parede
+lugar[i] = perto(i) ? deAgora[i] : deLogo[i];
+```
+
+Usar só o de logo faria os da frente fugirem do jogador quando ele avançasse. E correr mais não substitui isto: junta todos atrás dele.
 
 **Cuidado.** Para golpear, o corpo precisa dar um passo à frente: isso é do jogo. Cada tamanho de corpo tem o seu mapa; num grupo
 misto, use o do maior.
