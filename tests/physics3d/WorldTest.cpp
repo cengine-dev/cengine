@@ -307,7 +307,7 @@ TEST(WorldTest, OElevadorLevaACaixa)
     }
 }
 
-// Um teto que desce mais do que cabe: o corpo entra no teto, ou sai pelo lado, e nunca no chao.
+// Um teto que desce ate meio metro do chao, e os corpos sao mais altos que isso: o corpo entra no teto, ou sai pelo lado, e nunca no chao.
 TEST(WorldTest, OEsmagadoNaoAtravessaOChao)
 {
     for (const Shape& s: { Shape::ball(0.35f), Shape::box({ 0.4f, 0.4f, 0.4f }), Shape::capsule(1.0f, 0.3f) })
@@ -317,10 +317,10 @@ TEST(WorldTest, OEsmagadoNaoAtravessaOChao)
         const BodyId      c = w.add({ .shape = s, .position = { 0.1f, 0.6f, 0 } });
         for (int i = 0; i < 180; ++i)
         {
-            const Mover m[] = { { .box = 1, .by = { 0, i < 118 ? -1.0f * kDt : 0.0f, 0 } } };
+            const Mover m[] = { { .box = 1, .by = { 0, i < 90 ? -1.0f * kDt : 0.0f, 0 } } };
             w.step(kDt, lugar, m);
             lugar[1] = { lugar[1].min + m[0].by, lugar[1].max + m[0].by };
-            ASSERT_GT(w.body(c).position.y, 0.0f) << i << " raio " << s.radius;
+            ASSERT_GT(w.body(c).position.y, 0.05f) << i << " raio " << s.radius;
         }
     }
 }

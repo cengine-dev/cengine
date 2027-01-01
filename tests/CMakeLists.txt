@@ -224,6 +224,24 @@ if(CENGINE_BUILD_GRID2D)
 endif()
 
 # -------------------------------------------------------------
+# 3h. Todo cabeçalho público compila depois do windows.h, que tem macros chamadas
+#     `near`, `far` e `small`. Em qualquer sistema, e com os cabeçalhos novos sozinhos.
+# -------------------------------------------------------------
+if(CENGINE_BUILD_ROUTING AND CENGINE_BUILD_COLLISION2D AND CENGINE_BUILD_INPUT AND CENGINE_BUILD_AUDIO AND CENGINE_BUILD_CAMERA2D
+        AND CENGINE_BUILD_ANIM AND CENGINE_BUILD_GRID2D AND CENGINE_BUILD_CAMERA3D AND CENGINE_BUILD_SCENE3D AND CENGINE_BUILD_AUDIO3D
+        AND CENGINE_BUILD_NAVIGATION3D AND CENGINE_BUILD_PHYSICS3D)
+  file(GLOB PUBLIC_HEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../core/include/cengine/core/*.hpp"
+                                             "${CMAKE_CURRENT_SOURCE_DIR}/../modules/*/include/cengine/*/*.hpp")
+  # As da biblioteca padrao vem antes: sao elas que nao aguentam as macros.
+  set(WINDOWS_MACROS "#include <algorithm>\n#include <chrono>\n#include <cmath>\n#include <functional>\n#include <memory>\n#include <optional>\n#include <span>\n#include <string>\n#include <thread>\n#include <vector>\n#define near\n#define far\n#define small char\n")
+  foreach(HEADER IN LISTS PUBLIC_HEADERS)
+    string(APPEND WINDOWS_MACROS "#include \"${HEADER}\"\n")
+  endforeach()
+  file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/WindowsMacros.cpp" CONTENT "${WINDOWS_MACROS}" @ONLY)
+  target_sources(cengine_tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/WindowsMacros.cpp")
+endif()
+
+# -------------------------------------------------------------
 # 4. Includes e propriedades
 # -------------------------------------------------------------
 # Permite incluir os mocks como <mock/MockXxx.hpp>

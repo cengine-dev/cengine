@@ -123,15 +123,15 @@ void Index::along(const Vec3& origin, const Vec3& direction, const float radius,
             }
             continue;
         }
-        Later near = { node.first, enter(m_nodes[node.first].bounds) };
-        Later far = { node.first + 1, enter(m_nodes[node.first + 1].bounds) };
-        if (far.at < near.at)
+        Later closer = { node.first, enter(m_nodes[node.first].bounds) };
+        Later farther = { node.first + 1, enter(m_nodes[node.first + 1].bounds) };
+        if (farther.at < closer.at)
         {
-            const Later swapped = near;
-            near = far;
-            far = swapped;
+            const Later swapped = closer;
+            closer = farther;
+            farther = swapped;
         }
-        for (const Later& next: { far, near })
+        for (const Later& next: { farther, closer })
         {
             if (next.at <= limit)
             {
