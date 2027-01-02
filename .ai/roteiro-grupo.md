@@ -1,7 +1,7 @@
 # Roteiro dos inimigos em grupo
 
 - **Escrito em:** 2027-01-01
-- **Estado:** aprovado pelo dono em 2027-01-01, com as quatro recomendações. As cinco etapas feitas; a 5 espera o dono ([task 73](task/73-revisao-do-grupo.md))
+- **Estado:** aprovado pelo dono em 2027-01-01, com as quatro recomendações. Ciclo **fechado** em 2027-01-01 ([task 73](task/73-revisao-do-grupo.md))
 - **Regra que o governa:** [ADR 0004](decisions/0004-evoluir-por-jogo-alvo.md), com a Emenda 1
 - **Vale para:** `cengine`, `diorama` e `arena`. O casco não muda
 - **Vem depois do:** [roteiro dos pés na ladeira](roteiro-pes-na-ladeira.md)

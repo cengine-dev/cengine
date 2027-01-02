@@ -1,6 +1,6 @@
 # 75 - A medida de todo jogo
 
-- **Status:** in-progress, à espera do dono
+- **Status:** done, aprovada em 2027-01-01
 - **Aberta em:** 2027-01-01
 - **Entrega:** 0.50.0, e casco 0.56.0
 - **Ficha:** [medir](../../docs/medir.md)

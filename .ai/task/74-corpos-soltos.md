@@ -1,6 +1,6 @@
 # 74 - Corpos soltos
 
-- **Status:** in-progress, à espera do dono
+- **Status:** done, aprovada em 2027-01-01
 - **Aberta em:** 2027-01-01
 - **Entrega:** 0.50.0, EXPERIMENTAL
 - **Ficha:** [corpos soltos](../../docs/fisica.md)

@@ -1,6 +1,6 @@
 # 73 - Revisão do ciclo dos inimigos em grupo
 
-- **Status:** in-progress, à espera do dono
+- **Status:** done, aprovada em 2027-01-01
 - **Categoria:** etapa 5 do [roteiro dos inimigos em grupo](../roteiro-grupo.md)
 - **Aberta em:** 2027-01-01
 - **Entrega:** 0.49.1
